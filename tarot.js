@@ -728,15 +728,52 @@ function fateOf(sign){
   const R=seeded(WEEK_N*977+sign*131+7), pickS=l=>l[Math.floor(R()*l.length)], a=DECK.map(c=>({ ...c }));
   for(let i=a.length-1;i>0;i--){ const j=Math.floor(R()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
   const cards=a.slice(0,3).map(c=>({ ...c, rev:R()<.35 })), S=window.ZodiacInfo.SIGNS[sign][0];
+  const lucky={ number:1+Math.floor(R()*9), color:pickS(FATE_COLORS), flower:cardFlower(cards[0]) };   // drawn before the texts, so new text pools never change them
   const mood=c=>{ const v=tone(c); return v>0?"good":v<0?"bad":"mid"; };
   const line=(c,k)=>c.major?MAJOR[c.i][c.rev?7:6][k]:SUITS[c.s].cards[c.r][c.rev?1:0];
   const [x,y,z]=cards, overview=x.major?MAJOR_WEEK[x.i][x.rev?1:0]:SUITS[x.s].cards[x.r][x.rev?1:0];
+  // "bright": does the card read as easy? A reversed heavy card means recovery, a reversed light card means something blocked
+  const upTone=c=>c.major?MAJOR_TONE[c.i]:heavyMinor(c)?-1:1, bright=c=>c.rev?upTone(c)<0:upTone(c)>0;
+  const likely=(c,area)=>pickS(FATE_LIKELY[area][c.major?4:c.s][bright(c)?0:1]);
+  let added="";
+  const turn=(p,c)=>{ const a=bright(p), b=bright(c); return a&&!b?pickS(TURN_DOWN):!a&&b?pickS(TURN_UP):a&&b&&!added&&R()<.5?(added="Thêm vào đó, "):""; };   // "Thêm vào đó" at most once
+  const lead=(c,p,l)=>{ const t=turn(p,c); return t?t+lower(l):l; };
+  const heavier=tone(y)<tone(z)?1:2, tip=c=>`Lời nhắn cho ${S}: ${advice(c)}`;   // one piece of advice, on the harder of the two cards
   const parts=[
-    [pickS(FATE_OPEN)(S,essence(x)), overview, pickS(WEEKEND[mood(x)])].join(" "),
-    [(y.major?pickS(WORK_LEAD)(S):pickS(WORK_MINOR)(S,cardName(y)))+lower(line(y,1)), pickS(WORK_SEG[mood(y)])(S)].join(" "),
-    [(z.major?pickS(LOVE_LEAD)(S):pickS(LOVE_MINOR)(S,cardName(z)))+lower(line(z,0)), pickS(LOVE_SEG[mood(z)])(S)].join(" ")];
-  return { sign, S, cards, parts, lucky:{ number:1+Math.floor(R()*9), color:pickS(FATE_COLORS), flower:cardFlower(x) } };
+    [pickS(FATE_OPEN)(S,essence(x)), overview, fatePerson(x), pickS(WEEKEND[mood(x)])],
+    [lead(y,x,y.major?pickS(WORK_LEAD)(S):pickS(WORK_MINOR)(S,cardName(y)))+lower(line(y,1)), likely(y,0), fatePerson(y), pickS(WORK_SEG[mood(y)])(S), heavier===1?tip(y):""],
+    [lead(z,y,z.major?pickS(LOVE_LEAD)(S):pickS(LOVE_MINOR)(S,cardName(z)))+lower(line(z,0)), likely(z,1), fatePerson(z), pickS(LOVE_SEG[mood(z)])(S), heavier===2?tip(z):""]
+  ].map(p=>p.filter(Boolean).join(" "));
+  return { sign, S, cards, parts, lucky };
 }
+/* Học từ cách viết tử vi tuần: mỗi đoạn nêu trạng thái, rồi gợi vài tình huống cụ thể ("Có thể là…, … hoặc …"),
+   nối các đoạn theo chiều năng lượng ("Tuy nhiên", "Bù lại"), lá hoàng gia gợi tới một người cụ thể, và khép bằng một lời nhắn. */
+const TURN_DOWN=["Tuy nhiên, ","Dù vậy, "], TURN_UP=["Bù lại, "];
+const FATE_LIKELY=[   // [công việc | tình cảm][Gậy, Cốc, Kiếm, Tiền, Ẩn chính][thuận, khó]
+  [[["Có thể là một dự án mới, một lời mời tham gia nhóm hoặc một việc cần người dám đứng ra cầm trịch.","Một kế hoạch ấp ủ lâu có thể bắt đầu chạy, hoặc một cơ hội thể hiện năng lực xuất hiện đúng lúc."],
+     ["Có thể khối lượng việc dồn lên, lịch trình bị xáo trộn hoặc phải tranh luận nhiều hơn mức cần thiết.","Một số người dễ ôm quá nhiều trách nhiệm cùng lúc chỉ vì ngại nhờ người khác."]],
+   [["Không khí làm việc dễ chịu hơn – có thể là một lời khen, một đồng nghiệp hợp ý hoặc một ý tưởng bất chợt.","Những việc cần cảm hứng như viết, thiết kế hay chăm sóc khách hàng đều khá thuận."],
+     ["Có thể tâm trạng kéo theo công việc, hoặc một kết quả chưa như mong đợi khiến tinh thần chùng xuống.","Một vài người thấy chán việc đang làm, muốn đổi mới nhưng chưa biết bắt đầu từ đâu."]],
+   [["Đây là lúc hợp để xử lý giấy tờ, thương lượng điều kiện hoặc nói rõ phần việc của mỗi người.","Một quyết định từng bị bỏ ngỏ có thể được chốt lại gọn gàng."],
+     ["Có thể là một lời nói khó nghe, một hiểu lầm qua tin nhắn hoặc một email cần đọc lại kỹ trước khi gửi.","Không khí dễ căng khi mỗi người giữ một ý – tránh tranh cãi chỉ để phân thắng thua."]],
+   [["Có thể là một khoản thu thêm, một lời đề nghị hợp tác hoặc một cơ hội học thêm kỹ năng.","Những khoản tiết kiệm nhỏ hay dự định kiếm thêm thu nhập có dấu hiệu đi đúng hướng."],
+     ["Có thể phát sinh một khoản chi ngoài dự tính, tiền về chậm hoặc một khoản chi tiêu chung cần nói cho rõ.","Một vài người nhận ra mình đang bỏ công sức vào việc chưa thật sự xứng đáng."]],
+   [["Một tín hiệu tốt có thể đến từ cấp trên, khách hàng hoặc một cơ hội không ngờ tới.","Những gì đã chuẩn bị từ trước bắt đầu cho thấy kết quả."],
+     ["Vài kế hoạch có thể phải tạm hoãn hoặc đi chậm hơn dự kiến.","Có thể cần làm lại một phần việc tưởng đã xong."]]],
+  [[["Có thể là một lời mời đi chơi, một buổi hẹn bất chợt hoặc ai đó chủ động bày tỏ rõ ràng hơn.","Sự nhiệt tình giúp các mối quan hệ có thêm nhiều tiếng cười."],
+     ["Vài cuộc trò chuyện dễ nóng lên vì cả hai đều muốn mình đúng.","Có thể bận rộn khiến hai người ít thời gian dành cho nhau hơn."]],
+   [["Có thể là một tin nhắn quan tâm, một lần gặp lại người quen cũ hoặc một khoảnh khắc khiến lòng xao xuyến.","Người độc thân dễ gặp ai đó nói chuyện hợp, còn người có đôi tìm lại được sự gần gũi."],
+     ["Có thể là cảm giác hụt hẫng khi sự quan tâm không được đáp lại như mong đợi.","Vài kỷ niệm cũ dễ quay về, khiến lòng hơi chùng xuống."]],
+   [["Một cuộc nói chuyện thẳng thắn có thể gỡ được khúc mắc tồn đọng.","Sự rõ ràng giúp hai bên hiểu đâu là cảm xúc thật, đâu chỉ là suy diễn."],
+     ["Có thể là một câu nói vô tình, một tin nhắn bị hiểu sai hoặc sự im lặng kéo dài.","Lý trí quá nhiều đôi khi khiến người kia thấy có khoảng cách."]],
+   [["Những mối quan hệ đủ nền tảng có thể bàn chuyện tương lai, nhà cửa hoặc một kế hoạch chung.","Sự quan tâm qua việc làm cụ thể – một bữa cơm, một món quà nhỏ – có ý nghĩa hơn lời nói."],
+     ["Chuyện tiền bạc hoặc những lo toan thường ngày có thể len vào giữa hai người.","Có thể một bên thấy mình cho đi nhiều hơn nhận lại."]],
+   [["Một điều tốt đẹp trong tình cảm có thể đến theo cách rất bất ngờ.","Những người quan trọng với bạn sẽ cho thấy họ luôn ở đó."],
+     ["Vài khúc mắc cũ có thể quay lại và cần được nói ra.","Có thể cảm thấy mình chưa được thấu hiểu như mong muốn."]]]];
+const FATE_PERSON={ 10:"Một người trẻ hơn hoặc mới quen có thể mang đến tin vui nho nhỏ.", 11:"Một người năng nổ, hay chủ động có thể xuất hiện và khuấy động mọi thứ.",
+  12:"Một người phụ nữ tinh tế, biết lắng nghe có thể giúp bạn nhiều hơn bạn nghĩ.", 13:"Một người đàn ông có kinh nghiệm hoặc có tiếng nói có thể đóng vai trò quan trọng." };
+const MAJOR_PERSON={ 3:"Sự giúp đỡ từ một người nữ có thể khiến mọi việc nhẹ nhàng hơn.", 4:"Cấp trên hoặc người có tiếng nói trong gia đình có thể ảnh hưởng nhiều đến quyết định.", 5:"Lời khuyên của người đi trước sẽ có ích hơn bạn nghĩ." };
+const fatePerson=c=>c.rev?"":c.major?MAJOR_PERSON[c.i]||"":FATE_PERSON[c.r]||"";
 const F={ cur:null, open:[] };
 let fateRoot;
 function mountFate(el){
