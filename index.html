@@ -115,22 +115,25 @@ section[id],main[id]{scroll-margin-top:96px}
 .feat-slide.on .feat-text > *:nth-child(2){transition-delay:60ms}
 .feat-slide.on .feat-text > *:nth-child(3){transition-delay:120ms}
 .feat-slide.on .feat-text > *:nth-child(n+4){transition-delay:180ms}
-.feat-eyebrow{font-size:.75rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--color-olive)}
 .feat-name{font-family:var(--font-heading);font-weight:600;font-size:clamp(1.8rem,5.5vw,2.9rem);line-height:1.22;color:var(--color-fg);text-wrap:balance}
-.feat-en{font-family:var(--font-heading);font-style:italic;font-weight:500;font-size:1.08rem;color:var(--color-primary)}
 .ornament{width:120px;height:14px;color:var(--color-terracotta);fill:none;stroke:currentColor}
 .feat-desc{color:var(--color-muted-fg);max-width:44ch}
+.feat-name .en-in{display:inline-block;font-size:.58em}
 .feat-price{font-size:1.6rem;font-weight:700;color:var(--color-primary)}
 .feat-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2);margin-top:var(--space-1)}
-.feat-ctrl{position:absolute;z-index:2;left:0;right:0;bottom:var(--space-4);display:flex;justify-content:center;align-items:center;gap:var(--space-2)}
+.feat-ctrl{position:absolute;z-index:2;left:var(--space-4);right:var(--space-4);bottom:var(--space-4);display:flex;justify-content:space-between;align-items:center;gap:var(--space-2)}
 .feat-ctrl .arrow{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--color-fg);background:transparent;display:grid;place-items:center;color:var(--color-fg);transition:background var(--dur-fast),color var(--dur-fast)}
 .feat-ctrl .arrow:hover{background:var(--color-fg);color:var(--color-bg)}
-.feat-count{font-family:var(--font-heading);font-size:1rem;color:var(--color-muted-fg);min-width:62px;text-align:center}
+.feat-progress{display:flex;align-items:center;gap:var(--space-3)}
+.feat-count{font-family:var(--font-heading);font-size:1rem;color:var(--color-muted-fg);min-width:62px;text-align:right}
 .feat-count b{font-size:1.4rem;color:var(--color-fg)}
-.feat-dots{display:flex}
-.feat-dots button{width:22px;height:44px;border:none;background:none;display:grid;place-items:center}
-.feat-dots span{width:7px;height:7px;border-radius:50%;background:rgba(59,47,40,.25);transition:width var(--dur-base),background var(--dur-base)}
+.feat-dots{display:flex;justify-content:center;width:154px}   /* 7 dots × 22px: never grows */
+.feat-dots button{flex:none;width:22px;height:44px;border:none;background:none;display:grid;place-items:center}
+.feat-dots span{width:7px;height:7px;border-radius:50%;background:rgba(59,47,40,.25);transition:width var(--dur-base),background var(--dur-base),transform var(--dur-base)}
+.feat-dots button.small span{transform:scale(.55)}
 .feat-dots button[aria-current="true"] span{width:20px;border-radius:4px;background:var(--color-primary)}
+.feat-bar{display:none;width:160px;height:3px;border-radius:2px;background:rgba(59,47,40,.18);overflow:hidden}
+.feat-bar i{display:block;height:100%;width:0;background:var(--color-primary);border-radius:2px;transition:width var(--dur-base) var(--ease-out)}
 
 /* ---------- Section headings ---------- */
 .sec-head{display:flex;align-items:end;justify-content:space-between;gap:var(--space-3);margin-bottom:var(--space-4)}
@@ -220,9 +223,10 @@ section[id],main[id]{scroll-margin-top:96px}
 .fav:active{transform:scale(.9)}
 .fav .icon{width:20px;height:20px}
 .fav[aria-pressed="true"] .icon{fill:currentColor}
-.card .cat{font-size:.75rem;font-weight:500;color:var(--color-olive);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.card h3{font-family:var(--font-heading);font-weight:600;font-size:1.06rem;line-height:1.38;margin-top:var(--space-1);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance}
-.card .en{font-family:var(--font-heading);font-size:.84rem;font-style:italic;color:var(--color-muted-fg);margin-top:-6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.en-in{font-style:italic;font-weight:500;color:var(--color-muted-fg);font-size:.86em}
+.psize{display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--color-muted-fg)}
+.psize .icon{width:15px;height:15px}
+.card h3{font-family:var(--font-heading);font-weight:600;font-size:1.04rem;line-height:1.4;margin-top:var(--space-1);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .price{font-weight:700;color:var(--color-primary)}
 .card .row{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);margin-top:auto;padding-top:var(--space-2);border-top:1px dashed var(--color-border)}
 .add{min-width:44px;height:44px;border-radius:999px;border:1.5px solid var(--color-border);background:var(--color-surface);display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 var(--space-3);font-size:.85rem;font-weight:600;color:var(--color-primary);transition:background var(--dur-fast),border-color var(--dur-fast)}
@@ -303,6 +307,10 @@ footer b{font-family:var(--font-brand);font-size:2rem;color:var(--color-primary)
 .gallery{padding:var(--space-3) var(--space-4) 0}
 .stage{position:relative;aspect-ratio:1/1;border-radius:var(--radius-m);overflow:hidden;background:var(--color-sand-soft);touch-action:pan-y}
 .stage img,.stage iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
+.stage img{transform-origin:0 0;cursor:zoom-in;user-select:none;-webkit-user-drag:none;transition:transform 120ms ease-out}
+.stage.zoomed{touch-action:none}
+.stage.zoomed img{cursor:grab}
+.stage.dragging img{cursor:grabbing;transition:none}
 .stage .nav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:44px;height:44px;border-radius:50%;border:none;background:rgba(255,250,242,.92);display:grid;place-items:center;color:var(--color-fg)}
 .stage .prev{left:var(--space-2)}.stage .next{right:var(--space-2)}
 .stage .idx{position:absolute;right:var(--space-2);bottom:var(--space-2);z-index:2;background:rgba(59,47,40,.66);color:#fff;font-size:.78rem;padding:3px 10px;border-radius:999px}
@@ -422,7 +430,7 @@ footer b{font-family:var(--font-brand);font-size:2rem;color:var(--color-primary)
   .feat-text{order:-1;justify-items:start;text-align:left}
   .feat-actions{justify-content:flex-start}
   .feat-pic{width:min(420px,92%)}
-  .feat-ctrl{justify-content:flex-start;left:var(--space-8);bottom:var(--space-5)}
+  .feat-ctrl{left:var(--space-5);right:var(--space-5);bottom:var(--space-5)}
   .toolbar{grid-template-columns:minmax(260px,360px) minmax(0,1fr)}
   .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
   .masonry{columns:4}
@@ -443,7 +451,6 @@ footer b{font-family:var(--font-brand);font-size:2rem;color:var(--color-primary)
   .stage{aspect-ratio:4/5}
   .info{padding:var(--space-6) var(--space-5) var(--space-5) var(--space-2)}
 }
-.feat-bar{display:none}
 @media (max-width:599px){
   /* slightly smaller text on phones */
   html{font-size:90%}
@@ -451,20 +458,27 @@ footer b{font-family:var(--font-brand);font-size:2rem;color:var(--color-primary)
   input,textarea,select,.field input,.field textarea{font-size:16px}   /* below 16px iPhone zooms in on focus */
   .brand small{font-size:10px}
   .bottom-nav a,.bottom-nav button{font-size:11px}
-  .card .cat{font-size:11px}
+  .psize{font-size:11.5px}
+  .card h3{font-size:1rem}
   /* featured: both buttons on one row */
   .feat-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2);justify-self:stretch}
   .feat-actions .btn{min-height:44px;padding:0 var(--space-2);gap:6px;font-size:.9rem;white-space:nowrap}
   .feat-actions .btn .icon{width:18px;height:18px}
-  /* featured: one progress line, fits any number of bouquets */
-  .feat-dots{display:none}
-  .feat-ctrl{justify-content:flex-start;left:var(--space-3);gap:6px}   /* keeps the arrows clear of the floating cart button */
+  .feat-ctrl{left:var(--space-3);right:var(--space-3)}
   .feat-count{min-width:54px}
-  .fab-toggle{width:50px;height:50px}
-  .feat-bar{display:block;width:64px;height:3px;border-radius:2px;background:rgba(59,47,40,.18);overflow:hidden}
-  .feat-bar i{display:block;height:100%;width:0;background:var(--color-primary);border-radius:2px;transition:width var(--dur-base) var(--ease-out)}
+  .feat-dots{display:none}
+  .feat-bar{display:block;width:96px}
+  /* smaller favourite button on bouquet photos (touch area stays about 44px) */
+  .fav{width:32px;height:32px}
+  .fav .icon{width:16px;height:16px}
+  .fav::after{content:"";position:absolute;inset:-6px;border-radius:50%}
 }
-@media (max-width:340px){ .feat-bar{width:40px} }
+@media (max-width:340px){ .feat-bar{width:56px} }
+/* phones & tablets: the "buy" button lives in the bottom bar instead of floating */
+@media (max-width:899px){
+  .fab{right:var(--space-2);bottom:calc(var(--bottom-nav-h) + var(--space-2) + env(safe-area-inset-bottom))}
+  .fab-toggle{display:none}
+}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:1ms !important;animation-iteration-count:1 !important;transition-duration:1ms !important;scroll-behavior:auto !important}
 }
@@ -551,9 +565,11 @@ footer b{font-family:var(--font-brand);font-size:2rem;color:var(--color-primary)
         <div class="feat-track" id="featTrack"></div>
         <div class="feat-ctrl" id="featCtrl" hidden>
           <button class="arrow" id="featPrev" type="button" aria-label="Mẫu trước"><svg class="icon"><use href="#i-left"/></svg></button>
-          <span class="feat-count" id="featCount" aria-live="polite"></span>
-          <div class="feat-dots" id="featDots"></div>
-          <span class="feat-bar" aria-hidden="true"><i id="featFill"></i></span>
+          <div class="feat-progress">
+            <span class="feat-count" id="featCount" aria-live="polite"></span>
+            <div class="feat-dots" id="featDots"></div>
+            <span class="feat-bar" aria-hidden="true"><i id="featFill"></i></span>
+          </div>
           <button class="arrow" id="featNext" type="button" aria-label="Mẫu sau"><svg class="icon"><use href="#i-right"/></svg></button>
         </div>
       </div>
@@ -629,7 +645,7 @@ footer b{font-family:var(--font-brand);font-size:2rem;color:var(--color-primary)
   <a href="#moments"><svg class="icon"><use href="#i-camera"/></svg>Phản hồi</a>
   <button type="button" data-open-drawer="fav"><svg class="icon"><use href="#i-heart"/></svg>Yêu thích<span class="badge" data-fav-count data-zero="true">0</span></button>
   <button type="button" data-open-drawer="cart"><svg class="icon"><use href="#i-bag"/></svg>Giỏ hoa<span class="badge" data-cart-count data-zero="true">0</span></button>
-  <a id="callBottom" href="#"><svg class="icon"><use href="#i-phone"/></svg>Gọi tiệm</a>
+  <button type="button" id="navBuy" aria-expanded="false" aria-controls="fabMenu"><svg class="icon" style="pointer-events:none"><use href="#i-cart"/></svg>Mua hàng</button>
 </nav>
 
 <div class="scrim" id="scrim"></div>
@@ -650,7 +666,6 @@ footer b{font-family:var(--font-brand);font-size:2rem;color:var(--color-primary)
     <div class="info">
       <div class="tags" id="dTags"></div>
       <h2 id="dName"></h2>
-      <p class="en" id="dEn"></p>
       <div class="price" id="dPrice"></div>
       <p class="desc" id="dDesc"></p>
       <div class="specs" id="dSpecs"></div>
@@ -935,6 +950,8 @@ function toProduct(r,i){
     order:i
   };
 }
+const nameHTML=p=>`${esc(p.name)}${p.en?` <span class="en-in">(${esc(p.en)})</span>`:""}`;
+const sizeLine=(p,cls)=>p.size.length?`<div class="${cls}">${icon("ruler")}${esc(p.size.join(" × "))} cm</div>`:"";
 function cover(img,p,i=0,w=800){ const m=p.images[i]||p.media[0]; if(!m && p.art){ img.src=p.art; return; } setImg(img,m,w,p.art); }
 
 /* ---------- State ---------- */
@@ -947,6 +964,7 @@ const maxQty=p=>Math.min(99,p.stock??99);   // cannot order more than the stock 
 /* ---------- Featured bouquets slider (Noi_Bat = Có) ---------- */
 const H={ list:[], idx:0, timer:null };
 const FEATURED_SECONDS=5;
+const FEAT_DOTS=7;   // most dots shown at once; the window slides when there are more bouquets
 const pad2=n=>String(n).padStart(2,"0");
 function renderFeatured(){
   H.list=S.all.filter(x=>x.featured&&x.status==="ok"); if(!H.list.length) H.list=S.all.slice(0,3);
@@ -958,9 +976,8 @@ function renderFeatured(){
         <span class="tag-hot">${icon("star")}Nổi bật</span>
       </div>
       <div class="feat-text">
-        <span class="feat-eyebrow">${esc(p.cats.join(" · ")||"Mẫu nổi bật")}</span>
-        <h3 class="feat-name">${esc(p.name)}</h3>
-        ${p.en?`<span class="feat-en">${esc(p.en)}</span>`:""}
+        <h3 class="feat-name">${nameHTML(p)}</h3>
+        ${sizeLine(p,"psize")}
         <svg class="ornament" aria-hidden="true"><use href="#i-ornament"/></svg>
         ${p.desc?`<p class="feat-desc">${esc(p.desc)}</p>`:""}
         <div class="feat-price">${vnd(p.price)}</div>
@@ -973,21 +990,25 @@ function renderFeatured(){
   $("featTrack").querySelectorAll("img[data-f]").forEach(img=>cover(img,H.list[+img.dataset.f],0,1000));
   const multi=H.list.length>1;
   $("featCtrl").hidden=!multi;
-  $("featDots").innerHTML=multi?H.list.map((p,i)=>`<button type="button" aria-label="Mẫu ${i+1}: ${esc(p.name)}"><span></span></button>`).join(""):"";
+  $("featDots").innerHTML=multi?'<button type="button"><span></span></button>'.repeat(Math.min(H.list.length,FEAT_DOTS)):"";
   goFeat(0); startFeat();
 }
 function goFeat(i){
   const n=H.list.length; if(!n) return; H.idx=(i+n)%n;
   $("featTrack").querySelectorAll(".feat-slide").forEach((s,k)=>{ const on=k===H.idx; s.classList.toggle("on",on); s.setAttribute("aria-hidden",!on); s.inert=!on; });
-  $("featDots").querySelectorAll("button").forEach((b,k)=>b.setAttribute("aria-current",k===H.idx));
   $("featCount").innerHTML=`<b>${pad2(H.idx+1)}</b> / ${pad2(n)}`;
   $("featFill").style.width=`${(H.idx+1)/n*100}%`;
+  const shown=Math.min(n,FEAT_DOTS), start=Math.max(0,Math.min(H.idx-Math.floor(FEAT_DOTS/2),n-shown));
+  $("featDots").querySelectorAll("button").forEach((b,k)=>{
+    const j=start+k; b.dataset.i=j; b.setAttribute("aria-label",`Mẫu ${j+1}: ${H.list[j].name}`); b.setAttribute("aria-current",j===H.idx);
+    b.classList.toggle("small",(k===0&&start>0)||(k===shown-1&&start+shown<n));   // smaller edge dot = more beyond
+  });
 }
 function startFeat(){ stopFeat(); if(reduceMotion||H.list.length<2||document.hidden) return; H.timer=setInterval(()=>goFeat(H.idx+1),FEATURED_SECONDS*1000); }
 function stopFeat(){ clearInterval(H.timer); H.timer=null; }
 $("featPrev").addEventListener("click",()=>{ goFeat(H.idx-1); startFeat(); });
 $("featNext").addEventListener("click",()=>{ goFeat(H.idx+1); startFeat(); });
-$("featDots").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; goFeat([...$("featDots").children].indexOf(b)); startFeat(); });
+$("featDots").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; goFeat(Number(b.dataset.i)); startFeat(); });
 ["mouseenter","focusin"].forEach(ev=>$("featStage").addEventListener(ev,stopFeat));
 ["mouseleave","focusout"].forEach(ev=>$("featStage").addEventListener(ev,startFeat));
 let fx=null, fswiped=false;
@@ -1174,18 +1195,19 @@ function renderContact(){
   ].filter(Boolean).join("");
   $("socials").innerHTML=ch.filter(c=>c.key!=="phone").map(c=>`<a href="${esc(c.href)}"${ext(c)} aria-label="${esc(c.label)} của ${SHOP_NAME}">${icon(c.icon)}</a>`).join("");
   $("fabMenu").innerHTML=ch.map(c=>`<li><a href="${esc(c.href)}"${ext(c)}>${icon(c.icon)}${esc(c.label)}</a></li>`).join("");
-  $("fab").hidden=!ch.length;
+  $("fab").hidden=!ch.length; $("navBuy").hidden=!ch.length;
 }
 function toggleFab(open){
   const on=open??$("fabMenu").hidden;
-  $("fabMenu").hidden=!on; $("fabToggle").setAttribute("aria-expanded",on);
-  $("fabToggle").querySelector("use").setAttribute("href",on?"#i-x":"#i-cart");
+  $("fabMenu").hidden=!on;
+  [$("fabToggle"),$("navBuy")].forEach(b=>{ b.setAttribute("aria-expanded",on); b.querySelector("use").setAttribute("href",on?"#i-x":"#i-cart"); });
   if(on) $("fabMenu").querySelector("a")?.focus();
 }
 $("fabToggle").addEventListener("click",()=>toggleFab());
+$("navBuy").addEventListener("click",()=>toggleFab());
 $("fabMenu").addEventListener("click",e=>{ if(e.target.closest("a")) toggleFab(false); });
-document.addEventListener("click",e=>{ if(!$("fabMenu").hidden&&!e.target.closest("#fab")) toggleFab(false); });
-document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!$("fabMenu").hidden){ toggleFab(false); $("fabToggle").focus(); } });
+document.addEventListener("click",e=>{ if(!$("fabMenu").hidden&&!e.target.closest("#fab,#navBuy")) toggleFab(false); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!$("fabMenu").hidden){ toggleFab(false); ($("fabToggle").offsetParent?$("fabToggle"):$("navBuy")).focus(); } });
 function renderChips(){
   const cats=["Tất cả",...new Set(S.all.flatMap(p=>p.cats))];
   $("chips").innerHTML=cats.map(c=>`<button type="button" class="chip" aria-pressed="${c===S.cat}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
@@ -1224,9 +1246,8 @@ function renderGrid(){
         </div>
       </a>
       <button type="button" class="fav" data-fav="${esc(p.id)}" aria-pressed="${fav}" aria-label="${fav?"Bỏ yêu thích":"Yêu thích"} ${esc(p.name)}">${icon("heart")}</button>
-      <h3>${esc(p.name)}</h3>
-      ${p.en?`<div class="en">${esc(p.en)}</div>`:""}
-      <div class="cat">${esc(p.cats.join(" · "))}</div>
+      <h3>${nameHTML(p)}</h3>
+      ${sizeLine(p,"psize")}
       <div class="row">
         <span class="price">${vnd(p.price)}</span>
         ${off?`<button type="button" class="add" data-custom="${esc(p.id)}" aria-label="Liên hệ đặt làm ${esc(p.name)}">${icon("chat")}<span class="lbl">Đặt làm</span></button>`:`<button type="button" class="add" data-add="${esc(p.id)}" aria-label="Thêm ${esc(p.name)} vào giỏ">${icon("plus")}<span class="lbl">Thêm</span></button>`}
@@ -1355,8 +1376,7 @@ function openDetail(id){
   const p=byId(id); if(!p){ return; }
   if($("drawer").classList.contains("on")) closeOverlay($("drawer"));
   S.cur=p; S.idx=0; S.qty=1;
-  $("dName").textContent=p.name;
-  $("dEn").textContent=p.en; $("dEn").hidden=!p.en;
+  $("dName").innerHTML=nameHTML(p);
   $("dPrice").textContent=vnd(p.price);
   $("dDesc").textContent=p.desc;
   const off=p.status==="soldout";
@@ -1376,10 +1396,10 @@ function openDetail(id){
 function syncDetailFav(){ const on=S.fav.includes(S.cur.id); $("dFav").setAttribute("aria-pressed",on); $("dFav").querySelector("span").textContent=on?"Đã thích":"Yêu thích"; $("dFav").querySelector(".icon").style.fill=on?"currentColor":"none"; }
 function showSlide(i){
   const p=S.cur, n=Math.max(1,p.media.length); S.idx=(i+n)%n;
-  const st=$("stage"); st.querySelectorAll("img,iframe").forEach(el=>el.remove());
+  const st=$("stage"); st.querySelectorAll("img,iframe").forEach(el=>el.remove()); resetZoom();
   const m=p.media[S.idx];
   if(m&&m.video){ const f=document.createElement("iframe"); f.src=`https://drive.google.com/file/d/${m.id}/preview`; f.allow="autoplay; fullscreen"; f.title=`Video ${p.full}`; st.prepend(f); }
-  else { const img=document.createElement("img"); img.alt=`${p.full} – ảnh ${S.idx+1}`; if(m) setImg(img,m,1400,p.art); else img.src=p.art||FALLBACK; st.prepend(img); }
+  else { const img=document.createElement("img"); img.draggable=false; img.alt=`${p.full} – ảnh ${S.idx+1}`; if(m) setImg(img,m,2000,p.art); else img.src=p.art||FALLBACK; st.prepend(img); }
   const multi=p.media.length>1;
   $("prev").hidden=$("next").hidden=$("idx").hidden=!multi;
   $("idx").textContent=`${S.idx+1} / ${p.media.length}`;
@@ -1557,9 +1577,60 @@ $("sort").addEventListener("change",e=>{ S.sort=e.target.value; renderGrid(); })
 $("prev").addEventListener("click",()=>showSlide(S.idx-1));
 $("next").addEventListener("click",()=>showSlide(S.idx+1));
 $("thumbs").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) showSlide(+b.dataset.i); });
-let tx=null;
-$("stage").addEventListener("touchstart",e=>{ tx=e.touches[0].clientX; },{passive:true});
-$("stage").addEventListener("touchend",e=>{ if(tx==null) return; const d=e.changedTouches[0].clientX-tx; if(Math.abs(d)>40) showSlide(S.idx+(d<0?1:-1)); tx=null; });
+/* ---------- Photo zoom (detail view) ---------- */
+const Z={ s:1, x:0, y:0, max:4 };
+const stageEl=$("stage");
+const zoomImg=()=>stageEl.querySelector(":scope > img");   // videos are not zoomable
+function applyZoom(){
+  const img=zoomImg(), w=stageEl.clientWidth, h=stageEl.clientHeight;
+  Z.x=Math.min(0,Math.max(w*(1-Z.s),Z.x)); Z.y=Math.min(0,Math.max(h*(1-Z.s),Z.y));   // never drag past the edges
+  if(img) img.style.transform=Z.s>1?`translate(${Z.x}px,${Z.y}px) scale(${Z.s})`:"";
+  stageEl.classList.toggle("zoomed",Z.s>1);
+}
+function resetZoom(){ Z.s=1; Z.x=0; Z.y=0; applyZoom(); }
+function zoomAt(scale,cx,cy){            // keeps the point under the cursor / fingers in place
+  const next=Math.min(Z.max,Math.max(1,scale)), k=next/Z.s;
+  Z.x=cx-(cx-Z.x)*k; Z.y=cy-(cy-Z.y)*k; Z.s=next<1.02?1:next; applyZoom();
+}
+const local=pt=>{ const r=stageEl.getBoundingClientRect(); return { x:pt.clientX-r.left, y:pt.clientY-r.top }; };
+const toggleZoom=pt=>{ const c=local(pt); Z.s>1?resetZoom():zoomAt(2.5,c.x,c.y); };
+// mouse: wheel to zoom, drag to move, double-click to toggle
+stageEl.addEventListener("wheel",e=>{
+  if(!zoomImg()) return; e.preventDefault();
+  const d=e.deltaMode===1?e.deltaY*33:e.deltaY, c=local(e);
+  zoomAt(Z.s*Math.exp(-d*0.0018),c.x,c.y);
+},{passive:false});
+let drag=null, lastTouch=0;
+stageEl.addEventListener("mousedown",e=>{ if(Z.s<=1||e.button!==0||e.target.closest("button")) return; e.preventDefault(); drag={x:e.clientX-Z.x,y:e.clientY-Z.y}; stageEl.classList.add("dragging"); });
+addEventListener("mousemove",e=>{ if(!drag) return; Z.x=e.clientX-drag.x; Z.y=e.clientY-drag.y; applyZoom(); });
+addEventListener("mouseup",()=>{ drag=null; stageEl.classList.remove("dragging"); });
+stageEl.addEventListener("dblclick",e=>{ if(!zoomImg()||e.target.closest("button")||Date.now()-lastTouch<800) return; toggleZoom(e); });
+// touch: pinch to zoom, drag to move, double-tap to toggle, swipe to change photo when not zoomed
+let tx=null, pinch=null, pan=null, tapStart=null, lastTap=null;
+const gap=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+const mid=t=>local({clientX:(t[0].clientX+t[1].clientX)/2,clientY:(t[0].clientY+t[1].clientY)/2});
+stageEl.addEventListener("touchstart",e=>{
+  lastTouch=Date.now(); if(e.target.closest("button")) return;
+  const t=e.touches;
+  if(t.length===2&&zoomImg()){ pinch={d:gap(t),s:Z.s,m:mid(t)}; tx=pan=tapStart=null; }
+  else if(t.length===1){ pan={x:t[0].clientX,y:t[0].clientY}; tapStart={x:pan.x,y:pan.y,at:Date.now()}; tx=Z.s===1?pan.x:null; }
+},{passive:true});
+stageEl.addEventListener("touchmove",e=>{
+  const t=e.touches;
+  if(pinch&&t.length===2){ e.preventDefault(); const m=mid(t); Z.x+=m.x-pinch.m.x; Z.y+=m.y-pinch.m.y; pinch.m=m; zoomAt(pinch.s*gap(t)/pinch.d,m.x,m.y); }
+  else if(pan&&t.length===1&&Z.s>1){ e.preventDefault(); Z.x+=t[0].clientX-pan.x; Z.y+=t[0].clientY-pan.y; pan={x:t[0].clientX,y:t[0].clientY}; applyZoom(); }
+},{passive:false});
+stageEl.addEventListener("touchend",e=>{
+  lastTouch=Date.now();
+  if(pinch){ if(e.touches.length<2){ pinch=null; pan=e.touches.length?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null; } return; }
+  const c=e.changedTouches[0], moved=tapStart?Math.hypot(c.clientX-tapStart.x,c.clientY-tapStart.y):99;
+  if(tapStart&&moved<10&&Date.now()-tapStart.at<300&&zoomImg()){
+    if(lastTap&&Date.now()-lastTap.at<300&&Math.hypot(c.clientX-lastTap.x,c.clientY-lastTap.y)<30){ e.preventDefault(); toggleZoom(c); lastTap=null; }
+    else lastTap={x:c.clientX,y:c.clientY,at:Date.now()};
+  } else if(tx!=null&&Z.s===1){ const d=c.clientX-tx; if(Math.abs(d)>40) showSlide(S.idx+(d<0?1:-1)); }
+  tx=pan=tapStart=null;
+},{passive:false});
+stageEl.addEventListener("touchcancel",()=>{ tx=pan=pinch=tapStart=null; });
 $("dMinus").addEventListener("click",()=>{ S.qty=Math.max(1,S.qty-1); $("dQty").textContent=S.qty; });
 $("dPlus").addEventListener("click",()=>{ const max=S.cur?maxQty(S.cur):99; if(S.qty>=max) return toast(`Tiệm chỉ còn ${max} bó mẫu này`); S.qty++; $("dQty").textContent=S.qty; });
 $("dFav").addEventListener("click",()=>S.cur&&toggleFav(S.cur.id));
@@ -1591,8 +1662,6 @@ $("checkout").addEventListener("submit",e=>{
 
 /* ---------- Init ---------- */
 (async()=>{
-  const tel=`tel:${SHOP_PHONE.replace(/[^\d+]/g,"")}`;
-  $("callBottom").href=tel;
   renderContact();
   $("yr").textContent=new Date().getFullYear();
   syncBadges(); renderSkeleton();
