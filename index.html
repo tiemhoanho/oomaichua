@@ -920,7 +920,10 @@ html.season-noel .noel-trees{display:block}
    API_URL: địa chỉ ứng dụng web (kết thúc bằng /exec). Tên các tab được khai báo trong Apps Script.
    Muốn thêm cột mới cho web thì thêm tên cột vào danh sách "columns" trong Apps Script rồi triển khai phiên bản mới.
 
-   Tab sản phẩm – cột: Ten_Mau | Gia | Danh_Muc | Hinh_Anh | Mo_Ta | Trang_Thai | Noi_Bat | Kich_Thuoc | So_Luong
+   Tab sản phẩm – cột: Ma | Ten_Mau | Gia | Danh_Muc | Hinh_Anh | Mo_Ta | Trang_Thai | Noi_Bat | Kich_Thuoc | So_Luong
+       · Ma: mã cố định của mẫu, vd "HC01" (link mẫu hoa sẽ là #hoa/hc01). Mỗi mẫu một mã riêng, đã đặt thì đừng đổi.
+         Có mã rồi thì đổi Ten_Mau thoải mái: link đã chia sẻ, giỏ hàng, yêu thích của khách vẫn giữ nguyên.
+         Để trống = dùng tên mẫu làm mã như trước. Link cũ theo tên (#hoa/khu-vuon-mua-xuan) vẫn mở đúng mẫu.
        · Hinh_Anh: một hoặc nhiều link Drive, cách nhau bằng dấu phẩy (thêm "/video" sau link nếu là video)
        · Danh_Muc: nhiều danh mục cách nhau bằng " - "
        · Noi_Bat:  "Có" để đưa lên mục Mẫu nổi bật
@@ -1063,7 +1066,10 @@ function toProduct(r,i){
   const manual=statusOf(pick(r,"trang_thai","status"));
   return {
     stock,
-    id: slugify(pick(r,"id","ma") || name) || String(i+1),
+    // Ma (product code) is the permanent id: renaming a bouquet no longer breaks shared links, carts or favourites.
+    // alias = the old name-based id, so links / carts saved before the Ma column existed still find the bouquet.
+    id: slugify(pick(r,"ma","id") || name) || String(i+1),
+    alias: slugify(name) || String(i+1),
     name, en:mm?mm[2]:"", full:full||name,
     price:parseInt(pick(r,"gia","price").replace(/\D/g,""),10)||0,
     cats:pick(r,"danh_muc","category").split(/\s+-\s+|[,;|]/).map(s=>s.trim()).filter(Boolean),
@@ -1082,7 +1088,7 @@ function cover(img,p,i=0,w=800){ const m=p.images[i]||p.media[0]; if(!m && p.art
 /* ---------- State ---------- */
 const S={ all:[], cat:"Tất cả", q:"", sort:"default", cur:null, idx:0, qty:1,
   cart:store.get("oomai_cart",[]), fav:store.get("oomai_fav",[]), tab:"cart", lastFocus:null };
-const byId=id=>S.all.find(p=>p.id===id);
+const byId=id=>S.all.find(p=>p.id===id)||S.all.find(p=>p.alias===id);
 const maxQty=p=>Math.min(99,p.stock??99);   // cannot order more than the stock in the sheet
 
 /* ---------- Render: hero, featured, chips, grid ---------- */
@@ -1560,7 +1566,9 @@ function goDetail(hash){
 /* Deep links: #hoa/<slug> opens the detail; Back closes it */
 function route(){
   const m=location.hash.match(/^#hoa\/(.+)$/);
-  if(m){ const id=decodeURIComponent(m[1]); if(byId(id)){ if(!S.cur||S.cur.id!==id) openDetail(id); } else if(S.all.length){ toast("Không tìm thấy mẫu hoa này"); history.replaceState(history.state,"",location.pathname+location.search); } }
+  if(m){ const p=byId(decodeURIComponent(m[1])); if(p){
+      if(location.hash!==`#hoa/${p.id}`) history.replaceState(history.state,"",`#hoa/${p.id}`);   // old name-based link → current code
+      if(!S.cur||S.cur.id!==p.id) openDetail(p.id); } else if(S.all.length){ toast("Không tìm thấy mẫu hoa này"); history.replaceState(history.state,"",location.pathname+location.search); } }
   else if(S.cur) closeDetail();
 }
 function requestCloseDetail(){
@@ -2125,9 +2133,13 @@ function showData(d,src){
   if(changed("faq")) setChatData(d.faq||[]);
   if(products){
     S.all=d.products.map(toProduct).filter(p=>p.status!=="hidden");
-    const seen={}; S.all.forEach(p=>{ if(seen[p.id]) p.id+=`-${++seen[p.id]}`; else seen[p.id]=1; });
+    const dedupe=k=>{ const seen={}; S.all.forEach(p=>{ if(seen[p[k]]) p[k]+=`-${++seen[p[k]]}`; else seen[p[k]]=1; }); };
+    dedupe("id"); dedupe("alias");
     if(src==="sheet"){               // never empty the cart because of sample data shown after an error
-      S.cart=S.cart.filter(x=>byId(x.id)); S.fav=S.fav.filter(byId);
+      // move items saved under an old name-based id to the current code, merging duplicates
+      const cart=[]; S.cart.forEach(x=>{ const p=byId(x.id); if(!p) return; const y=cart.find(c=>c.id===p.id);
+        if(y){ y.qty+=x.qty; y.msg=y.msg||x.msg; y.sel=y.sel||x.sel; } else cart.push({ ...x, id:p.id }); });
+      S.cart=cart; S.fav=[...new Set(S.fav.map(id=>byId(id)?.id).filter(Boolean))];
       S.cart.forEach(x=>{ const p=byId(x.id); x.sel=!!x.sel&&p.status!=="soldout"; if(p.status!=="soldout") x.qty=Math.max(1,Math.min(x.qty,maxQty(p))); });
       store.set("oomai_cart",S.cart); store.set("oomai_fav",S.fav);
     }
