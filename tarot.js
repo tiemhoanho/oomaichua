@@ -399,6 +399,8 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .tr-topics{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2);margin-top:var(--space-2)}
 .tr-topics button{min-height:44px;padding:0 var(--space-4);border-radius:999px;border:1.5px solid var(--color-border);background:var(--color-surface);font-weight:600;font-size:.92rem}
 .tr-topics button[aria-pressed="true"]{border-color:var(--color-primary);background:var(--color-primary);color:#fff}
+.tr-topics button.done:not([aria-pressed="true"]){border-color:var(--color-olive);color:var(--color-olive);background:var(--color-olive-soft)}
+.tr-left{font-size:.84rem;font-weight:600;color:var(--color-olive)}
 .tr-q{width:min(100%,440px);height:46px;border-radius:999px;border:1.5px solid var(--color-border);background:var(--color-surface);padding:0 var(--space-4);font-size:16px;text-align:center;outline:none}
 .tr-q:focus{border-color:var(--color-primary)}
 .tr-err{min-height:1.2em;font-size:.85rem;color:var(--color-error);font-weight:600}
@@ -459,6 +461,17 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 </style>`);
 
 /* ---------- game ---------- */
+/* ---------- weekly limit: each topic can be drawn once a week (Monday → Sunday) = 4 draws for 4 topics.
+   The reading is kept on this device, so coming back to a topic shows the same cards again. ---------- */
+function weekStart(){ const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-((d.getDay()+6)%7)); return d; }
+const WEEK=weekStart(), WEEK_N=Math.round(WEEK.getTime()/6048e5), NEXT=new Date(WEEK); NEXT.setDate(WEEK.getDate()+7);
+const ddmm=d=>`${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")}`;
+const enc=c=>c.major?[1,c.i,0,c.rev?1:0]:[0,c.s,c.r,c.rev?1:0];
+const dec=([m,a,b,r])=>m?{ major:true, i:a, rev:!!r }:{ major:false, s:a, r:b, rev:!!r };
+function plays(){ const d=store.get("oomai_tarot",null); return d&&d.week===WEEK_N&&d.plays?d.plays:{}; }
+function savePlay(t,rec){ const p=plays(); p[t]=rec; store.set("oomai_tarot",{ week:WEEK_N, plays:p }); }
+
+/* ---------- game ---------- */
 const T={ topic:null, q:"", deck:[], spread:[], picks:[] };
 let root;
 function mount(el){
@@ -467,8 +480,9 @@ function mount(el){
     <div class="tr-intro" id="trIntro">
       <span class="zd-eyebrow">Tarot Hoa · 78 lá</span>
       <h3>Bạn đang băn khoăn điều gì?</h3>
-      <p>Chọn một chủ đề, xáo bài rồi bốc 3 lá theo cảm nhận: <b>Tình huống – Thử thách – Lời khuyên</b>. Muốn hỏi bao nhiêu chuyện cũng được.</p>
-      <div class="tr-topics" role="group" aria-label="Chủ đề">${TOPICS.map(([k,ic,l],i)=>`<button type="button" data-tr-topic="${i}" aria-pressed="false">${ic} ${l}</button>`).join("")}</div>
+      <p>Chọn một chủ đề, xáo bài rồi bốc 3 lá theo cảm nhận: <b>Tình huống – Thử thách – Lời khuyên</b>. Mỗi chủ đề được bốc <b>1 lần mỗi tuần</b>, hãy nghĩ thật kỹ về điều bạn muốn hỏi nhé.</p>
+      <div class="tr-topics" role="group" aria-label="Chủ đề">${TOPICS.map((_,i)=>`<button type="button" data-tr-topic="${i}" aria-pressed="false"></button>`).join("")}</div>
+      <p class="tr-left" id="trLeft"></p>
       <label class="sr-only" for="trQ">Câu hỏi của bạn</label>
       <input class="tr-q" id="trQ" maxlength="90" placeholder="Câu hỏi của bạn (không bắt buộc)" autocomplete="off">
       <button class="btn btn-primary" type="button" id="trGo">Xáo bài</button>
@@ -477,8 +491,20 @@ function mount(el){
     <div class="tr-stage" id="trStage" aria-live="polite"></div>
   </div>`;
   root.addEventListener("click",onClick);
+  renderTopics();
+}
+function renderTopics(){
+  const p=plays(), left=4-Object.keys(p).length;
+  root.querySelectorAll("[data-tr-topic]").forEach(b=>{ const i=+b.dataset.trTopic, done=!!p[i];
+    b.textContent=`${TOPICS[i][1]} ${TOPICS[i][2]}${done?" ✓":""}`; b.classList.toggle("done",done); b.setAttribute("aria-pressed",T.topic===i);
+    b.title=done?"Đã bốc tuần này – bấm để xem lại":""; });
+  $("trLeft").textContent=left?`Tuần này bạn còn ${left} / 4 lượt · lượt mới mở vào thứ Hai ${ddmm(NEXT)}`:`Bạn đã dùng hết 4 lượt tuần này · hẹn bạn thứ Hai ${ddmm(NEXT)} nhé`;
+  const done=T.topic!=null&&!!p[T.topic];
+  $("trGo").textContent=done?"Xem lại ván bài":"Xáo bài"; $("trQ").disabled=done;
+  if(done) $("trQ").value=p[T.topic].q||"";
 }
 const back=()=>`<span class="tr-back" aria-hidden="true"></span>`;
+const cardLabel=c=>`${esc(cardName(c))}${c.rev?' <em>(ngược)</em>':""}<small>${esc(cardSub(c))} · ${esc(cardFlower(c))}</small>`;
 function shuffle(){
   T.deck=shuffled(); T.spread=T.deck.slice(0,12); T.picks=[];
   const st=$("trStage");
@@ -506,11 +532,15 @@ function pick(i){
 function reveal(){
   const cards=T.picks.map(i=>T.spread[i]), gap=reduceMotion?0:650;
   $("trHint").innerHTML="Ba lá bài của bạn";
-  cards.forEach((c,n)=>setTimeout(()=>{
-    $(`trSlot${n}`).classList.add("open");
-    $(`trName${n}`).innerHTML=`${esc(cardName(c))}${c.rev?' <em>(ngược)</em>':""}<small>${esc(cardSub(c))} · ${esc(cardFlower(c))}</small>`;
-  },300+n*gap));
+  cards.forEach((c,n)=>setTimeout(()=>{ $(`trSlot${n}`).classList.add("open"); $(`trName${n}`).innerHTML=cardLabel(c); },300+n*gap));
   setTimeout(()=>result(cards),300+3*gap);
+}
+/* this week's reading of a topic that was already drawn */
+function showSaved(t){
+  const rec=plays()[t]; if(!rec) return; const cards=rec.cards.map(dec); T.q=rec.q||"";
+  $("trStage").innerHTML=`<p class="tr-hint" id="trHint">Ván bài ${TOPICS[t][2].toLowerCase()} tuần này của bạn<small>Mỗi chủ đề được bốc 1 lần mỗi tuần – lượt mới mở vào thứ Hai ${ddmm(NEXT)}</small></p>
+    <div class="tr-slots">${cards.map((c,n)=>`<div class="tr-slot"><b>${POS[n][0]}</b><div class="tr-card open${c.rev?" rev":""}"><div class="tr-flip">${back()}<div class="tr-face">${cardSVG(c)}</div></div></div><div class="tr-name">${cardLabel(c)}</div></div>`).join("")}</div>`;
+  result(cards,rec);
 }
 function bouquet(cards){
   const list=(S.all||[]).filter(p=>p.status==="ok"); if(!list.length) return null;
@@ -518,12 +548,14 @@ function bouquet(cards){
   const pool=love.length?love:list, seed=cards.reduce((s,c)=>s+(c.major?c.i:22+c.s*14+c.r),0);
   return pool[seed%pool.length];
 }
-function result(cards){
-  const t=T.topic, p=bouquet(cards), sum=summary(cards,t).slice(1), words=shopWords(cards,t,T.q);   // the story itself is told by "Lời của tiệm"
+function result(cards,rec){
+  const t=T.topic, p=bouquet(cards);
+  const sum=rec?rec.sum:summary(cards,t).slice(1), words=rec?rec.words:shopWords(cards,t,T.q);   // the story itself is told by "Lời của tiệm"
+  if(!rec){ savePlay(t,{ cards:cards.map(enc), q:T.q, words, sum }); renderTopics(); }
   const box=document.createElement("div"); box.className="tr-reading";
   box.innerHTML=`<h4 tabindex="-1" id="trTitle">Giải mã 3 lá bài · ${TOPICS[t][1]} ${TOPICS[t][2]}</h4>
     ${T.q?`<p class="tr-q-shown">“${esc(T.q)}”</p>`:""}
-    <div class="tr-words"><b>Lời của tiệm</b><p>${esc(words)}</p><small>– oomaichua đọc bài cho bạn 🌸</small></div>
+    <div class="tr-words"><b>Lời của tiệm</b><p>${esc(words)}</p><small>– oomaichua</small></div>
     <details class="tr-detail"><summary>Xem ý nghĩa từng lá</summary>
       ${cards.map((c,n)=>`<div class="tr-part"><b>${POS[n][0]} · ${esc(cardName(c))}${c.rev?" (ngược)":""}</b><span>${esc(meaning(c,n,t))}</span><small>Hoa của lá: ${esc(cardFlower(c))}</small></div>`).join("")}
     </details>
@@ -531,30 +563,77 @@ function result(cards){
     ${p?`<div class="zd-bouquet"><a href="#hoa/${esc(p.id)}" class="zd-bq-pic" aria-label="Xem ${esc(p.name)}"><img alt="" data-tr-bq></a>
       <div><small>Bó hoa cho thông điệp của bạn</small><b>${esc(p.name)}</b><span class="price">${vnd(p.price)}</span>
         <div class="zd-bq-act"><a class="btn btn-outline" href="#hoa/${esc(p.id)}">Xem chi tiết</a><button type="button" class="btn btn-primary" data-add="${esc(p.id)}">${icon("bag")}Thêm vào giỏ</button></div></div></div>`:""}
-    <div class="tr-actions"><button type="button" class="btn btn-primary" id="trAgain">Bốc lại câu này</button><button type="button" class="btn btn-outline" id="trNew">Hỏi chuyện khác</button><button type="button" class="btn btn-outline" id="trShare">${icon("share")}Chia sẻ</button></div>`;
+    <div class="tr-actions"><button type="button" class="btn btn-primary" id="trSave">⤓ Lưu ảnh ván bài</button><button type="button" class="btn btn-outline" id="trShare">${icon("share")}Chia sẻ</button><button type="button" class="btn btn-outline" id="trNew">Hỏi chuyện khác</button></div>`;
   $("trStage").appendChild(box);
   const img=box.querySelector("img[data-tr-bq]"); if(img) cover(img,p,0,400);
-  T.last={ cards, sum, words };
+  T.last={ cards, sum, words, q:T.q, topic:t };
   $("trTitle").focus({preventScroll:true}); box.scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"start"});
+}
+
+/* ---------- "Lưu ảnh ván bài": a 1080×1350 picture (4:5, good for Facebook / Instagram) drawn on a canvas ---------- */
+function textLines(g,text,max){ const out=[]; let cur=""; String(text).split(/\s+/).forEach(w=>{ const t=cur?`${cur} ${w}`:w; if(g.measureText(t).width>max&&cur){ out.push(cur); cur=w; } else cur=t; }); if(cur) out.push(cur); return out; }
+function svgImage(svg){ return new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=rej;
+  im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg.replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" width="480" height="800" ')); }); }
+async function readingImage(L){
+  const W=1080, H=1350, cv=document.createElement("canvas"); cv.width=W; cv.height=H; const g=cv.getContext("2d");
+  if(document.fonts) await Promise.all(["500 30px Lora","italic 500 28px Lora","600 24px Lora","700 22px 'Be Vietnam Pro'","700 56px 'Dancing Script'"].map(f=>document.fonts.load(f).catch(()=>{})));
+  const BODY="'Be Vietnam Pro',system-ui,sans-serif", SERIF="Lora,Georgia,serif";
+  g.fillStyle="#f5efe4"; g.fillRect(0,0,W,H);
+  g.strokeStyle="#9a4f33"; g.lineWidth=3; g.strokeRect(36,36,W-72,H-72);
+  g.strokeStyle="#e2c9a8"; g.lineWidth=1.5; g.strokeRect(50,50,W-100,H-100);
+  g.textAlign="center"; g.fillStyle="#9a4f33"; g.font=`700 22px ${BODY}`;
+  g.fillText(`TAROT HOA · ${TOPICS[L.topic][2].toUpperCase()} · TUẦN ${ddmm(WEEK)}`,W/2,108);
+  let y=130;
+  if(L.q){ g.font=`italic 500 28px ${SERIF}`; g.fillStyle="#6d5d52"; const ql=textLines(g,`“${L.q}”`,860); ql.forEach((l,i)=>g.fillText(l,W/2,158+i*38)); y=158+ql.length*38-10; }
+  const cw=230, ch=383, gap=36, x0=(W-(cw*3+gap*2))/2, cy=y+20;
+  for(let n=0;n<3;n++){
+    const c=L.cards[n], im=await svgImage(cardSVG(c)), x=x0+n*(cw+gap);
+    g.save(); g.shadowColor="rgba(91,62,40,.28)"; g.shadowBlur=20; g.shadowOffsetY=8;
+    if(c.rev){ g.translate(x+cw/2,cy+ch/2); g.rotate(Math.PI); g.drawImage(im,-cw/2,-ch/2,cw,ch); } else g.drawImage(im,x,cy,cw,ch);
+    g.restore();
+    g.fillStyle="#9a4f33"; g.font=`700 19px ${BODY}`; g.fillText(POS[n][0].toUpperCase(),x+cw/2,cy+ch+38);
+    g.fillStyle="#3b2f28"; g.font=`600 23px ${SERIF}`; g.fillText(cardName(c)+(c.rev?" (ngược)":""),x+cw/2,cy+ch+68);
+  }
+  const ty=cy+ch+122; g.fillStyle="#9a4f33"; g.font=`700 19px ${BODY}`; g.fillText("LỜI CỦA TIỆM",W/2,ty);
+  let fs=30, ls; for(;fs>=19;fs--){ g.font=`500 ${fs}px ${SERIF}`; ls=textLines(g,L.words,860); if(ty+24+ls.length*fs*1.5<=H-170) break; }   // shrink the text until it fits
+  g.fillStyle="#3b2f28"; g.textAlign="left"; ls.forEach((l,i)=>g.fillText(l,(W-860)/2,ty+20+fs*1.15+i*fs*1.5));
+  g.textAlign="center"; g.fillStyle="#9a4f33"; g.font="700 56px 'Dancing Script',cursive"; g.fillText("oomaichua",W/2,H-108);
+  const site=/^https?:$/.test(location.protocol)?new URL(".",document.baseURI).href.replace(/^https?:\/\//,"").replace(/\/$/,""):"tiemhoanho.github.io/oomaichua";
+  g.fillStyle="#6d5d52"; g.font=`500 20px ${BODY}`; g.fillText(site,W/2,H-70);
+  return new Promise(r=>cv.toBlob(r,"image/png"));
+}
+async function saveImage(){
+  const L=T.last, btn=$("trSave"); if(!L||!btn) return;
+  const label=btn.textContent; btn.disabled=true; btn.textContent="Đang tạo ảnh…";
+  try{
+    const blob=await readingImage(L), d=new Date();
+    const name=`tarot-hoa-oomaichua-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}.png`;
+    const file=new File([blob],name,{ type:"image/png" });
+    // phones: the share sheet has "Lưu hình ảnh" (saves to the photo library); computers: a normal download
+    if(matchMedia("(pointer:coarse)").matches&&navigator.canShare?.({ files:[file] })){ await navigator.share({ files:[file], title:`Tarot Hoa · ${SHOP_NAME}` }).catch(()=>{}); }
+    else { const a=Object.assign(document.createElement("a"),{ href:URL.createObjectURL(blob), download:name }); document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000); toast("Đã tải ảnh ván bài về máy"); }
+  }catch(e){ console.warn(e); toast("Chưa tạo được ảnh, bạn thử lại nhé"); }
+  finally{ btn.disabled=false; btn.textContent=label; }
 }
 function onClick(e){
   const tp=e.target.closest("[data-tr-topic]");
-  if(tp){ T.topic=+tp.dataset.trTopic; root.querySelectorAll("[data-tr-topic]").forEach(b=>b.setAttribute("aria-pressed",b===tp)); $("trErr").textContent=""; return; }
-  if(e.target.closest("#trGo")||e.target.closest("#trAgain")){
+  if(tp){ T.topic=+tp.dataset.trTopic; $("trErr").textContent=""; if(!plays()[T.topic]) $("trQ").value=""; renderTopics(); return; }
+  if(e.target.closest("#trGo")){
     if(T.topic==null){ $("trErr").textContent="Bạn chọn một chủ đề trước nhé."; root.querySelector("[data-tr-topic]").focus(); return; }
+    if(plays()[T.topic]){ showSaved(T.topic); return; }                   // already drawn this week: show that reading again
     T.q=$("trQ").value.trim(); shuffle(); return;
   }
   const pk=e.target.closest("[data-tr-pick]"); if(pk){ pick(+pk.dataset.trPick); return; }
-  if(e.target.closest("#trNew")){ $("trStage").innerHTML=""; T.topic=null; $("trQ").value="";
-    root.querySelectorAll("[data-tr-topic]").forEach(b=>b.setAttribute("aria-pressed","false"));
+  if(e.target.closest("#trSave")){ saveImage(); return; }
+  if(e.target.closest("#trNew")){ $("trStage").innerHTML=""; T.topic=null; $("trQ").value=""; renderTopics();
     $("trIntro").scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"nearest"}); root.querySelector("[data-tr-topic]").focus({preventScroll:true}); return; }
   if(e.target.closest("#trShare")&&T.last){
-    const names=T.last.cards.map((c,n)=>`${POS[n][0]}: ${cardName(c)}${c.rev?" (ngược)":""}`).join(" · ");
-    const text=`Tarot Hoa – ${TOPICS[T.topic][2]}\n${names}\n“${T.last.words.length>260?T.last.words.slice(0,T.last.words.lastIndexOf(" ",257))+"…":T.last.words}”\nBốc bài tại tiệm hoa ${SHOP_NAME}`;
+    const L=T.last, names=L.cards.map((c,n)=>`${POS[n][0]}: ${cardName(c)}${c.rev?" (ngược)":""}`).join(" · ");
+    const text=`Tarot Hoa – ${TOPICS[L.topic][2]}\n${names}\n“${L.words.length>260?L.words.slice(0,L.words.lastIndexOf(" ",257))+"…":L.words}”\nBốc bài tại tiệm hoa ${SHOP_NAME}`;
     const url=/^https?:$/.test(location.protocol)?new URL("#tarot",document.baseURI).href:location.href;
     if(navigator.share) navigator.share({ title:`Tarot Hoa · ${SHOP_NAME}`, text, url }).catch(()=>{});
     else copy(`${text}\n${url}`).then(ok=>toast(ok?"Đã sao chép kết quả – dán vào đâu cũng được":"Chưa sao chép được"));
   }
 }
-window.TarotHoa={ mount, deckSize:DECK.length, _test:{ DECK, cardSVG, meaning, summary, cardName, shopWords } };   // _test: read-only, used by the checks
+window.TarotHoa={ mount, deckSize:DECK.length, _test:{ DECK, cardSVG, meaning, summary, cardName, shopWords, readingImage } };   // _test: read-only, used by the checks
 })();
