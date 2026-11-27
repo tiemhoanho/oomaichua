@@ -57,6 +57,33 @@ function startNoel(){
   },true);
 }
 
+/* Hoa mai branch for the top-right corner: drawn as inline SVG so every blossom can open one after another,
+   and the whole branch sways gently (see .tet-mai in seasons.css). Drawn attached at the top-left, then mirrored. */
+function maiBranch(){
+  const twigs=[   // [path, stroke width]
+    ["M0 10C50 18 95 40 150 52S205 70 218 92",6],
+    ["M60 26C78 50 88 72 112 96",3.2],
+    ["M120 46C140 30 160 24 190 18",2.6],
+    ["M150 52C160 80 170 100 168 124",2.2]
+  ];
+  const flowers=[[34,14,9],[70,30,11],[86,60,9],[108,92,10],[132,38,8],[160,26,10],[190,16,8],[150,54,11],[178,70,9],[206,84,8],[164,102,9],[168,126,7]];
+  const buds=[[52,22],[96,80],[146,40],[200,92],[174,24],[160,116]];
+  const leaves=[[122,50,-30],[176,22,20],[100,84,40],[210,74,-10]];   // young reddish leaves (lộc)
+  const flower=([x,y,r],i)=>{
+    let petals="", stamens="";
+    for(let k=0;k<5;k++) petals+=`<ellipse cx="0" cy="${-r*.52}" rx="${r*.5}" ry="${r*.6}" transform="rotate(${k*72})"/>`;
+    for(let k=0;k<7;k++){ const a=k/7*Math.PI*2, d=r*.5; stamens+=`<path d="M0 0L${(Math.cos(a)*d).toFixed(1)} ${(Math.sin(a)*d).toFixed(1)}"/><circle cx="${(Math.cos(a)*d).toFixed(1)}" cy="${(Math.sin(a)*d).toFixed(1)}" r=".9"/>`; }
+    return `<g transform="translate(${x} ${y}) rotate(${(i*47)%72})"><g class="mai-f" style="animation-delay:${(0.25+i*0.14).toFixed(2)}s">
+      <g fill="#ffcd2e" stroke="#e8a200" stroke-width=".7">${petals}</g>
+      <circle r="${r*.3}" fill="#f29100"/><g stroke="#b85400" stroke-width=".7" fill="#b85400">${stamens}</g></g></g>`;
+  };
+  return `<svg class="tet-mai" viewBox="0 0 220 140" aria-hidden="true"><g transform="translate(220 0) scale(-1 1)">
+    <g fill="none" stroke="#5b3b26" stroke-linecap="round">${twigs.map(([d,w])=>`<path d="${d}" stroke-width="${w}"/>`).join("")}</g>
+    <g fill="#9c3a1e">${leaves.map(([x,y,a])=>`<ellipse cx="${x}" cy="${y}" rx="6" ry="2.6" transform="rotate(${a} ${x} ${y})"/>`).join("")}</g>
+    <g fill="#c9a227">${buds.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.2"/>`).join("")}</g>
+    ${flowers.map(flower).join("")}
+  </g></svg>`;
+}
 function startTet({date}){
   const root=document.documentElement, still=reduceMotion;
   if(root.classList.contains("season-tet")) return;
@@ -66,7 +93,9 @@ function startTet({date}){
 
   /* "Xuân" charm on the logo, red trims, blossom branches, golden clouds */
   document.querySelector(".brand .mark").appendChild(make(`<svg class="tet-xuan" viewBox="0 0 44 52" aria-hidden="true"><path d="M22 0v8" stroke="#8a5a00" stroke-width="2"/><path d="M22 6 40 24 22 42 4 24Z" fill="#c0161f" stroke="#ffd24a" stroke-width="2.5"/><text x="22" y="28.5" text-anchor="middle" font-family="serif" font-size="11.5" font-weight="700" fill="#ffd24a">Xuân</text><path d="M18 42v9M22 42v10M26 42v9" stroke="#e0a82e" stroke-width="1.8"/></svg>`));
-  [["#bnView","l"],["#bnView","r"],["#featStage","l"]].forEach(([s,side])=>document.querySelector(s)?.appendChild(make(`<div class="tet-branch ${side}" aria-hidden="true"></div>`)));
+  // pink peach blossom (hoa đào) on the left, yellow apricot blossom (hoa mai) on the right
+  [["#bnView","l"],["#featStage","l"]].forEach(([s,side])=>document.querySelector(s)?.appendChild(make(`<div class="tet-branch ${side}" aria-hidden="true"></div>`)));
+  ["#bnView","#featStage"].forEach(s=>document.querySelector(s)?.appendChild(make(maiBranch())));
   ["#bnView","#featStage"].forEach(s=>document.querySelector(s)?.appendChild(make('<div class="tet-cap" aria-hidden="true"></div>')));
   const footer=document.querySelector("footer"); footer.parentNode.insertBefore(make('<div class="tet-foot" aria-hidden="true"></div>'),footer);
 
@@ -93,7 +122,7 @@ function startTet({date}){
   /* falling peach and apricot blossoms */
   const cv=make('<canvas class="tet-canvas" aria-hidden="true"></canvas>'); document.body.appendChild(cv);
   const g=cv.getContext("2d"); let W=0,H=0,fall=[],raf=0,last=0;
-  const petal=anyY=>({ x:Math.random()*W, y:anyY?Math.random()*H:-16, s:rnd(4,9), v:rnd(26,60), p:rnd(0,6.3), a:rnd(0,6.3), spin:rnd(-2.2,2.2), c:pickOne(["#f58aa2","#ffaabc","#f58aa2","#ffcf33"]), flower:Math.random()<.14 });
+  const petal=anyY=>({ x:Math.random()*W, y:anyY?Math.random()*H:-16, s:rnd(4,9), v:rnd(26,60), p:rnd(0,6.3), a:rnd(0,6.3), spin:rnd(-2.2,2.2), c:pickOne(["#f58aa2","#ffaabc","#ffcf33","#ffcd2e"]), flower:Math.random()<.14 });   // falling petals: half peach pink, half apricot yellow
   const size=()=>{ const d=Math.min(2,devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=W*d; cv.height=H*d; cv.style.width=W+"px"; cv.style.height=H+"px"; g.setTransform(d,0,0,d,0,0);
     fall=Array.from({length:Math.round(Math.min(46,Math.max(18,W/30)))},()=>petal(true)); };
   const draw=dt=>{ g.clearRect(0,0,W,H); fall.forEach((f,i)=>{
