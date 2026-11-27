@@ -504,6 +504,38 @@ footer b{font-family:var(--font-brand);font-size:2rem;color:var(--color-primary)
   .fab{right:var(--space-2);bottom:calc(var(--bottom-nav-h) + var(--space-2) + env(safe-area-inset-bottom))}
   .fab-toggle{display:none}
 }
+/* ---------- Christmas season (switched on by the date of the Christmas banner) ---------- */
+html.season-noel{--color-primary:#a4262c;--color-primary-hover:#861c22;--color-olive:#2f5d46;--color-olive-soft:#dcead9;--color-blush:#ecc1bd;--color-blush-soft:#f9e4e1;--color-terracotta:#c0443f;--color-ring:#a4262c}
+html.season-noel .brand b{background-image:linear-gradient(100deg,#8f1d24 0%,#c0262c 50%,#2f5d46 100%)}
+/* 2. snow */
+.noel-snow{position:fixed;inset:0;z-index:34;pointer-events:none;display:none}
+html.season-noel .noel-snow{display:block}
+/* 3. string lights under the header */
+.noel-lights{position:absolute;left:0;right:0;top:calc(100% - 3px);height:30px;pointer-events:none;overflow:hidden;display:none}
+html.season-noel .noel-lights{display:block}
+.noel-lights .bulb{animation:noelBlink 1.8s ease-in-out infinite;filter:drop-shadow(0 0 5px currentColor)}
+.noel-lights .bulb:nth-of-type(3n+1){animation-delay:.6s}
+.noel-lights .bulb:nth-of-type(3n+2){animation-delay:1.2s}
+@keyframes noelBlink{0%,100%{opacity:1}50%{opacity:.3}}
+/* 4. santa hat on the logo */
+.brand .mark{position:relative}
+.noel-hat{position:absolute;left:-13px;top:-6px;width:40px;height:34px;transform:rotate(-20deg);display:none;pointer-events:none}
+.brand .mark .noel-hat{width:40px;height:34px;transition:none}
+.brand:hover .mark .noel-hat{transform:rotate(-26deg)}
+html.season-noel .noel-hat{display:block}
+/* 5. decorations: snow caps, holly, pine trees */
+.noel-cap{position:absolute;left:0;right:0;top:-1px;height:30px;z-index:3;pointer-events:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%2030%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M0%200H200V9C192%209%20190%2020%20182%2020S174%208%20164%209%20156%2016%20146%2015%20138%207%20128%209%20122%2027%20114%2027%20108%2010%2096%2010%2088%2018%2076%2016%2070%207%2058%209%2052%2022%2044%2022%2038%208%2026%209%2018%2017%2010%2015%204%209%200%209Z%22/%3E%3C/svg%3E") top left/260px 100% repeat-x;display:none;filter:drop-shadow(0 2px 2px rgba(80,110,150,.25))}
+html.season-noel .noel-cap{display:block}
+html.season-noel .card .ph::after{content:"";position:absolute;left:0;right:0;top:-1px;height:15px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%2030%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M0%200H200V9C192%209%20190%2020%20182%2020S174%208%20164%209%20156%2016%20146%2015%20138%207%20128%209%20122%2027%20114%2027%20108%2010%2096%2010%2088%2018%2076%2016%2070%207%2058%209%2052%2022%2044%2022%2038%208%2026%209%2018%2017%2010%2015%204%209%200%209Z%22/%3E%3C/svg%3E") top left/150px 100% repeat-x;filter:drop-shadow(0 1px 1px rgba(80,110,150,.3))}
+html.season-noel .card .ph .pill,html.season-noel .card .ph .count{z-index:1}
+html.season-noel .sec-head h2{display:flex;align-items:center;gap:10px}
+html.season-noel .sec-head h2::after{content:"";flex:none;width:42px;height:28px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2032%22%3E%3Cg%20fill%3D%22%232f6b45%22%3E%3Cpath%20d%3D%22M22%2017C16%206%208%208%203%203c-1%206%202%206%200%2010%205%200%203%205%208%205%201%204%206%203%2011-1Z%22/%3E%3Cpath%20d%3D%22M26%2017C30%205%2039%208%2045%203c0%206-3%206-1%2010-5%200-3%205-8%205-1%204-6%203-10-1Z%22/%3E%3C/g%3E%3Cg%20fill%3D%22%23c0262c%22%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2219%22%20r%3D%224.6%22/%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2218%22%20r%3D%224.6%22/%3E%3Ccircle%20cx%3D%2225%22%20cy%3D%2225%22%20r%3D%224.6%22/%3E%3C/g%3E%3Cg%20fill%3D%22%23fff%22%20opacity%3D%22.7%22%3E%3Ccircle%20cx%3D%2219.5%22%20cy%3D%2217.5%22%20r%3D%221.2%22/%3E%3Ccircle%20cx%3D%2226.5%22%20cy%3D%2216.5%22%20r%3D%221.2%22/%3E%3Ccircle%20cx%3D%2223.5%22%20cy%3D%2223.5%22%20r%3D%221.2%22/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
+.noel-trees{height:84px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22240%22%20height%3D%2284%22%20viewBox%3D%220%200%20240%2084%22%3E%3Cg%20fill%3D%22%232f5d46%22%3E%3Cpath%20d%3D%22M34%2012%2052%2040H44L58%2060H48L64%2076H4L20%2060H10L24%2040H16Z%22/%3E%3Cpath%20d%3D%22M168%2026%20182%2048H176L188%2064H180L194%2076H142L156%2064H148L160%2048H154Z%22/%3E%3C/g%3E%3Cg%20fill%3D%22%234a7c5f%22%3E%3Cpath%20d%3D%22M104%2034%20116%2052H111L122%2066H115L126%2076H82L93%2066H86L97%2052H92Z%22/%3E%3Cpath%20d%3D%22M218%2044%20227%2058H223L232%2068H227L236%2076H200L209%2068H204L213%2058H209Z%22/%3E%3C/g%3E%3Cg%20fill%3D%22%23e8b949%22%3E%3Ccircle%20cx%3D%2234%22%20cy%3D%2212%22%20r%3D%224%22/%3E%3Ccircle%20cx%3D%22168%22%20cy%3D%2226%22%20r%3D%223.5%22/%3E%3C/g%3E%3Cg%20fill%3D%22%23c0262c%22%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2244%22%20r%3D%222.6%22/%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2258%22%20r%3D%222.6%22/%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2268%22%20r%3D%222.6%22/%3E%3Ccircle%20cx%3D%22170%22%20cy%3D%2250%22%20r%3D%222.4%22/%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%2266%22%20r%3D%222.4%22/%3E%3C/g%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M0%2076C30%2068%2052%2080%2090%2074S160%2070%20190%2076%20224%2070%20240%2076V84H0Z%22/%3E%3C/svg%3E") bottom left repeat-x;display:none;margin-bottom:-1px}
+html.season-noel .noel-trees{display:block}
+/* 6. burst when adding to the cart */
+.noel-bit{position:fixed;z-index:90;pointer-events:none;width:14px;height:14px}
+@media (max-width:599px){.noel-hat{left:-12px}.noel-trees{background-size:180px auto;height:63px}.noel-cap{height:22px}}
+@media (prefers-reduced-motion:reduce){.noel-lights .bulb{animation:none}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:1ms !important;animation-iteration-count:1 !important;transition-duration:1ms !important;scroll-behavior:auto !important}
 }
@@ -1677,6 +1709,75 @@ $("checkout").addEventListener("submit",e=>{
   openSend([`ĐƠN HOA – ${SHOP_NAME}`,...lines,`Tạm tính: ${totalText()}`,note&&`Lời nhắn: ${note}`].filter(Boolean).join("\n"),"Gửi đơn cho tiệm");
 });
 
+/* ---------- Seasonal effects: Christmas ----------
+   Runs in the same date window as the Christmas banner in the "Banner" tab (Ngay_Le, or Tu_Ngay → Den_Ngay).
+   Hide that banner row (Hien_Thi = Không) and the effects stop too.
+   For checking: add ?hieuung=noel to the address to force them on, ?hieuung=tat to force them off. */
+function noelActive(rows){
+  const force=new URLSearchParams(location.search).get("hieuung");
+  if(force) return force==="noel";
+  const events=toBanners(rows).filter(b=>b.kind==="event");
+  if(!events.length) return holidayActive(parseDay("24/12"));      // empty tab → built-in holiday date
+  return events.some(b=>b.ok&&/giang sinh|noel|christmas/.test(plain(`${b.eyebrow} ${b.title} ${b.desc}`)));
+}
+function startNoel(){
+  const root=document.documentElement, still=reduceMotion;
+  if(root.classList.contains("season-noel")) return;
+  root.classList.add("season-noel");
+  const make=html=>{ const t=document.createElement("template"); t.innerHTML=html.trim(); return t.content.firstElementChild; };
+
+  /* santa hat */
+  document.querySelector(".brand .mark").appendChild(make(`<svg class="noel-hat" viewBox="0 0 48 40" aria-hidden="true"><path d="M7 31C9 16 18 5 29 5c8 0 12 5 13 13l-5-3c2 5 3 10 3 16Z" fill="#c0262c"/><path d="M12 28c2-10 8-17 15-19" stroke="#e5595c" stroke-width="2.5" fill="none" stroke-linecap="round"/><rect x="4" y="28" width="39" height="9" rx="4.5" fill="#fff" stroke="#e3dcd0"/><circle cx="42" cy="19" r="5" fill="#fff" stroke="#e3dcd0"/></svg>`));
+
+  /* string lights */
+  const header=document.querySelector(".top"), lights=make('<div class="noel-lights" aria-hidden="true"></div>'); header.appendChild(lights);
+  function drawLights(){
+    const w=innerWidth, step=innerWidth<600?52:70, colors=["#e63946","#f4b942","#2a9d5c","#3a86d4"]; let wire="M0 3", bulbs="";
+    for(let x=0,i=0;x<w;x+=step,i++){ wire+=` Q ${x+step/2} 17 ${x+step} 3`;
+      const c=colors[i%colors.length], bx=x+step/2;
+      bulbs+=`<g class="bulb" style="color:${c}"><rect x="${bx-2.5}" y="9" width="5" height="5" rx="1" fill="#4b5b50"/><ellipse cx="${bx}" cy="20" rx="4.6" ry="7" fill="${c}"/></g>`; }
+    lights.innerHTML=`<svg width="${w}" height="30" viewBox="0 0 ${w} 30"><path d="${wire}" fill="none" stroke="#2f5d46" stroke-width="1.6"/>${bulbs}</svg>`;
+  }
+  drawLights(); addEventListener("resize",drawLights);
+
+  /* snow caps and trees */
+  ["#bnView","#featStage"].forEach(s=>document.querySelector(s)?.appendChild(make('<div class="noel-cap" aria-hidden="true"></div>')));
+  const footer=document.querySelector("footer"); footer.parentNode.insertBefore(make('<div class="noel-trees" aria-hidden="true"></div>'),footer);
+
+  /* falling snow */
+  const cv=make('<canvas class="noel-snow" aria-hidden="true"></canvas>'); document.body.appendChild(cv);
+  const g=cv.getContext("2d"); let flakes=[], raf=0, last=0, W=0, H=0;
+  const newFlake=(anyY)=>({ x:Math.random()*W, y:anyY?Math.random()*H:-12, r:1.4+Math.random()*Math.random()*4.6, v:18+Math.random()*34, p:Math.random()*6.3, a:Math.random()*6.3 });
+  function size(){ const d=Math.min(2,devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=W*d; cv.height=H*d; cv.style.width=W+"px"; cv.style.height=H+"px"; g.setTransform(d,0,0,d,0,0);
+    flakes=Array.from({length:Math.round(Math.min(110,Math.max(36,W/12)))},()=>newFlake(true)); }
+  function draw(dt){
+    g.clearRect(0,0,W,H);
+    g.shadowColor="rgba(90,130,185,.75)"; g.shadowBlur=3;
+    flakes.forEach((f,i)=>{
+      f.y+=f.v*dt; f.p+=dt; f.x+=Math.sin(f.p)*14*dt; f.a+=dt*.6;
+      if(f.y>H+12) flakes[i]=newFlake(false);
+      if(f.r>4){ g.save(); g.translate(f.x,f.y); g.rotate(f.a); g.strokeStyle="#cfe3f7"; g.lineWidth=1.3; g.beginPath(); for(let k=0;k<3;k++){ g.moveTo(-f.r,0); g.lineTo(f.r,0); g.rotate(Math.PI/3); } g.stroke(); g.restore(); }
+      else { g.fillStyle="rgba(255,255,255,.95)"; g.beginPath(); g.arc(f.x,f.y,f.r,0,6.3); g.fill(); }
+    });
+  }
+  function tick(t){ const dt=Math.min(.05,(t-last)/1000||.016); last=t; draw(dt); raf=requestAnimationFrame(tick); }
+  function snow(){ cancelAnimationFrame(raf); if(document.hidden) return; if(still){ draw(0); return; } last=performance.now(); raf=requestAnimationFrame(tick); }
+  size(); snow(); addEventListener("resize",()=>{ size(); snow(); }); document.addEventListener("visibilitychange",snow);
+
+  /* burst when something is added to the cart */
+  const SHAPES=['<path d="M7 0v14M1 3.5l12 7M13 3.5l-12 7" stroke="#8fbbe6" stroke-width="1.8" stroke-linecap="round"/>','<path d="M7 0l2 5 5 .4-4 3.4 1.3 5.2L7 11l-4.3 3 1.3-5.2-4-3.4L5 5Z" fill="#e8b949"/>','<circle cx="7" cy="7" r="5" fill="#c0262c"/>','<path d="M7 0l5 8H9.5l3.5 5H1l3.5-5H2Z" fill="#2f6b45"/>'];
+  document.addEventListener("click",e=>{
+    if(still) return;
+    const b=e.target.closest("[data-add],#dAdd"); if(!b) return;
+    const r=b.getBoundingClientRect(), x=r.left+r.width/2, y=r.top+r.height/2;
+    for(let i=0;i<16;i++){
+      const s=make(`<svg class="noel-bit" viewBox="0 0 14 14" aria-hidden="true">${SHAPES[i%SHAPES.length]}</svg>`); s.style.left=(x-7)+"px"; s.style.top=(y-7)+"px"; document.body.appendChild(s);
+      const a=Math.PI*2*i/16+Math.random()*.4, d=45+Math.random()*55;
+      s.animate([{transform:"translate(0,0) scale(.4)",opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d-20}px) scale(1.15) rotate(180deg)`,opacity:1,offset:.6},{transform:`translate(${Math.cos(a)*d*1.2}px,${Math.sin(a)*d+30}px) scale(.6) rotate(300deg)`,opacity:0}],{duration:950,easing:"cubic-bezier(.2,.7,.3,1)"}).onfinish=()=>s.remove();
+    }
+  },true);
+}
+
 /* ---------- Init ---------- */
 (async()=>{
   renderContact();
@@ -1692,6 +1793,7 @@ $("checkout").addEventListener("submit",e=>{
   if(src!=="sheet") $("banner").innerHTML=`<div class="banner" role="status">${icon("alert")}<span>${src==="error"?"Tạm thời chưa tải được danh sách hoa. Bạn thử tải lại trang, hoặc nhắn Zalo cho tiệm để xem mẫu nhé.":"Chưa cấu hình API_URL – đang hiển thị dữ liệu mẫu."}</span></div>`;
   renderFeatured(); renderChips(); renderGrid(); syncBadges();
   B.list=buildBanners(bnRows); renderBanners();
+  if(noelActive(bnRows)) startNoel();
   M.list=toMoments(fbRows); M.shown=Math.min(M.list.length,MOMENTS_PAGE); M.shownRendered=0; renderMoments();
   if(location.hash==="#moments"&&M.list.length) $("moments").scrollIntoView();
   route();
