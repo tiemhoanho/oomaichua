@@ -119,8 +119,8 @@ function saveOrder(o) {
   var safe = function (v) { return typeof v === 'string' && /^[=+\-@]/.test(v) ? "'" + v : v; };   // không cho chạy công thức
   // cột 4 → 16 (Mau_Hoa … SDT_Nguoi_Dat): phần được ghi đè khi khách sửa đơn
   var details = [lines.join('\n'), total, giao ? 'Giao tận nơi' : 'Nhận tại tiệm', vnDay(cut(s.day, 10)), cut(s.slot, 20),
-                 giao ? name : '', giao ? phone : '', giao ? cut(s.addr, 200) : '', anon ? 'Có' : '', cut(s.note, 300), text,
-                 buyer, buyerPhone].map(safe);
+                 giao ? name : '', giao ? asText(phone) : '', giao ? cut(s.addr, 200) : '', anon ? 'Có' : '', cut(s.note, 300), text,
+                 buyer, asText(buyerPhone)].map(safe);
 
   /* Khách gửi lại trong 30 phút (trang tự đánh dấu edit, cùng mã đơn): ghi đè dòng cũ – nhưng chỉ khi
      đơn cũ còn "Mới" và cùng SĐT người đặt. Tiệm đã bắt đầu xử lý → ghi thành đơn mới, mã mới. */
@@ -135,7 +135,7 @@ function saveOrder(o) {
     if (at > 0) {
       var old = sh.getRange(at, 1, 1, ORDER_HEADERS.length).getValues()[0];
       oldStatus = String(old[2]); edits = (parseInt(old[16], 10) || 1) + 1;
-      if (oldStatus === 'Mới' && digits(old[15]) === digits(buyerPhone)) {
+      if (oldStatus === 'Mới' && samePhone(old[15], buyerPhone)) {
         sh.getRange(at, 4, 1, details.length).setValues([details]);
         sh.getRange(at, 17).setValue(edits + ' lần · ' + Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'HH:mm dd/MM'));
         kind = 'updated';
@@ -156,6 +156,9 @@ function saveOrder(o) {
   return { ok: true, ma_don: id, updated: kind === 'updated' };
 }
 function digits(v) { return String(v || '').replace(/\D/g, '').replace(/^84/, '0'); }
+// Sheet tự đổi "0912345678" thành số 912345678 (mất số 0) → so 9 chữ số cuối, và ghi SĐT dạng chữ để giữ số 0
+function samePhone(a, b) { var x = digits(a).slice(-9), y = digits(b).slice(-9); return x.length === 9 && x === y; }
+function asText(v) { return v ? "'" + v : v; }
 function newOrderId() {
   var abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = '';
   for (var i = 0; i < 4; i++) r += abc.charAt(Math.floor(Math.random() * abc.length));
