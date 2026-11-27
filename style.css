@@ -565,11 +565,16 @@ footer b{font-family:var(--font-brand);font-size:2rem;color:var(--color-primary)
   *,*::before,*::after{animation-duration:1ms !important;animation-iteration-count:1 !important;transition-duration:1ms !important;scroll-behavior:auto !important}
 }
 /* ---------- Mini game: thông điệp tuần theo cung hoàng đạo (zodiac.js) ---------- */
-.zodiac{padding-bottom:var(--space-8)}
+.corner{padding-bottom:var(--space-8)}
+.corner-head{margin-bottom:var(--space-3)}
+.corner-tabs{display:flex;gap:var(--space-2);margin-bottom:var(--space-4);overflow-x:auto;scrollbar-width:none}
+.corner-tabs button{flex:none;min-height:44px;padding:0 var(--space-5);border-radius:999px;border:1.5px solid var(--color-border);background:var(--color-surface);font-weight:700;font-size:.92rem}
+.corner-tabs button[aria-selected="true"]{background:var(--color-fg);border-color:var(--color-fg);color:var(--color-bg)}
+.corner-loading{text-align:center;padding:var(--space-7) var(--space-4);color:var(--color-muted-fg);font-weight:600}
 .zd-box{position:relative;overflow:hidden;border-radius:var(--radius-l);border:1px solid var(--color-blush);background:radial-gradient(circle at 12% 0%,rgba(255,255,255,.75),transparent 55%),linear-gradient(135deg,var(--color-blush-soft),var(--color-olive-soft));padding:var(--space-6) var(--space-4);display:grid;gap:var(--space-5)}
 .zd-intro{display:grid;gap:var(--space-2);justify-items:center;text-align:center;max-width:600px;margin:0 auto}
 .zd-eyebrow{font-size:.74rem;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--color-primary);background:rgba(255,250,242,.85);padding:4px 12px;border-radius:999px}
-.zd-intro h2{font-family:var(--font-heading);font-weight:600;font-size:clamp(1.4rem,4.4vw,1.95rem);line-height:1.25;text-wrap:balance}
+.zd-intro h2,.zd-intro h3{font-family:var(--font-heading);font-weight:600;font-size:clamp(1.4rem,4.4vw,1.95rem);line-height:1.25;text-wrap:balance}
 .zd-intro>p{color:var(--color-muted-fg);font-size:.94rem;max-width:48ch}
 .zd-form{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2);margin-top:var(--space-2)}
 .zd-form select{height:48px;min-width:104px;border-radius:999px;border:1.5px solid var(--color-border);background:var(--color-surface);padding:0 var(--space-4);font-size:16px;font-weight:600;text-align:center;text-align-last:center;appearance:none;-webkit-appearance:none;-moz-appearance:none;cursor:pointer}

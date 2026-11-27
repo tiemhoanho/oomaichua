@@ -413,13 +413,18 @@ function luckyBouquet(sign){
   return list[(WEEK_N*7+sign*5)%list.length];
 }
 
-/* ---------- section ---------- */
+/* ---------- "Góc nhỏ cho bạn": two tabs – Thông điệp tuần (this file) and Tarot Hoa (tarot.js, loaded when opened) ---------- */
 const sec=document.createElement("section");
-sec.className="wrap zodiac"; sec.id="zodiac"; sec.setAttribute("aria-labelledby","zdTitle");
-sec.innerHTML=`<div class="zd-box">
+sec.className="wrap corner"; sec.id="goc-nho"; sec.setAttribute("aria-labelledby","cornerTitle");
+sec.innerHTML=`<div class="sec-head corner-head"><div><h2 id="cornerTitle">Góc nhỏ cho bạn</h2><p>Thư giãn một chút: thông điệp tuần theo cung hoàng đạo, hay trải một ván Tarot Hoa.</p></div></div>
+<div class="corner-tabs" role="tablist" aria-label="Góc nhỏ cho bạn">
+  <button type="button" role="tab" id="tabZodiac" aria-controls="zodiac" aria-selected="true">✦ Thông điệp tuần</button>
+  <button type="button" role="tab" id="tabTarot" aria-controls="tarot" aria-selected="false" tabindex="-1">✿ Tarot Hoa</button>
+</div>
+<div class="zodiac" id="zodiac" role="tabpanel" aria-labelledby="tabZodiac"><div class="zd-box">
   <div class="zd-intro">
     <span class="zd-eyebrow">Mini game · Tuần ${dm(WEEK)} – ${dm(WEEK_END)}</span>
-    <h2 id="zdTitle">Thông điệp tuần này cho cung của bạn</h2>
+    <h3 id="zdTitle">Thông điệp tuần này cho cung của bạn</h3>
     <p>Nhập ngày sinh, rồi bốc một lá bài để nhận lời nhắn nhỏ, màu may mắn và bó hoa hợp với bạn trong tuần.</p>
     <form class="zd-form" id="zdForm" novalidate>
       <label class="sr-only" for="zdDay">Ngày sinh</label>
@@ -431,8 +436,32 @@ sec.innerHTML=`<div class="zd-box">
     <p class="zd-err" id="zdErr" role="alert"></p>
   </div>
   <div class="zd-play" id="zdPlay" hidden></div>
-</div>`;
+</div></div>
+<div id="tarot" role="tabpanel" aria-labelledby="tabTarot" hidden></div>`;
 const anchor=$("moments")||$("shop")?.nextElementSibling; anchor?anchor.before(sec):document.querySelector("main").appendChild(sec);
+
+/* tabs: arrow keys move between them; the Tarot file is fetched the first time its tab opens */
+function openTab(which,focus){
+  const tarot=which==="tarot";
+  [["tabZodiac","zodiac",!tarot],["tabTarot","tarot",tarot]].forEach(([t,p,on])=>{ $(t).setAttribute("aria-selected",on); $(t).tabIndex=on?0:-1; $(p).hidden=!on; });
+  if(focus) $(tarot?"tabTarot":"tabZodiac").focus();
+  if(tarot&&!$("tarot").dataset.loaded){
+    $("tarot").dataset.loaded="1"; $("tarot").innerHTML='<p class="corner-loading">Đang trải bộ bài…</p>';
+    const v=new URL(document.querySelector('script[src*="zodiac.js"]').src).search;
+    const s=Object.assign(document.createElement("script"),{ src:"tarot.js"+v });
+    s.onload=()=>window.TarotHoa?.mount($("tarot"));
+    s.onerror=()=>{ $("tarot").innerHTML='<p class="corner-loading">Chưa tải được bộ bài, bạn thử tải lại trang nhé.</p>'; delete $("tarot").dataset.loaded; };
+    document.head.appendChild(s);
+  }
+}
+$("tabZodiac").addEventListener("click",()=>openTab("zodiac"));
+$("tabTarot").addEventListener("click",()=>openTab("tarot"));
+sec.querySelector(".corner-tabs").addEventListener("keydown",e=>{
+  if(!["ArrowLeft","ArrowRight","Home","End"].includes(e.key)) return; e.preventDefault();
+  const now=$("tabTarot").getAttribute("aria-selected")==="true";
+  openTab(e.key==="Home"?"zodiac":e.key==="End"?"tarot":now?"zodiac":"tarot",true);
+});
+if(location.hash==="#tarot"){ openTab("tarot"); setTimeout(()=>sec.scrollIntoView(),300); }                     // a shared link to the Tarot game
 
 const Z={ ...store.get("oomai_zodiac",{}) };            // { d, m, week, card }
 if(Z.d&&Z.m){ $("zdDay").value=Z.d; $("zdMonth").value=Z.m; }

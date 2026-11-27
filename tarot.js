@@ -1,0 +1,441 @@
+/* =====================================================================
+   TAROT HOA – mini game trong "Góc nhỏ cho bạn" (tải khi khách mở thẻ Tarot, xem zodiac.js)
+   Khách chọn chủ đề → xáo bài → chọn 3 lá trong 12 lá trải ra (rút từ đủ 78 lá)
+   → Tình huống · Thử thách · Lời khuyên, mỗi lá xuôi hoặc ngược → tổng kết + bó hoa gợi ý.
+   · 22 lá Ẩn chính: nghĩa xuôi / ngược riêng cho từng chủ đề, mỗi lá gắn một loài hoa.
+   · 56 lá Ẩn phụ: 4 bộ – Gậy (hoa lay ơn), Cốc (hoa tulip), Kiếm (hoa hồng gai), Tiền (hoa cúc vàng).
+   · Hình lá bài vẽ bằng SVG ngay trong trang (không tải ảnh). Không lưu gì, không gửi gì đi.
+   Dùng các hàm có sẵn trong app.js: $, esc, icon, vnd, cover, S, toast, copy, reduceMotion, SHOP_NAME.
+   ===================================================================== */
+(()=>{
+const TOPICS=[["tc","💗","Tình cảm"],["sn","💼","Sự nghiệp"],["gd","🏡","Gia đình"],["sk","🌿","Sức khoẻ"]];
+const POS=[["Tình huống","điều đang diễn ra"],["Thử thách","điều cần vượt qua"],["Lời khuyên","hướng đi cho bạn"]];
+const ROMAN=["0","I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV","XVI","XVII","XVIII","XIX","XX","XXI"];
+
+/* ---------- 22 lá Ẩn chính ----------
+   [tên, tên gốc, loài hoa, biểu tượng, màu hoa, số cánh,
+    [xuôi: tình cảm, sự nghiệp, gia đình, sức khoẻ], [ngược: …], thử thách, lời khuyên] */
+const MAJOR=[
+ ["Kẻ Khờ","The Fool","Hoa cúc dại","✦","#f4efe3",8,
+  ["Một mối quan hệ mới mẻ, nhẹ nhàng đang mở ra – hãy đến với nó bằng trái tim cởi mở.","Bạn đang đứng trước một khởi đầu: công việc mới, dự án mới, hay một hướng đi chưa ai thử.","Gia đình đang có một thay đổi tươi mới, như chuyển nhà, đón thành viên mới hay một chuyến đi chung.","Cơ thể đang muốn được vận động và thử điều mới – một môn thể thao, một thói quen lành mạnh."],
+  ["Bạn có thể đang lao vào chuyện tình cảm hơi vội, chưa kịp hiểu rõ người kia.","Một quyết định công việc đang thiếu chuẩn bị – nhiệt huyết thôi chưa đủ.","Có người trong nhà đang hành động thiếu suy nghĩ, khiến mọi người lo lắng.","Sự chủ quan có thể dẫn đến va chạm, mệt mỏi – cẩn thận khi di chuyển, vận động."],
+  "Thử thách là nỗi sợ bước ra khỏi vùng an toàn – hoặc ngược lại, quá liều lĩnh khi chưa nhìn kỹ.",
+  "Hãy bắt đầu, dù chưa hoàn hảo. Mang theo sự tò mò và một chút cẩn trọng."],
+ ["Nhà Ảo Thuật","The Magician","Hoa diên vĩ","✧","#7d6bc4",6,
+  ["Bạn đang có đủ sức hút và sự chủ động để vun đắp mối quan hệ theo ý mình.","Kỹ năng và nguồn lực của bạn đã sẵn sàng – đây là lúc biến ý tưởng thành hiện thực.","Bạn là người kết nối, có thể khéo léo hoá giải những chuyện còn vướng mắc trong nhà.","Bạn có thể chủ động cải thiện sức khoẻ bằng chính thói quen hằng ngày của mình."],
+  ["Lời nói ngọt ngào nhưng hành động chưa đi kèm – hãy nhìn vào việc làm hơn lời hứa.","Bạn có tài nhưng đang phân tán, chưa dồn sức vào đúng việc.","Có sự thiếu rõ ràng trong cách trao đổi giữa các thành viên.","Năng lượng bị tiêu hao vào quá nhiều việc cùng lúc, dễ kiệt sức."],
+  "Thử thách là sự tập trung: bạn có đủ công cụ, nhưng cần chọn đúng một việc để làm đến nơi.",
+  "Dùng những gì bạn đang có. Hãy hành động ngay hôm nay, bằng một bước thật cụ thể."],
+ ["Nữ Tư Tế","The High Priestess","Hoa sen","☾","#f2b8c6",8,
+  ["Có những cảm xúc chưa được nói ra. Trực giác của bạn đang hiểu đúng người ấy.","Đây là lúc quan sát và lắng nghe hơn là hành động vội – thông tin quan trọng sắp đến.","Có điều gì đó người thân chưa kể. Sự tinh tế của bạn giúp mọi người mở lòng.","Cơ thể đang gửi tín hiệu nhỏ – hãy lắng nghe giấc ngủ, chu kỳ và cảm xúc của mình."],
+  ["Bạn đang phớt lờ cảm giác của chính mình, hoặc có điều bị giấu kín trong mối quan hệ.","Thiếu thông tin khiến bạn dễ quyết định sai – hãy hỏi rõ trước khi làm.","Những điều không nói ra đang tạo khoảng cách trong nhà.","Căng thẳng kéo dài đang ảnh hưởng đến giấc ngủ và tâm trạng."],
+  "Thử thách là tin vào trực giác khi mọi thứ còn mơ hồ, chưa có câu trả lời rõ ràng.",
+  "Hãy im lặng một chút và lắng nghe bên trong. Câu trả lời bạn cần đã có sẵn."],
+ ["Hoàng Hậu","The Empress","Hoa mẫu đơn","♀","#e98aa6",10,
+  ["Tình cảm đang nảy nở, ấm áp và đầy sự chăm sóc dành cho nhau.","Công sức của bạn bắt đầu cho trái ngọt – một giai đoạn sinh sôi, sáng tạo.","Không khí gia đình ấm cúng, có thể có tin vui hay một dịp sum họp.","Cơ thể khoẻ mạnh nhờ được nuôi dưỡng tốt – ăn ngon, ngủ đủ, gần thiên nhiên."],
+  ["Bạn đang cho đi quá nhiều mà quên chăm sóc chính mình trong mối quan hệ.","Sự sáng tạo đang bế tắc, công việc thiếu sức sống.","Bạn ôm hết việc nhà, cảm thấy mệt mà không ai hay.","Cần chú ý dinh dưỡng, nghỉ ngơi nhiều hơn và lắng nghe cơ thể."],
+  "Thử thách là cho phép mình được nhận, không chỉ luôn là người cho đi.",
+  "Hãy nuôi dưỡng – bản thân, mối quan hệ và ước mơ – bằng sự kiên nhẫn dịu dàng."],
+ ["Hoàng Đế","The Emperor","Hoa lan hổ","♔","#d9822b",6,
+  ["Mối quan hệ cần sự ổn định và cam kết rõ ràng – một người đáng tin đang ở bên bạn.","Kỷ luật và kế hoạch giúp bạn nắm quyền chủ động, có thể được giao trọng trách.","Một người trong nhà đóng vai trò trụ cột, giữ mọi thứ vững vàng.","Sinh hoạt có nề nếp sẽ giúp sức khoẻ ổn định lâu dài."],
+  ["Sự kiểm soát hoặc cứng nhắc đang làm mối quan hệ ngột ngạt.","Bất đồng với cấp trên hoặc cách quản lý quá cứng đang gây áp lực.","Có người quá áp đặt, khiến các thành viên khác ngại chia sẻ.","Ôm việc quá sức – cả cơ thể lẫn đầu óc đều cần được thả lỏng."],
+  "Thử thách là cân bằng giữa giữ nguyên tắc và mềm mỏng với người khác.",
+  "Hãy lập kế hoạch rõ ràng và giữ lời. Sự vững vàng của bạn là điểm tựa."],
+ ["Giáo Hoàng","The Hierophant","Hoa huệ trắng","⚜","#f6f1e6",6,
+  ["Mối quan hệ hướng đến sự nghiêm túc, có thể được gia đình hai bên ủng hộ.","Học hỏi từ người đi trước hoặc làm theo cách bài bản sẽ giúp bạn tiến bộ.","Nếp nhà, truyền thống là sợi dây gắn kết mọi người lúc này.","Nghe theo lời khuyên của chuyên gia, bác sĩ sẽ có lợi cho bạn."],
+  ["Áp lực từ quan niệm hoặc gia đình khiến bạn khó sống thật với cảm xúc.","Bạn đang thấy gò bó trong khuôn khổ cũ, muốn làm theo cách riêng.","Khác biệt thế hệ đang tạo ra những lần không hiểu nhau.","Đừng tin những lời mách bảo thiếu căn cứ về sức khoẻ."],
+  "Thử thách là dung hoà giữa điều mọi người mong đợi và điều bạn thật sự muốn.",
+  "Hãy tìm một người đi trước để hỏi. Một lời khuyên đúng lúc rất quý."],
+ ["Tình Nhân","The Lovers","Hoa hồng","♥","#d64560",12,
+  ["Một kết nối sâu sắc, đồng điệu – bạn và người ấy đang thật sự hiểu nhau.","Một cơ hội hợp tác tốt đến, hoặc bạn tìm thấy công việc mình thật sự yêu.","Sự hoà hợp và yêu thương giúp gia đình thêm gắn bó.","Tinh thần vui vẻ, được yêu thương đang giúp cơ thể khoẻ hơn."],
+  ["Có sự lệch nhịp về mong muốn, hoặc bạn đang phân vân giữa hai lựa chọn.","Một lựa chọn quan trọng đang bị trì hoãn vì sợ sai.","Bất đồng về cách sống khiến các thành viên xa nhau một chút.","Cảm xúc bất ổn trong tình cảm đang ảnh hưởng đến giấc ngủ."],
+  "Thử thách là lựa chọn bằng trái tim nhưng vẫn tỉnh táo với những giá trị của mình.",
+  "Hãy chọn điều khiến bạn được là chính mình. Thành thật là nền móng của mọi gắn kết."],
+ ["Cỗ Xe","The Chariot","Hoa thược dược","➶","#c0443f",14,
+  ["Bạn chủ động và quyết tâm vun đắp – mối quan hệ đang tiến về phía trước.","Quyết tâm cao giúp bạn vượt qua cạnh tranh, đạt được mục tiêu đã đặt ra.","Cả nhà cùng hướng về một mục tiêu chung, như sửa nhà hay một kế hoạch lớn.","Sức bền tốt – đây là thời điểm hợp để bắt đầu luyện tập nghiêm túc."],
+  ["Hai người đang kéo về hai hướng khác nhau, cần ngồi lại cùng nhau.","Bạn mất phương hướng hoặc bị cuốn vào quá nhiều việc, khó kiểm soát.","Mâu thuẫn nhỏ vì mỗi người một ý, chưa ai chịu nhường.","Đi lại nhiều, căng thẳng – cẩn thận khi tham gia giao thông."],
+  "Thử thách là giữ hướng đi khi có nhiều lực kéo bạn về các phía khác nhau.",
+  "Hãy đặt một mục tiêu rõ ràng và tiến về đó. Sự quyết tâm sẽ mở đường."],
+ ["Sức Mạnh","Strength","Hoa ly cam","∞","#f08a3c",6,
+  ["Sự dịu dàng và kiên nhẫn của bạn đang cảm hoá được người ấy.","Bạn đủ bản lĩnh để xử lý việc khó mà không cần gay gắt.","Lòng bao dung giúp gia đình vượt qua một giai đoạn căng thẳng.","Sức sống dồi dào, tinh thần vững vàng giúp cơ thể hồi phục tốt."],
+  ["Bạn nghi ngờ bản thân, sợ mình không đủ tốt cho mối quan hệ.","Thiếu tự tin khiến bạn bỏ lỡ cơ hội thể hiện mình.","Cảm xúc dồn nén dễ bùng ra thành những lời nói nóng giận.","Mệt mỏi, thiếu năng lượng – cơ thể cần được nghỉ và bồi bổ."],
+  "Thử thách là chế ngự cảm xúc nóng vội, dùng sự mềm mỏng thay cho sức ép.",
+  "Hãy tin vào sức mạnh dịu dàng bên trong bạn. Kiên nhẫn sẽ thắng."],
+ ["Ẩn Sĩ","The Hermit","Hoa thạch thảo","✶","#a98bd6",10,
+  ["Bạn cần khoảng lặng để hiểu mình thật sự muốn gì trong tình cảm.","Đây là lúc học sâu, làm việc độc lập và chín chắn.","Bạn cần chút không gian riêng – điều đó không làm tình thân giảm đi.","Nghỉ ngơi, thiền, đi bộ một mình sẽ giúp bạn phục hồi."],
+  ["Bạn đang thu mình quá mức, khiến người kia khó lòng tiếp cận.","Làm việc một mình quá lâu khiến bạn bỏ lỡ sự hỗ trợ từ người khác.","Có người trong nhà đang cô đơn, cần được hỏi han.","Sự cô lập đang ảnh hưởng đến tinh thần – hãy gặp gỡ bạn bè."],
+  "Thử thách là phân biệt giữa cần ở một mình và đang trốn tránh.",
+  "Hãy dành thời gian tĩnh lặng để nghe lòng mình, rồi bước ra với câu trả lời."],
+ ["Bánh Xe Số Phận","Wheel of Fortune","Hoa cẩm tú cầu","☸","#8fb2e3",12,
+  ["Vận may tình cảm đang xoay chuyển theo hướng tốt – có thể là một cuộc gặp gỡ định mệnh.","Cơ hội bất ngờ xuất hiện, thời thế đang thuận lợi cho bạn.","Một thay đổi trong gia đình mang lại điều tốt đẹp hơn mong đợi.","Sức khoẻ đang bước vào giai đoạn cải thiện rõ rệt."],
+  ["Những điều ngoài tầm kiểm soát đang làm mối quan hệ chao đảo.","Một kế hoạch bị trì hoãn hoặc thay đổi bất ngờ.","Chuyện cũ lặp lại như một vòng quẩn chưa được giải quyết.","Thói quen cũ không tốt đang quay lại – cần dừng vòng lặp ấy."],
+  "Thử thách là chấp nhận những điều bạn không kiểm soát được và thích nghi với nó.",
+  "Hãy thuận theo dòng chảy và nắm lấy cơ hội khi nó đến. Mọi thứ đều có lúc xoay vần."],
+ ["Công Lý","Justice","Hoa cát tường","⚖","#b9a0d8",8,
+  ["Mối quan hệ cần sự công bằng – cho và nhận cân bằng giữa hai người.","Một quyết định, hợp đồng hay sự đánh giá công bằng đang đến với bạn.","Mọi chuyện trong nhà cần được nói rõ ràng, phân chia hợp lý.","Cân bằng giữa làm và nghỉ sẽ giúp cơ thể ổn định."],
+  ["Có sự thiếu công bằng hoặc thiếu trung thực đang làm tổn thương nhau.","Cẩn thận với giấy tờ, hợp đồng hoặc những đánh giá chưa khách quan.","Ai đó thấy mình bị đối xử chưa công bằng trong nhà.","Mất cân bằng trong ăn uống, sinh hoạt đang để lại hệ quả."],
+  "Thử thách là nhìn sự việc khách quan, kể cả khi điều đó không có lợi cho mình.",
+  "Hãy trung thực và công bằng – với người khác và với chính mình."],
+ ["Người Treo Ngược","The Hanged Man","Hoa lan hồ điệp","⟡","#e3a6d8",5,
+  ["Mối quan hệ đang tạm dừng để mỗi người nhìn lại – đôi khi chờ đợi là cần thiết.","Công việc chững lại, nhưng đây là lúc nhìn vấn đề từ một góc khác.","Nhường nhịn một chút sẽ giúp gia đình qua được bế tắc.","Cơ thể cần được nghỉ ngơi thật sự, đừng ép mình."],
+  ["Bạn đang hy sinh quá nhiều mà không nhận lại được gì.","Trì hoãn quá lâu khiến cơ hội trôi qua.","Ai đó đang chịu đựng một mình, không dám nói ra.","Sự trì trệ, ít vận động đang làm bạn uể oải."],
+  "Thử thách là kiên nhẫn chờ đợi khi chưa thể thay đổi được gì ngay.",
+  "Hãy thử nhìn từ một góc khác. Buông bỏ một chút, bạn sẽ thấy lối ra."],
+ ["Sự Chuyển Hoá","Death","Hoa khô","❀","#c8a27a",8,
+  ["Một giai đoạn tình cảm khép lại để mở ra điều mới chín chắn hơn.","Một công việc, một cách làm cũ kết thúc – nhường chỗ cho hướng đi mới.","Gia đình bước sang giai đoạn mới, như con cái trưởng thành, ra ở riêng.","Đây là lúc bỏ hẳn một thói quen không tốt để cơ thể tái tạo."],
+  ["Bạn đang níu giữ điều đã không còn phù hợp vì sợ thay đổi.","Nỗi sợ bắt đầu lại khiến bạn mắc kẹt ở vị trí cũ.","Chuyện cũ chưa buông được vẫn làm cả nhà nặng lòng.","Cơ thể cần thay đổi lối sống, đừng chần chừ thêm."],
+  "Thử thách là dám để điều cũ ra đi, dù nó từng rất quen thuộc.",
+  "Như hoa khô vẫn đẹp theo cách mới, hãy để điều cũ kết thúc thật dịu dàng."],
+ ["Tiết Chế","Temperance","Hoa baby","≈","#ffffff",5,
+  ["Mối quan hệ hài hoà – hai người biết nhường nhịn và bổ sung cho nhau.","Sự điềm tĩnh, phối hợp tốt giúp công việc tiến triển đều đặn.","Bạn là người hoà giải, giữ cho không khí gia đình êm ấm.","Ăn uống điều độ, sinh hoạt cân bằng đang mang lại hiệu quả tốt."],
+  ["Có sự mất cân bằng – một người đang cố gắng nhiều hơn người kia.","Bạn đang làm quá sức hoặc thiếu kiên nhẫn với tiến độ.","Những thái cực trong cách sống khiến mọi người khó hoà hợp.","Ăn uống, ngủ nghỉ thất thường – cơ thể đang lên tiếng."],
+  "Thử thách là tìm điểm cân bằng giữa những điều tưởng như trái ngược.",
+  "Hãy đi từ từ và vừa phải. Mọi thứ đẹp nhất khi đúng liều lượng."],
+ ["Ác Quỷ","The Devil","Hoa anh túc","⛓","#b3141c",4,
+  ["Có sự cuốn hút mạnh mẽ, nhưng cũng có thể là ràng buộc khiến bạn khó dứt ra.","Áp lực tiền bạc hoặc công việc khiến bạn thấy mình như bị trói buộc.","Những thói quen hay kỳ vọng cũ đang khiến gia đình mệt mỏi.","Một thói quen khó bỏ – thức khuya, đồ ngọt, điện thoại – đang ảnh hưởng đến bạn."],
+  ["Bạn đang dần thoát khỏi một mối quan hệ hay cảm xúc không lành mạnh.","Bạn nhận ra điều trói buộc mình và bắt đầu tìm lối ra.","Gia đình đang cùng nhau vượt qua một áp lực lâu nay.","Bạn đang quyết tâm bỏ một thói quen xấu – rất đáng khen."],
+  "Thử thách là nhận ra điều gì đang giữ chân bạn – và hiểu rằng bạn có quyền rời đi.",
+  "Hãy gọi tên điều đang ràng buộc mình. Tự do bắt đầu từ việc nhìn thẳng vào nó."],
+ ["Toà Tháp","The Tower","Hoa thiên điểu","⚡","#f39a2e",5,
+  ["Một sự thật bất ngờ làm mối quan hệ rung chuyển, nhưng giúp mọi thứ rõ ràng hơn.","Thay đổi đột ngột trong công việc – khó khăn trước mắt nhưng mở ra hướng mới.","Một biến cố khiến cả nhà phải thay đổi cách sống, và gắn kết hơn sau đó.","Cơ thể báo động vì làm việc quá sức – cần dừng lại kiểm tra."],
+  ["Bạn đang né tránh một cuộc nói chuyện cần thiết vì sợ đổ vỡ.","Bạn cảm nhận được thay đổi sắp đến nhưng chưa dám chuẩn bị.","Căng thẳng âm ỉ cần được giải toả trước khi bùng phát.","Đừng phớt lờ những dấu hiệu nhỏ của cơ thể."],
+  "Thử thách là đứng vững khi những điều quen thuộc bị lung lay.",
+  "Đừng sợ đổ vỡ – nhiều khi phải dỡ bỏ cái cũ mới xây được cái vững hơn."],
+ ["Ngôi Sao","The Star","Hoa cúc hoạ mi","★","#ffffff",14,
+  ["Hy vọng trở lại – một tình cảm chữa lành, trong trẻo đang đến.","Bạn tìm lại cảm hứng và niềm tin vào con đường mình chọn.","Sau giai đoạn khó khăn, gia đình đang dần bình yên trở lại.","Cơ thể và tinh thần đang hồi phục tốt – hãy tiếp tục chăm sóc mình."],
+  ["Bạn đang mất niềm tin vào tình yêu sau những lần tổn thương.","Cảm giác chán nản, mất động lực đang khiến bạn chững lại.","Ai đó trong nhà đang buồn, cần được tiếp thêm hy vọng.","Tinh thần đi xuống ảnh hưởng đến sức khoẻ – hãy tìm người để chia sẻ."],
+  "Thử thách là giữ niềm tin khi kết quả chưa đến ngay.",
+  "Hãy tin rằng điều tốt đẹp đang đến. Chăm sóc bản thân như chăm một mầm hoa."],
+ ["Mặt Trăng","The Moon","Hoa oải hương","☽","#9d86d1",8,
+  ["Có những điều chưa rõ ràng – bạn đang lo lắng hoặc tưởng tượng quá nhiều.","Tình hình công việc còn mơ hồ – đừng vội tin hết những gì nghe được.","Hiểu lầm nhỏ đang làm mọi người khó chịu mà không biết vì sao.","Lo âu, mất ngủ đang ảnh hưởng đến bạn – hãy thư giãn trước khi ngủ."],
+  ["Sự thật dần sáng tỏ, những lo lắng trước đó không còn đáng sợ.","Bạn bắt đầu nhìn rõ vấn đề và tìm được hướng giải quyết.","Hiểu lầm được hoá giải sau một lần nói chuyện thẳng thắn.","Giấc ngủ và tinh thần đang cải thiện dần."],
+  "Thử thách là bước đi khi chưa thấy rõ đường – tin trực giác nhưng vẫn kiểm chứng sự thật.",
+  "Đừng để nỗi sợ dẫn lối. Hỏi rõ, nhìn kỹ, rồi mọi thứ sẽ sáng tỏ."],
+ ["Mặt Trời","The Sun","Hoa hướng dương","☀","#f6c23e",16,
+  ["Tình cảm rạng rỡ, vui vẻ và đầy tin tưởng – một giai đoạn hạnh phúc.","Thành công và sự công nhận đang đến – công sức của bạn được nhìn thấy.","Gia đình đầm ấm, có thể có tin vui hay một dịp sum vầy.","Năng lượng tràn đầy, sức khoẻ tốt – hãy ra ngoài đón nắng."],
+  ["Niềm vui có đó nhưng bị che khuất bởi những lo toan nhỏ.","Thành công đến chậm hơn mong đợi, nhưng vẫn đang trên đường.","Kỳ vọng quá cao khiến niềm vui gia đình bị giảm đi.","Hơi mệt – cần nghỉ ngơi để nạp lại năng lượng."],
+  "Thử thách là giữ sự khiêm tốn và chia sẻ niềm vui, thay vì giữ cho riêng mình.",
+  "Hãy sống rạng rỡ và lan toả niềm vui. Bạn xứng đáng được hạnh phúc."],
+ ["Phán Xét","Judgement","Hoa loa kèn","♪","#fbf6ea",6,
+  ["Một cơ hội thứ hai, hoặc bạn nhận ra điều mình thật sự cần trong tình cảm.","Một lời mời, một tiếng gọi đúng lúc giúp bạn bước sang trang mới.","Một mối quan hệ trong nhà đang được hàn gắn – lời tha thứ đang mở ra.","Bạn thức tỉnh về sức khoẻ và quyết tâm thay đổi lối sống."],
+  ["Bạn đang tự trách mình quá nhiều về chuyện đã qua.","Sự do dự khiến bạn bỏ lỡ lời mời đang chờ.","Chuyện cũ chưa được tha thứ vẫn tạo khoảng cách.","Bạn biết mình cần thay đổi nhưng còn chần chừ."],
+  "Thử thách là tha thứ cho quá khứ để có thể bước tiếp.",
+  "Hãy trả lời tiếng gọi bên trong bạn. Một khởi đầu mới đang chờ."],
+ ["Thế Giới","The World","Vòng hoa","◯","#9cc7a4",12,
+  ["Mối quan hệ trọn vẹn, đủ đầy – có thể tiến tới một cột mốc quan trọng.","Hoàn thành một chặng đường lớn, gặt hái thành quả xứng đáng.","Gia đình viên mãn, mọi người cùng nhau đi qua một chặng đường đẹp.","Cơ thể và tinh thần hài hoà – bạn đang ở trạng thái rất tốt."],
+  ["Còn một chút dang dở cần khép lại trước khi tiến xa hơn.","Bạn gần đến đích nhưng còn những việc nhỏ chưa hoàn tất.","Một dự định chung của gia đình còn dang dở.","Đừng bỏ dở việc chăm sóc sức khoẻ khi mới thấy chút tiến bộ."],
+  "Thử thách là hoàn thành trọn vẹn chặng cuối, không bỏ ngang.",
+  "Hãy ăn mừng những gì bạn đã đạt được, rồi khép lại chương này thật đẹp."]
+];
+
+/* ---------- 56 lá Ẩn phụ: [tên lá, xuôi, ngược, lời khuyên] ---------- */
+const RANKS=["Át","2","3","4","5","6","7","8","9","10","Thị Đồng","Hiệp Sĩ","Hoàng Hậu","Vua"];
+const SUITS=[
+ { name:"Gậy", el:"Lửa", flower:"Hoa lay ơn", color:"#e07b3c", topic:[
+   "Trong tình cảm, đây là năng lượng của đam mê và sự chủ động.","Với công việc, đây là lúc hành động và theo đuổi dự định.",
+   "Trong gia đình, cần một người khởi xướng để mọi việc tiến lên.","Về sức khoẻ, cơ thể đang cần được vận động nhiều hơn."], cards:[
+  ["Một nguồn cảm hứng mới bừng lên – một ý tưởng, một đam mê hay một dự định.","Cảm hứng có đó nhưng chưa biết bắt đầu từ đâu, dễ nguội lạnh.","Nắm lấy ý tưởng vừa nảy ra và làm ngay bước đầu tiên."],
+  ["Bạn đang lên kế hoạch và nhìn về chân trời xa hơn.","Ngại rời vùng an toàn khiến kế hoạch chỉ nằm trên giấy.","Hãy vạch kế hoạch rõ ràng rồi mạnh dạn bước ra."],
+  ["Những nỗ lực đầu tiên bắt đầu có kết quả, cơ hội đang mở rộng.","Kết quả đến chậm hơn mong đợi khiến bạn sốt ruột.","Kiên nhẫn chờ đợi – con thuyền của bạn đang về."],
+  ["Niềm vui, sự ổn định và một dịp đáng ăn mừng.","Có chút xáo trộn khiến bạn chưa thấy yên tâm trọn vẹn.","Hãy dành thời gian ăn mừng cùng người thân."],
+  ["Cạnh tranh, bất đồng ý kiến khiến mọi thứ hơi hỗn loạn.","Bất đồng đang lắng xuống, mọi người tìm được tiếng nói chung.","Lắng nghe trước khi tranh luận, rồi tìm điểm chung."],
+  ["Thành công và sự công nhận từ người xung quanh.","Bạn lo người khác không ghi nhận nỗ lực của mình.","Tự tin nhận lời khen và cảm ơn người đã đồng hành."],
+  ["Bạn đang phải giữ vững quan điểm trước nhiều áp lực.","Bạn thấy mệt vì phải chống đỡ quá nhiều thứ một lúc.","Giữ vững điều bạn tin, nhưng chỉ tranh luận khi thật đáng."],
+  ["Mọi việc diễn ra nhanh chóng, tin tức đến dồn dập.","Mọi thứ bị chậm lại hoặc rối tung vì quá vội vàng.","Hành động nhanh, nhưng kiểm tra kỹ trước khi gửi đi."],
+  ["Bạn đã đi qua nhiều khó khăn và vẫn kiên cường.","Bạn đang kiệt sức và hơi phòng thủ với mọi người.","Gắng thêm một chút nữa, nhưng nhớ nghỉ khi cần."],
+  ["Bạn đang gánh quá nhiều trách nhiệm cùng lúc.","Bạn bắt đầu buông bớt gánh nặng và thấy nhẹ nhõm hơn.","Hãy chia bớt việc – bạn không cần mang tất cả một mình."],
+  ["Một tin vui, một ý tưởng tươi mới đầy nhiệt huyết.","Hào hứng nhanh nhưng dễ bỏ dở giữa chừng.","Giữ ngọn lửa tò mò và học thêm mỗi ngày."],
+  ["Năng lượng dồi dào, sẵn sàng cho một cuộc phiêu lưu mới.","Nóng vội, bốc đồng có thể làm hỏng việc.","Hăng hái nhưng đừng quên nhìn đường."],
+  ["Tự tin, ấm áp và cuốn hút – bạn truyền cảm hứng cho người khác.","Bạn đang mất tự tin hoặc so sánh mình với người khác.","Hãy tin vào sức hút tự nhiên của chính mình."],
+  ["Tầm nhìn xa và khả năng dẫn dắt giúp bạn làm chủ tình hình.","Áp đặt hoặc kỳ vọng quá cao khiến người khác ngại.","Dẫn dắt bằng tầm nhìn và sự tin tưởng, không bằng mệnh lệnh."] ] },
+ { name:"Cốc", el:"Nước", flower:"Hoa tulip", color:"#e27fa0", topic:[
+   "Trong tình cảm, cảm xúc đang là tiếng nói quan trọng nhất.","Với công việc, các mối quan hệ đồng nghiệp ảnh hưởng nhiều đến bạn.",
+   "Trong gia đình, sự thấu hiểu và yêu thương là chìa khoá.","Về sức khoẻ, tinh thần và cảm xúc đang tác động lên cơ thể."], cards:[
+  ["Một tình cảm mới, một niềm vui chân thành tràn đầy.","Cảm xúc bị dồn nén, bạn chưa mở lòng được.","Hãy mở lòng đón nhận yêu thương."],
+  ["Sự đồng điệu – một kết nối mà đôi bên cùng trân trọng.","Có sự lệch nhịp nhỏ trong cách hai người thể hiện.","Gặp nhau ở giữa – mỗi người cùng bước một bước."],
+  ["Niềm vui bạn bè, những buổi gặp gỡ, ăn mừng.","Có người thứ ba hoặc chuyện ngoài lề gây phiền lòng.","Dành thời gian cho những người bạn thân thiết."],
+  ["Bạn thấy chán, thờ ơ với những gì đang có.","Bạn bắt đầu nhận ra những cơ hội đang chờ mình.","Ngẩng lên – có điều tốt đang được trao cho bạn."],
+  ["Nỗi buồn, sự tiếc nuối về điều đã mất.","Bạn đang dần vượt qua mất mát và nhìn về phía trước.","Hãy nhìn vào những gì còn lại – vẫn còn nhiều điều quý giá."],
+  ["Kỷ niệm đẹp, tình cảm trong sáng, có thể là người xưa trở lại.","Bạn quá đắm chìm vào quá khứ mà quên hiện tại.","Trân trọng kỷ niệm nhưng sống trọn hôm nay."],
+  ["Có nhiều lựa chọn, dễ bị những mộng mơ làm phân tâm.","Bạn đang tỉnh táo hơn và biết mình thật sự muốn gì.","Chọn một điều thực tế và theo đuổi nó."],
+  ["Bạn sẵn sàng rời bỏ điều không còn làm mình hạnh phúc.","Bạn muốn đi nhưng còn lưỡng lự, sợ hối tiếc.","Hãy đi tìm điều khiến trái tim bạn thật sự đủ đầy."],
+  ["Mong ước thành hiện thực, một cảm giác hài lòng.","Bạn có nhiều thứ nhưng vẫn thấy thiếu một điều gì đó.","Hãy biết ơn – điều ước của bạn đang thành hình."],
+  ["Hạnh phúc gia đình viên mãn, bình yên.","Có chút rạn nứt trong sự hoà hợp của gia đình.","Vun đắp tổ ấm bằng những điều nhỏ mỗi ngày."],
+  ["Một tin nhắn ngọt ngào, một cảm xúc mới chớm nở.","Cảm xúc thất thường, dễ tủi thân.","Hãy thể hiện cảm xúc chân thành, hồn nhiên."],
+  ["Một lời mời lãng mạn, một người đến với sự chân thành.","Lời hứa đẹp nhưng thiếu hành động thực tế.","Theo đuổi điều bạn yêu bằng cả trái tim lẫn sự tỉnh táo."],
+  ["Thấu hiểu, giàu lòng trắc ẩn – bạn là chỗ dựa tinh thần.","Bạn quá nhạy cảm, dễ bị cảm xúc người khác cuốn theo.","Thương người nhưng giữ cho lòng mình bình yên."],
+  ["Điềm tĩnh, chín chắn trong cảm xúc.","Kìm nén cảm xúc quá lâu khiến bạn mệt mỏi.","Giữ bình tĩnh, nhưng đừng ngại bày tỏ lòng mình."] ] },
+ { name:"Kiếm", el:"Khí", flower:"Hoa hồng gai", color:"#9b2c3b", topic:[
+   "Trong tình cảm, lời nói và suy nghĩ cần được để ý nhiều hơn.","Với công việc, cần sự sáng suốt và những quyết định rõ ràng.",
+   "Trong gia đình, một cuộc nói chuyện thẳng thắn đang cần thiết.","Về sức khoẻ, căng thẳng và suy nghĩ nhiều là điều cần chú ý."], cards:[
+  ["Một sự thật rõ ràng, một ý tưởng sắc bén giúp bạn đột phá.","Suy nghĩ rối bời, khó đưa ra quyết định.","Nói thẳng, nghĩ rõ – sự minh bạch là sức mạnh."],
+  ["Bạn đang đứng giữa hai lựa chọn và né tránh quyết định.","Bạn sắp phải quyết định, không thể né thêm được nữa.","Bỏ tấm khăn che mắt xuống và nhìn thẳng sự thật."],
+  ["Một nỗi buồn, một lời nói làm bạn tổn thương.","Vết thương đang lành dần, bạn bắt đầu tha thứ.","Cho phép mình buồn, rồi để nỗi buồn trôi đi."],
+  ["Bạn cần nghỉ ngơi, hồi phục sau giai đoạn căng thẳng.","Bạn đang dần lấy lại sức và sẵn sàng trở lại.","Hãy nghỉ ngơi thật sự – đó cũng là một việc quan trọng."],
+  ["Tranh cãi hơn thua khiến cả hai đều mệt mỏi.","Bạn muốn làm hoà sau một lần bất đồng.","Đôi khi chọn bình yên quan trọng hơn chọn thắng."],
+  ["Bạn đang rời xa khó khăn, hướng đến vùng nước lặng hơn.","Khó dứt ra khỏi tình cảnh cũ, còn nhiều vướng bận.","Cứ đi tiếp, phía trước bình yên hơn."],
+  ["Có điều gì đó chưa minh bạch, cần thận trọng.","Sự thật được nói ra, bạn nhẹ lòng hơn.","Giữ sự trung thực và kiểm tra kỹ thông tin."],
+  ["Bạn thấy mình bị mắc kẹt, nhưng thật ra lối ra đang ở gần.","Bạn bắt đầu thoát khỏi những suy nghĩ giới hạn mình.","Tháo bỏ nỗi sợ trong đầu – bạn tự do hơn bạn nghĩ."],
+  ["Lo âu, suy nghĩ nhiều khiến bạn khó ngủ.","Nỗi lo đang dịu đi, bạn tìm được người để chia sẻ.","Viết nỗi lo ra giấy và kể cho người bạn tin cậy."],
+  ["Một kết thúc khó khăn, nhưng điều tệ nhất đã qua.","Bạn đang đứng dậy sau giai đoạn khó khăn nhất.","Bình minh luôn đến sau đêm dài – hãy bắt đầu lại."],
+  ["Tò mò, ham học hỏi, nhanh nhạy với tin tức.","Lời nói vội vàng, dễ gây hiểu lầm.","Hỏi nhiều, học nhiều, nhưng nói chậm lại."],
+  ["Quyết đoán, hành động nhanh để giải quyết vấn đề.","Nóng nảy – lời nói sắc bén làm tổn thương người khác.","Nhanh nhẹn nhưng đừng quên tế nhị."],
+  ["Sáng suốt, độc lập, nhìn rõ sự thật.","Lạnh lùng hoặc quá khắt khe với người khác.","Thẳng thắn nhưng nói bằng sự tử tế."],
+  ["Lý trí, công bằng, quyết định dựa trên sự thật.","Cứng nhắc, áp đặt lý lẽ của mình.","Dùng lý trí, nhưng chừa chỗ cho lòng trắc ẩn."] ] },
+ { name:"Tiền", el:"Đất", flower:"Hoa cúc vàng", color:"#e0a92b", topic:[
+   "Trong tình cảm, sự ổn định và những việc làm thực tế nói lên nhiều điều.","Với công việc, tiền bạc và sự bền bỉ là trọng tâm lúc này.",
+   "Trong gia đình, chuyện chi tiêu, nhà cửa đang được quan tâm.","Về sức khoẻ, ăn uống và thói quen hằng ngày là điều quan trọng."], cards:[
+  ["Một cơ hội mới về tài chính, công việc hay sức khoẻ đầy hứa hẹn.","Cơ hội có nhưng thiếu kế hoạch để nắm giữ.","Gieo một hạt mầm nhỏ hôm nay – nó sẽ lớn lên."],
+  ["Bạn đang khéo léo cân bằng nhiều việc cùng lúc.","Quá nhiều việc khiến bạn chao đảo, mất cân bằng.","Sắp xếp thứ tự ưu tiên và giữ nhịp linh hoạt."],
+  ["Làm việc nhóm hiệu quả, tay nghề được ghi nhận.","Phối hợp chưa ăn ý, mỗi người một kiểu.","Hợp tác và học hỏi từ người làm giỏi."],
+  ["Giữ gìn, tiết kiệm, mong muốn sự an toàn.","Quá chặt chẽ hoặc quá sợ mất mát khiến bạn khép mình.","Giữ những gì quý giá, nhưng đừng giữ khư khư."],
+  ["Khó khăn tạm thời về tiền bạc hoặc sức khoẻ.","Giai đoạn khó khăn đang qua, có người sẵn lòng giúp đỡ.","Đừng ngại nhờ giúp đỡ – bạn không đơn độc."],
+  ["Cho và nhận cân bằng, có sự hỗ trợ về tài chính.","Cho đi không đúng chỗ hoặc nợ nần khiến bạn bận lòng.","Hào phóng nhưng có tính toán."],
+  ["Công sức bạn bỏ ra đang chờ ngày gặt hái.","Sốt ruột vì kết quả đến chậm.","Kiên nhẫn chăm cây, đến mùa sẽ có hoa."],
+  ["Chăm chỉ rèn luyện, tay nghề ngày càng vững.","Làm việc máy móc, thiếu hứng thú.","Tập trung trau dồi một kỹ năng mỗi ngày."],
+  ["Tự chủ, đủ đầy nhờ công sức của chính mình.","Chi tiêu quá tay hoặc phụ thuộc vào người khác.","Tận hưởng thành quả, đồng thời giữ sự độc lập."],
+  ["Sung túc, ổn định lâu dài, gia đình vững vàng.","Chuyện tài sản, tiền bạc trong nhà cần rõ ràng hơn.","Xây nền móng lâu dài cho bạn và gia đình."],
+  ["Bắt đầu học một điều mới, một cơ hội thực tế.","Thiếu tập trung, dễ trì hoãn.","Học từng chút một, đều đặn mỗi ngày."],
+  ["Đáng tin, chậm mà chắc, làm việc chăm chỉ.","Trì trệ hoặc quá thận trọng nên bỏ lỡ thời cơ.","Cứ bền bỉ tiến lên, từng bước vững chắc."],
+  ["Chu đáo, thực tế, biết chăm lo cho mình và mọi người.","Lo cho người khác mà quên bản thân.","Chăm sóc tổ ấm và chăm sóc chính mình."],
+  ["Thành đạt, vững vàng về tài chính, rộng lượng.","Quá coi trọng vật chất hoặc muốn kiểm soát mọi thứ.","Dùng sự thịnh vượng để vun đắp những người bạn yêu."] ] }
+];
+
+/* ---------- tổng kết ---------- */
+const SUM_MAJOR={ 3:"Cả ba lá đều là Ẩn chính – đây là một giai đoạn quan trọng, có ý nghĩa lâu dài với bạn.",
+  2:"Có hai lá Ẩn chính – chuyện này đang chạm đến những bài học lớn của bạn.",
+  0:"Ba lá đều là Ẩn phụ – mọi thứ nằm trong những việc thường ngày, bạn hoàn toàn chủ động thay đổi được." };
+const SUM_SUIT=["Nhiều lá Gậy: năng lượng hành động đang mạnh – điều bạn cần là bắt tay vào làm.",
+  "Nhiều lá Cốc: cảm xúc đang dẫn dắt câu chuyện này nhiều hơn lý trí.",
+  "Nhiều lá Kiếm: suy nghĩ và lời nói là chìa khoá – hãy nói rõ ràng, nghĩ thoáng hơn.",
+  "Nhiều lá Tiền: chuyện này gắn với những điều thực tế – tiền bạc, sức khoẻ, sự ổn định."];
+const SUM_REV=["Các lá đều xuôi – dòng chảy đang thuận, cứ tự tin bước tiếp.",
+  "Một lá ngược như lời nhắc nhẹ: có một điều nhỏ cần bạn chú ý thêm.",
+  "Hai lá ngược cho thấy bạn nên chậm lại, xem xét kỹ trước khi quyết định.",
+  "Cả ba lá đều ngược – đây là lúc nghỉ ngơi, nhìn lại, chưa cần vội làm gì."];
+const SUM_END=["Hãy để trái tim dẫn lối, và nhớ yêu thương chính mình trước tiên. 💗",
+  "Mỗi bước nhỏ hôm nay đều đang xây nên thành công ngày mai. 🌿",
+  "Một bữa cơm, một lời hỏi han – những điều giản dị giữ cho tổ ấm luôn ấm. 🏡",
+  "Cơ thể là ngôi nhà của bạn – hãy chăm sóc nó thật dịu dàng. 🌸"];
+
+/* ---------- bộ bài ---------- */
+const DECK=[...MAJOR.map((_,i)=>({ major:true, i })), ...SUITS.flatMap((_,s)=>RANKS.map((_,r)=>({ major:false, s, r })))];   // 22 + 56 = 78
+const cardName=c=>c.major?MAJOR[c.i][0]:`${RANKS[c.r]} ${SUITS[c.s].name}`;
+const cardSub=c=>c.major?`${ROMAN[c.i]} · ${MAJOR[c.i][1]}`:`Ẩn phụ · bộ ${SUITS[c.s].name} (${SUITS[c.s].el})`;
+const cardFlower=c=>c.major?MAJOR[c.i][2]:SUITS[c.s].flower;
+const rand=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
+function shuffled(){ const a=DECK.map(c=>({ ...c, rev:rand(100)<35 })); for(let i=a.length-1;i>0;i--){ const j=rand(i+1); [a[i],a[j]]=[a[j],a[i]]; } return a; }   // ~1 lá trong 3 ra ngược
+const lower=s=>s.charAt(0).toLowerCase()+s.slice(1);
+
+/* what one card says in one position, for one topic */
+function meaning(c,pos,t){
+  if(c.major){
+    const m=MAJOR[c.i];
+    if(pos===0) return c.rev?m[7][t]:m[6][t];
+    if(pos===1) return c.rev?m[7][t]:m[8];
+    return m[9]+(c.rev?" Lá bài ngược nhắc bạn làm điều này chậm rãi và nhẹ nhàng hơn.":"");
+  }
+  const suit=SUITS[c.s], [up,rev,adv]=suit.cards[c.r];
+  if(pos===0) return `${c.rev?rev:up} ${suit.topic[t]}`;
+  if(pos===1) return `Điều cần lưu ý: ${lower(rev)}${c.rev?" Lá ngược cho thấy thử thách này đang khá rõ, đừng phớt lờ.":""}`;   // the shadow side of the card
+  return adv+(c.rev?" Lá ngược nhắc bạn đi từng bước nhỏ, không vội.":"");
+}
+function summary(cards,t){
+  const majors=cards.filter(c=>c.major).length, revs=cards.filter(c=>c.rev).length, out=[];
+  if(SUM_MAJOR[majors]) out.push(SUM_MAJOR[majors]);
+  const count=[0,0,0,0]; cards.forEach(c=>{ if(!c.major) count[c.s]++; });
+  const top=count.indexOf(Math.max(...count)); if(count[top]>=2) out.push(SUM_SUIT[top]);
+  out.push(SUM_REV[revs], SUM_END[t]);
+  return out;
+}
+
+/* ---------- hình lá bài (SVG, khung 120×200) ---------- */
+const STEM="#5c6b34";
+function suitIcon(s,color){   // 24×24
+  if(s===0) return `<path d="M12 23V5" stroke="${STEM}" stroke-width="1.6" fill="none"/><g fill="${color}"><ellipse cx="12" cy="5" rx="2.6" ry="3.4"/><ellipse cx="9" cy="10" rx="2.6" ry="3" transform="rotate(-25 9 10)"/><ellipse cx="15" cy="13" rx="2.6" ry="3" transform="rotate(25 15 13)"/><ellipse cx="9.5" cy="16.5" rx="2.2" ry="2.6" transform="rotate(-25 9.5 16.5)"/></g>`;
+  if(s===1) return `<path d="M12 23v-8" stroke="${STEM}" stroke-width="1.6"/><path d="M12.5 19.5c2-2.2 4-2.4 5.5-4.4-3 0-5 1.2-6.2 4z" fill="#7c8c58"/><path d="M6 5c0 6.5 2.2 10.5 6 10.5S18 11.5 18 5l-3 3-3-5.2L9 8z" fill="${color}"/>`;
+  if(s===2) return `<path d="M12 23V10" stroke="${STEM}" stroke-width="1.6"/><path d="M12 16l-2.6-1.6M12 19.5l2.6-1.6M12 12.6l2.4-1.5" stroke="${STEM}" stroke-width="1.2"/><circle cx="12" cy="6.5" r="5" fill="${color}"/><path d="M12 3.4a3.1 3.1 0 1 0 3.1 3.1M12 5.1a1.4 1.4 0 1 1-1.4 1.4" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1"/>`;
+  let p=""; for(let k=0;k<10;k++) p+=`<ellipse cx="12" cy="5.2" rx="1.9" ry="4" fill="${color}" transform="rotate(${k*36} 12 12)"/>`;
+  return p+`<circle cx="12" cy="12" r="3.6" fill="#b85400"/>`;
+}
+const LAYOUT=[[],[[.5,.5]],[[.5,.25],[.5,.75]],[[.5,.16],[.5,.5],[.5,.84]],[[.28,.25],[.72,.25],[.28,.75],[.72,.75]],
+  [[.28,.2],[.72,.2],[.5,.5],[.28,.8],[.72,.8]],[[.28,.16],[.72,.16],[.28,.5],[.72,.5],[.28,.84],[.72,.84]],
+  [[.28,.14],[.72,.14],[.5,.32],[.28,.5],[.72,.5],[.28,.86],[.72,.86]],[[.28,.12],[.72,.12],[.5,.3],[.28,.48],[.72,.48],[.5,.68],[.28,.88],[.72,.88]],
+  [[.28,.12],[.72,.12],[.28,.36],[.72,.36],[.5,.5],[.28,.64],[.72,.64],[.28,.88],[.72,.88]],
+  [[.28,.1],[.72,.1],[.5,.24],[.28,.38],[.72,.38],[.28,.62],[.72,.62],[.5,.76],[.28,.9],[.72,.9]]];
+const place=(s,color,x,y,size)=>`<g transform="translate(${(x-size/2).toFixed(1)} ${(y-size/2).toFixed(1)}) scale(${(size/24).toFixed(3)})">${suitIcon(s,color)}</g>`;
+function bigFlower(color,petals){
+  const cx=60,cy=96; let p="";
+  for(let k=0;k<petals;k++) p+=`<ellipse cx="${cx}" cy="${cy-24}" rx="${petals>10?8:12}" ry="24" transform="rotate(${(k*360/petals).toFixed(1)} ${cx} ${cy})"/>`;
+  return `<circle cx="${cx}" cy="${cy}" r="44" fill="${color}" opacity=".14"/><g fill="${color}" stroke="rgba(91,62,40,.25)" stroke-width=".8">${p}</g><circle cx="${cx}" cy="${cy}" r="10" fill="#e9a43a"/><circle cx="${cx}" cy="${cy}" r="4.5" fill="#b85400"/>`;
+}
+function cardSVG(c){
+  let art, top;
+  if(c.major){ const m=MAJOR[c.i]; top=ROMAN[c.i];
+    art=bigFlower(m[4],m[5])+`<circle cx="60" cy="166" r="13" fill="#9a4f33"/><text x="60" y="171" text-anchor="middle" font-size="15" fill="#fff" font-family="Segoe UI Symbol,Apple Symbols,Noto Sans Symbols 2,sans-serif">${m[3]}︎</text>`; }
+  else { const st=SUITS[c.s]; top=RANKS[c.r];
+    if(c.r>=10){ const g=["✿","♞","♛","♚"][c.r-10];
+      art=`<circle cx="60" cy="96" r="44" fill="${st.color}" opacity=".14"/>`+place(c.s,st.color,60,96,66)+`<circle cx="60" cy="166" r="13" fill="#9a4f33"/><text x="60" y="171.5" text-anchor="middle" font-size="16" fill="#fff" font-family="Segoe UI Symbol,Apple Symbols,Noto Sans Symbols 2,sans-serif">${g}︎</text>`; }
+    else { const n=c.r+1, size=n===1?92:n<=3?34:n<=6?28:22;
+      art=LAYOUT[n].map(([x,y])=>place(c.s,st.color,24+x*72,40+y*118,size)).join(""); } }
+  return `<svg viewBox="0 0 120 200" aria-hidden="true"><rect x="1.5" y="1.5" width="117" height="197" rx="10" fill="#fffaf2" stroke="#9a4f33" stroke-width="2"/>
+    <rect x="7" y="7" width="106" height="186" rx="7" fill="none" stroke="#e9c4c0" stroke-width="1.2"/>
+    <text x="60" y="25" text-anchor="middle" font-size="13" font-weight="700" fill="#9a4f33" font-family="Lora,Georgia,serif">${top}</text>${art}</svg>`;
+}
+
+/* ---------- styles (only loaded with this file) ---------- */
+document.head.insertAdjacentHTML("beforeend",`<style>
+.tr-box{position:relative;border-radius:var(--radius-l);border:1px solid var(--color-blush);background:radial-gradient(circle at 88% 0%,rgba(255,255,255,.7),transparent 55%),linear-gradient(140deg,#efe3f4,var(--color-blush-soft));padding:var(--space-6) var(--space-4);display:grid;gap:var(--space-5)}
+.tr-intro{display:grid;gap:var(--space-2);justify-items:center;text-align:center;max-width:620px;margin:0 auto}
+.tr-intro h3{font-family:var(--font-heading);font-weight:600;font-size:clamp(1.4rem,4.4vw,1.95rem);line-height:1.25}
+.tr-intro>p{color:var(--color-muted-fg);font-size:.94rem;max-width:50ch}
+.tr-topics{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2);margin-top:var(--space-2)}
+.tr-topics button{min-height:44px;padding:0 var(--space-4);border-radius:999px;border:1.5px solid var(--color-border);background:var(--color-surface);font-weight:600;font-size:.92rem}
+.tr-topics button[aria-pressed="true"]{border-color:var(--color-primary);background:var(--color-primary);color:#fff}
+.tr-q{width:min(100%,440px);height:46px;border-radius:999px;border:1.5px solid var(--color-border);background:var(--color-surface);padding:0 var(--space-4);font-size:16px;text-align:center;outline:none}
+.tr-q:focus{border-color:var(--color-primary)}
+.tr-err{min-height:1.2em;font-size:.85rem;color:var(--color-error);font-weight:600}
+.tr-stage{display:grid;gap:var(--space-4);justify-items:center}
+.tr-stage:empty{display:none}
+.tr-hint{font-weight:600;text-align:center}
+.tr-hint small{display:block;font-weight:500;color:var(--color-muted-fg);font-size:.82rem}
+.tr-back{position:absolute;inset:0;border-radius:9px;border:3px solid rgba(255,255,255,.5);background:radial-gradient(circle,rgba(255,255,255,.2) 1.4px,transparent 1.8px) 0 0/12px 12px,linear-gradient(160deg,#6d4c8f,#4a3366);box-shadow:var(--shadow-soft);display:grid;place-items:center}
+.tr-back::after{content:"✿";color:#f3dcf5;font-size:1.3rem;opacity:.9}
+.tr-deck{position:relative;width:96px;height:160px}
+.tr-deck span{position:absolute;inset:0}
+.tr-deck.shuffling span:nth-child(odd){animation:trRiffle .45s ease-in-out 3 alternate}
+.tr-deck.shuffling span:nth-child(even){animation:trRiffle2 .45s ease-in-out 3 alternate}
+@keyframes trRiffle{to{transform:translateX(-46px) rotate(-8deg)}}
+@keyframes trRiffle2{to{transform:translateX(46px) rotate(8deg)}}
+.tr-spread[hidden]{display:none}
+.tr-spread{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-2);width:100%;max-width:520px}
+.tr-pick{position:relative;aspect-ratio:3/5;border:0;padding:0;background:none;border-radius:10px;transition:transform var(--dur-base) var(--ease-out),opacity var(--dur-base)}
+.tr-pick:not(:disabled):hover{transform:translateY(-6px)}
+.tr-pick:disabled{opacity:.18;transform:scale(.92)}
+.tr-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3);width:100%;max-width:560px}
+.tr-slot{display:grid;gap:6px;justify-items:center;text-align:center}
+.tr-slot>b{font-size:.8rem;letter-spacing:.6px;text-transform:uppercase;color:var(--color-primary)}
+.tr-card{position:relative;width:100%;aspect-ratio:3/5;perspective:900px}
+.tr-card.empty{border:2px dashed rgba(109,76,143,.35);border-radius:10px}
+.tr-flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s var(--ease-out)}
+.tr-card.open .tr-flip{transform:rotateY(180deg)}
+.tr-flip .tr-back,.tr-face{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.tr-face{position:absolute;inset:0;transform:rotateY(180deg)}
+.tr-face svg{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 14px rgba(91,62,40,.18))}
+.tr-card.rev .tr-face svg{transform:rotate(180deg)}
+.tr-name{font-family:var(--font-heading);font-weight:600;font-size:.95rem;line-height:1.25}
+.tr-name small{display:block;font-family:var(--font-body);font-weight:500;font-size:.72rem;color:var(--color-muted-fg)}
+.tr-name em{font-style:normal;color:var(--color-error);font-size:.75rem;font-family:var(--font-body)}
+.tr-reading{display:grid;gap:var(--space-3);width:100%;max-width:720px}
+.tr-reading h4{font-family:var(--font-heading);font-weight:600;font-size:1.2rem;text-align:center;outline:none}
+.tr-q-shown{text-align:center;font-style:italic;color:var(--color-muted-fg)}
+.tr-part{background:rgba(255,250,242,.88);border-radius:var(--radius-m);padding:var(--space-3) var(--space-4);display:grid;gap:4px}
+.tr-part b{font-size:.78rem;letter-spacing:.6px;text-transform:uppercase;color:var(--color-primary)}
+.tr-part span{font-size:.95rem;line-height:1.55}
+.tr-part small{color:var(--color-olive);font-weight:600;font-size:.78rem}
+.tr-sum{background:var(--color-surface);border:1.5px solid var(--color-blush);border-radius:var(--radius-m);padding:var(--space-4);display:grid;gap:var(--space-2)}
+.tr-sum p{font-size:.95rem;line-height:1.6}
+.tr-sum p:last-child{font-family:var(--font-heading);font-style:italic;color:var(--color-primary)}
+.tr-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2)}
+.tr-actions .btn{min-height:44px;font-size:.9rem}
+@media (min-width:600px){ .tr-box{padding:var(--space-7) var(--space-6)} .tr-spread{grid-template-columns:repeat(6,minmax(0,1fr));max-width:640px} .tr-name{font-size:1.02rem} }
+@media (prefers-reduced-motion:reduce){ .tr-flip,.tr-pick{transition:none} .tr-deck.shuffling span{animation:none} }
+</style>`);
+
+/* ---------- game ---------- */
+const T={ topic:null, q:"", deck:[], spread:[], picks:[] };
+let root;
+function mount(el){
+  root=el;
+  root.innerHTML=`<div class="tr-box">
+    <div class="tr-intro" id="trIntro">
+      <span class="zd-eyebrow">Tarot Hoa · 78 lá</span>
+      <h3>Bạn đang băn khoăn điều gì?</h3>
+      <p>Chọn một chủ đề, xáo bài rồi bốc 3 lá theo cảm nhận: <b>Tình huống – Thử thách – Lời khuyên</b>. Muốn hỏi bao nhiêu chuyện cũng được.</p>
+      <div class="tr-topics" role="group" aria-label="Chủ đề">${TOPICS.map(([k,ic,l],i)=>`<button type="button" data-tr-topic="${i}" aria-pressed="false">${ic} ${l}</button>`).join("")}</div>
+      <label class="sr-only" for="trQ">Câu hỏi của bạn</label>
+      <input class="tr-q" id="trQ" maxlength="90" placeholder="Câu hỏi của bạn (không bắt buộc)" autocomplete="off">
+      <button class="btn btn-primary" type="button" id="trGo">Xáo bài</button>
+      <p class="tr-err" id="trErr" role="alert"></p>
+    </div>
+    <div class="tr-stage" id="trStage" aria-live="polite"></div>
+  </div>`;
+  root.addEventListener("click",onClick);
+}
+const back=()=>`<span class="tr-back" aria-hidden="true"></span>`;
+function shuffle(){
+  T.deck=shuffled(); T.spread=T.deck.slice(0,12); T.picks=[];
+  const st=$("trStage");
+  st.innerHTML=`<div class="tr-deck shuffling" aria-hidden="true">${Array.from({length:6},(_,k)=>`<span style="top:${-k*1.5}px;left:${k*1.5}px">${back()}</span>`).join("")}</div><p class="tr-hint">Đang xáo bài…</p>`;
+  setTimeout(spread,reduceMotion?0:1400);
+  st.scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"nearest"});
+}
+function spread(){
+  $("trStage").innerHTML=`<p class="tr-hint" id="trHint">Hít một hơi thật sâu, nghĩ về điều bạn đang hỏi, rồi chọn 3 lá<small>Đã chọn <span id="trCount">0</span> / 3</small></p>
+    <div class="tr-spread" role="group" aria-label="12 lá bài úp">${T.spread.map((_,i)=>`<button type="button" class="tr-pick" data-tr-pick="${i}" aria-label="Lá bài úp số ${i+1}">${back()}</button>`).join("")}</div>
+    <div class="tr-slots">${POS.map(([p,d],i)=>`<div class="tr-slot"><b>${p}</b><div class="tr-card empty" id="trSlot${i}"></div><div class="tr-name" id="trName${i}"><small>${d}</small></div></div>`).join("")}</div>`;
+}
+function pick(i){
+  if(T.picks.length>=3||T.picks.includes(i)) return;
+  T.picks.push(i);
+  const n=T.picks.length-1, c=T.spread[i];
+  $("trStage").querySelector(`[data-tr-pick="${i}"]`).disabled=true;
+  $("trCount").textContent=T.picks.length;
+  const slot=$(`trSlot${n}`); slot.classList.remove("empty"); slot.classList.toggle("rev",c.rev);
+  slot.innerHTML=`<div class="tr-flip">${back()}<div class="tr-face">${cardSVG(c)}</div></div>`;
+  if(T.picks.length===3){ $("trStage").querySelectorAll(".tr-pick").forEach(b=>b.disabled=true);
+    setTimeout(()=>{ const sp=$("trStage").querySelector(".tr-spread"); if(sp) sp.hidden=true; },reduceMotion?0:350);   // the 12 face-down cards step aside
+    reveal(); }
+}
+function reveal(){
+  const cards=T.picks.map(i=>T.spread[i]), gap=reduceMotion?0:650;
+  $("trHint").innerHTML="Ba lá bài của bạn";
+  cards.forEach((c,n)=>setTimeout(()=>{
+    $(`trSlot${n}`).classList.add("open");
+    $(`trName${n}`).innerHTML=`${esc(cardName(c))}${c.rev?' <em>(ngược)</em>':""}<small>${esc(cardSub(c))} · ${esc(cardFlower(c))}</small>`;
+  },300+n*gap));
+  setTimeout(()=>result(cards),300+3*gap);
+}
+function bouquet(cards){
+  const list=(S.all||[]).filter(p=>p.status==="ok"); if(!list.length) return null;
+  const love=T.topic===0?list.filter(p=>p.cats.some(c=>/người yêu/i.test(c))):[];
+  const pool=love.length?love:list, seed=cards.reduce((s,c)=>s+(c.major?c.i:22+c.s*14+c.r),0);
+  return pool[seed%pool.length];
+}
+function result(cards){
+  const t=T.topic, p=bouquet(cards), sum=summary(cards,t);
+  const box=document.createElement("div"); box.className="tr-reading";
+  box.innerHTML=`<h4 tabindex="-1" id="trTitle">Giải mã 3 lá bài · ${TOPICS[t][1]} ${TOPICS[t][2]}</h4>
+    ${T.q?`<p class="tr-q-shown">“${esc(T.q)}”</p>`:""}
+    ${cards.map((c,n)=>`<div class="tr-part"><b>${POS[n][0]} · ${esc(cardName(c))}${c.rev?" (ngược)":""}</b><span>${esc(meaning(c,n,t))}</span><small>Hoa của lá: ${esc(cardFlower(c))}</small></div>`).join("")}
+    <div class="tr-sum"><b class="zd-eyebrow" style="justify-self:start">Tổng kết</b>${sum.map(s=>`<p>${esc(s)}</p>`).join("")}</div>
+    ${p?`<div class="zd-bouquet"><a href="#hoa/${esc(p.id)}" class="zd-bq-pic" aria-label="Xem ${esc(p.name)}"><img alt="" data-tr-bq></a>
+      <div><small>Bó hoa cho thông điệp của bạn</small><b>${esc(p.name)}</b><span class="price">${vnd(p.price)}</span>
+        <div class="zd-bq-act"><a class="btn btn-outline" href="#hoa/${esc(p.id)}">Xem chi tiết</a><button type="button" class="btn btn-primary" data-add="${esc(p.id)}">${icon("bag")}Thêm vào giỏ</button></div></div></div>`:""}
+    <div class="tr-actions"><button type="button" class="btn btn-primary" id="trAgain">Bốc lại câu này</button><button type="button" class="btn btn-outline" id="trNew">Hỏi chuyện khác</button><button type="button" class="btn btn-outline" id="trShare">${icon("share")}Chia sẻ</button></div>`;
+  $("trStage").appendChild(box);
+  const img=box.querySelector("img[data-tr-bq]"); if(img) cover(img,p,0,400);
+  T.last={ cards, sum };
+  $("trTitle").focus({preventScroll:true}); box.scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"start"});
+}
+function onClick(e){
+  const tp=e.target.closest("[data-tr-topic]");
+  if(tp){ T.topic=+tp.dataset.trTopic; root.querySelectorAll("[data-tr-topic]").forEach(b=>b.setAttribute("aria-pressed",b===tp)); $("trErr").textContent=""; return; }
+  if(e.target.closest("#trGo")||e.target.closest("#trAgain")){
+    if(T.topic==null){ $("trErr").textContent="Bạn chọn một chủ đề trước nhé."; root.querySelector("[data-tr-topic]").focus(); return; }
+    T.q=$("trQ").value.trim(); shuffle(); return;
+  }
+  const pk=e.target.closest("[data-tr-pick]"); if(pk){ pick(+pk.dataset.trPick); return; }
+  if(e.target.closest("#trNew")){ $("trStage").innerHTML=""; T.topic=null; $("trQ").value="";
+    root.querySelectorAll("[data-tr-topic]").forEach(b=>b.setAttribute("aria-pressed","false"));
+    $("trIntro").scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"nearest"}); root.querySelector("[data-tr-topic]").focus({preventScroll:true}); return; }
+  if(e.target.closest("#trShare")&&T.last){
+    const names=T.last.cards.map((c,n)=>`${POS[n][0]}: ${cardName(c)}${c.rev?" (ngược)":""}`).join(" · ");
+    const text=`Tarot Hoa – ${TOPICS[T.topic][2]}\n${names}\n“${T.last.sum[T.last.sum.length-2]}”\nBốc bài tại tiệm hoa ${SHOP_NAME}`;
+    const url=/^https?:$/.test(location.protocol)?new URL("#tarot",document.baseURI).href:location.href;
+    if(navigator.share) navigator.share({ title:`Tarot Hoa · ${SHOP_NAME}`, text, url }).catch(()=>{});
+    else copy(`${text}\n${url}`).then(ok=>toast(ok?"Đã sao chép kết quả – dán vào đâu cũng được":"Chưa sao chép được"));
+  }
+}
+window.TarotHoa={ mount, deckSize:DECK.length, _test:{ DECK, cardSVG, meaning, summary, cardName } };   // _test: read-only, used by the checks
+})();
