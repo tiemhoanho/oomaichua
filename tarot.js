@@ -401,6 +401,17 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .tr-topics button[aria-pressed="true"]{border-color:var(--color-primary);background:var(--color-primary);color:#fff}
 .tr-topics button.done:not([aria-pressed="true"]){border-color:var(--color-olive);color:var(--color-olive);background:var(--color-olive-soft)}
 .tr-left{font-size:.84rem;font-weight:600;color:var(--color-olive)}
+.fa-box{background:radial-gradient(circle at 85% 0%,rgba(255,255,255,.65),transparent 55%),linear-gradient(150deg,#e4e3f4,#f3e6ee)}
+.fa-card{border:0;padding:0;background:none;cursor:pointer;display:block;border-radius:10px}
+.fa-card:not(.open):hover .tr-flip{transform:translateY(-6px)}
+.fa-card.open{cursor:default}
+.fa-read{display:grid;gap:var(--space-3);width:100%;max-width:720px}
+.fa-read:empty{display:none}
+.fa-sec{background:#fffaf2;border:1.5px solid var(--color-blush);border-radius:var(--radius-m);padding:var(--space-4);display:grid;gap:6px;animation:faIn .5s var(--ease-out) both}
+.fa-sec b{font-size:.8rem;letter-spacing:1px;text-transform:uppercase;color:var(--color-primary)}
+.fa-sec p{font-family:var(--font-heading);font-size:1.02rem;line-height:1.7;text-align:justify}
+.fa-sig{justify-self:end;font-style:italic;color:var(--color-muted-fg)}
+@keyframes faIn{from{opacity:0;transform:translateY(8px)}}
 .tr-q{width:min(100%,440px);height:46px;border-radius:999px;border:1.5px solid var(--color-border);background:var(--color-surface);padding:0 var(--space-4);font-size:16px;text-align:center;outline:none}
 .tr-q:focus{border-color:var(--color-primary)}
 .tr-err{min-height:1.2em;font-size:.85rem;color:var(--color-error);font-weight:600}
@@ -542,9 +553,9 @@ function showSaved(t){
     <div class="tr-slots">${cards.map((c,n)=>`<div class="tr-slot"><b>${POS[n][0]}</b><div class="tr-card open${c.rev?" rev":""}"><div class="tr-flip">${back()}<div class="tr-face">${cardSVG(c)}</div></div></div><div class="tr-name">${cardLabel(c)}</div></div>`).join("")}</div>`;
   result(cards,rec);
 }
-function bouquet(cards){
+function bouquet(cards,topic=T.topic){
   const list=(S.all||[]).filter(p=>p.status==="ok"); if(!list.length) return null;
-  const love=T.topic===0?list.filter(p=>p.cats.some(c=>/người yêu/i.test(c))):[];
+  const love=topic===0?list.filter(p=>p.cats.some(c=>/người yêu/i.test(c))):[];
   const pool=love.length?love:list, seed=cards.reduce((s,c)=>s+(c.major?c.i:22+c.s*14+c.r),0);
   return pool[seed%pool.length];
 }
@@ -635,5 +646,180 @@ function onClick(e){
     else copy(`${text}\n${url}`).then(ok=>toast(ok?"Đã sao chép kết quả – dán vào đâu cũng được":"Chưa sao chép được"));
   }
 }
-window.TarotHoa={ mount, deckSize:DECK.length, _test:{ DECK, cardSVG, meaning, summary, cardName, shopWords, readingImage } };   // _test: read-only, used by the checks
+/* =====================================================================
+   HOA, BÀI VÀ VẬN MỆNH – cung hoàng đạo × Tarot Hoa (thẻ thứ 3 của "Góc nhỏ cho bạn")
+   Mỗi tuần, mỗi cung có 3 lá bài riêng – ai cùng cung cũng thấy giống nhau cả tuần, sang thứ Hai đổi lá mới:
+   Tổng quan tuần · Tiền bạc & công việc · Tình cảm & các mối quan hệ. Khách lật từng lá để đọc.
+   Giọng văn: gọi tên cung (ngôi thứ ba), câu chia nhóm ("Những … đang độc thân…"), lời lẽ nhẹ nhàng.
+   ===================================================================== */
+const FATE_AREAS=["Tổng quan tuần","Tiền bạc & công việc","Tình cảm & các mối quan hệ"];
+const MAJOR_WEEK=[   // tổng quan tuần của 22 lá Ẩn chính: [xuôi, ngược]
+  ["Mọi thứ mang màu sắc của sự mới mẻ – một kế hoạch, một chuyến đi hay một ý tưởng bất chợt có thể khiến bạn hào hứng cả tuần.","Có chút bồng bột trong những quyết định đầu tuần; nên dừng lại một nhịp trước khi nói “có”."],
+  ["Bạn có trong tay đủ công cụ và sự tự tin để chủ động xoay chuyển tình hình theo ý mình.","Năng lượng dễ bị phân tán vào quá nhiều việc cùng lúc, khiến điều quan trọng nhất bị bỏ lỡ."],
+  ["Tuần này hợp để lắng nghe trực giác; những điều chưa nói ra sẽ dần được cảm nhận rõ.","Có xu hướng gạt đi cảm giác của chính mình, dù trong lòng đã thấy có điều chưa ổn."],
+  ["Một tuần đủ đầy và dễ chịu – được chăm sóc, và cũng có hứng thú chăm chút cho mọi thứ quanh mình.","Cho đi nhiều đến mức quên mất bản thân; cả cơ thể lẫn cảm xúc đều đang cần được nuôi dưỡng."],
+  ["Kỷ luật và kế hoạch rõ ràng giúp mọi việc đi đúng nhịp, vững vàng hơn hẳn.","Áp lực phải kiểm soát mọi thứ khiến tuần này mệt hơn cần thiết."],
+  ["Lời khuyên từ người đi trước hoặc những thói quen quen thuộc mang lại cảm giác yên tâm.","Có cảm giác gò bó với những khuôn khổ cũ, muốn thử làm theo cách riêng."],
+  ["Những kết nối chân thành và một lựa chọn quan trọng là tâm điểm của tuần.","Có chút phân vân giữa hai hướng đi, khiến khó toàn tâm với điều trước mắt."],
+  ["Tốc độ khá nhanh – quyết tâm cao giúp tiến về phía trước dù có vài trở ngại.","Dễ bị kéo về nhiều phía; cần chọn một hướng và giữ vững tay lái."],
+  ["Sự kiên nhẫn và mềm mỏng giúp vượt qua những tình huống tưởng chừng căng thẳng.","Có lúc nghi ngờ chính mình – đừng quá khắt khe, bạn mạnh mẽ hơn bạn nghĩ."],
+  ["Cần chút khoảng lặng để nhìn lại và nghĩ thấu một vài chuyện.","Thu mình quá lâu dễ thấy cô đơn; một cuộc gặp gỡ nhỏ sẽ giúp tinh thần khá hơn."],
+  ["Vận may đang xoay chuyển theo hướng có lợi; một cơ hội bất ngờ có thể xuất hiện.","Vài thay đổi ngoài dự tính khiến kế hoạch bị xáo trộn, cần linh hoạt hơn."],
+  ["Mọi việc cần sự rõ ràng, công bằng; những gì đã gieo đang được đền đáp xứng đáng.","Có điều chưa thật sự minh bạch, nên cẩn thận với giấy tờ và những lời hứa."],
+  ["Mọi thứ hơi chậm lại, nhưng đó là dịp để nhìn vấn đề từ một góc khác.","Đã chờ đợi quá lâu cho một điều chưa đến – đến lúc tự mình bước tiếp."],
+  ["Một giai đoạn đang khép lại để nhường chỗ cho khởi đầu mới chín chắn hơn.","Vẫn còn níu giữ thói quen hay mối bận tâm cũ, khiến mọi thứ khó chuyển động."],
+  ["Một tuần hài hoà, nhịp sống cân bằng giữa làm việc và nghỉ ngơi.","Nhịp sinh hoạt hơi thất thường, dễ làm quá sức ở một việc mà bỏ quên việc khác."],
+  ["Có những ràng buộc hoặc cám dỗ khó dứt ra – thức khuya, chi tiêu, hay một mối bận tâm.","Đang dần thoát khỏi điều từng làm mình nặng nề, cảm giác nhẹ nhõm hơn hẳn."],
+  ["Một thay đổi bất ngờ có thể gây chao đảo lúc đầu, nhưng giúp mọi thứ rõ ràng hơn.","Căng thẳng âm ỉ cần được giải toả sớm, trước khi trở thành chuyện lớn."],
+  ["Hy vọng và cảm hứng trở lại, thêm niềm tin vào con đường đang đi.","Tinh thần hơi chùng xuống, cần một lời động viên hay một niềm vui nhỏ."],
+  ["Có những điều còn mơ hồ khiến lo nghĩ nhiều hơn mức cần thiết.","Những hiểu lầm dần được gỡ bỏ, mọi chuyện rõ ràng hơn."],
+  ["Một tuần rạng rỡ, nhiều niềm vui và năng lượng tích cực.","Niềm vui vẫn ở đó, chỉ là đôi lúc bị che khuất bởi những lo toan nhỏ."],
+  ["Một lời mời hay một cơ hội thứ hai có thể đến, mở ra một trang mới.","Hay tự trách mình về chuyện cũ; buông bớt để bước tiếp nhẹ nhàng hơn."],
+  ["Một chặng đường sắp hoàn thành, có lý do để tự hào và ăn mừng.","Còn vài việc dang dở cần khép lại trước khi bắt đầu điều mới."]];
+const FATE_OPEN=[(S,e)=>`${S} bước vào tuần mới với ${e}.`,(S,e)=>`Tuần này, ${S} mang trong mình ${e}.`,(S,e)=>`Năng lượng chủ đạo của ${S} tuần này là ${e}.`];
+const WORK_LEAD=[()=>"Về tiền bạc và công việc, ",()=>"Trong công việc, ",S=>`Chuyện công việc, tiền bạc của ${S} tuần này: `];
+const LOVE_LEAD=[()=>"Trong tình cảm và các mối quan hệ, ",S=>`Chuyện tình cảm của ${S} tuần này: `,()=>"Với các mối quan hệ quanh mình, "];
+// Ẩn phụ meanings are short phrases, so these lead-ins name the card the way a reader would
+const WORK_MINOR=[(S,n)=>`Trong công việc, lá ${n} cho thấy: `,(S,n)=>`Về tiền bạc và công việc, lá ${n} mang đến hình ảnh: `,(S,n)=>`Với chuyện công việc của ${S}, lá ${n} nhắc đến: `];
+const LOVE_MINOR=[(S,n)=>`Trong tình cảm, lá ${n} cho thấy: `,(S,n)=>`Chuyện tình cảm của ${S} tuần này hiện lên qua lá ${n}: `,(S,n)=>`Với các mối quan hệ, lá ${n} nhắc đến: `];
+const WEEKEND={ good:["Cuối tuần là lúc đẹp để gặp gỡ bạn bè hoặc ăn mừng một niềm vui nhỏ.","Cuối tuần, một buổi hẹn hay một chuyến đi ngắn sẽ khiến tinh thần thêm phấn chấn."],
+  mid:["Cuối tuần, mọi chuyện sẽ dần sáng tỏ hơn.","Cuối tuần hợp để sắp xếp lại góc nhỏ của mình và nghỉ ngơi."],
+  bad:["Cuối tuần, hãy cho mình một khoảng nghỉ thật sự.","Cuối tuần nên rời xa ồn ào một chút để tâm trí được thả lỏng."] };
+const WORK_SEG={ good:[S=>`Với những ${S} đang tìm cơ hội mới, đây là thời điểm khá thuận lợi để thử sức.`,S=>`Những ${S} làm kinh doanh có thể nhận được tín hiệu tốt từ khách hàng hoặc đối tác.`],
+  mid:[S=>`Những ${S} đang phân vân về hướng đi nên ghi ra ưu và nhược điểm trước khi quyết định.`,S=>`Với những ${S} có kế hoạch chi tiêu lớn, nên cân nhắc thêm vài ngày.`],
+  bad:[S=>`Những ${S} đang chịu nhiều áp lực nên chia nhỏ công việc, đừng ôm hết một mình.`,()=>"Tiền bạc nên được giữ chặt hơn một chút – tạm hoãn những khoản chưa thật cần."] };
+const LOVE_SEG={ good:[S=>`Những ${S} đang độc thân có thể được ai đó để ý hơn bình thường.`,S=>`Với những ${S} đang có đôi, những việc nhỏ làm cùng nhau sẽ khiến hai người gần nhau hơn.`],
+  mid:[S=>`Những ${S} đang trong một mối quan hệ nên dành thời gian lắng nghe nhau nhiều hơn.`,S=>`Một số ${S} có thể nhận được lời hỏi thăm từ người đã lâu không liên lạc.`],
+  bad:[S=>`Những ${S} đang có khúc mắc nên ngồi lại nói chuyện thẳng thắn thay vì im lặng.`,S=>`Những ${S} đang độc thân nên dành thời gian chăm sóc bản thân trước khi mở lòng.`] };
+const FATE_COLORS=[["Hồng phấn","#f2b8c6"],["Xanh bạc hà","#a8d8c8"],["Vàng nắng","#f6d365"],["Trắng ngà","#f4efe3"],["Tím oải hương","#c3b1e1"],
+  ["Cam đào","#f7b89a"],["Xanh lá non","#b5d99c"],["Đỏ rượu vang","#9b2c3b"],["Xanh da trời","#9cc7ea"],["Be cát","#e3cfae"]];
+const WEEK_END=new Date(NEXT); WEEK_END.setDate(NEXT.getDate()-1);
+function seeded(seed){ let a=seed>>>0; return ()=>{ a=(a+0x6D2B79F5)>>>0; let t=a; t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; }; }   // same numbers for the same seed
+/* this week's 3 cards and texts of one sign: everything comes from one seed (week + sign), so it is the same for everyone all week */
+function fateOf(sign){
+  const R=seeded(WEEK_N*977+sign*131+7), pickS=l=>l[Math.floor(R()*l.length)], a=DECK.map(c=>({ ...c }));
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(R()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  const cards=a.slice(0,3).map(c=>({ ...c, rev:R()<.35 })), S=window.ZodiacInfo.SIGNS[sign][0];
+  const mood=c=>{ const v=tone(c); return v>0?"good":v<0?"bad":"mid"; };
+  const line=(c,k)=>c.major?MAJOR[c.i][c.rev?7:6][k]:SUITS[c.s].cards[c.r][c.rev?1:0];
+  const [x,y,z]=cards, overview=x.major?MAJOR_WEEK[x.i][x.rev?1:0]:SUITS[x.s].cards[x.r][x.rev?1:0];
+  const parts=[
+    [pickS(FATE_OPEN)(S,essence(x)), overview, pickS(WEEKEND[mood(x)])].join(" "),
+    [(y.major?pickS(WORK_LEAD)(S):pickS(WORK_MINOR)(S,cardName(y)))+lower(line(y,1)), pickS(WORK_SEG[mood(y)])(S)].join(" "),
+    [(z.major?pickS(LOVE_LEAD)(S):pickS(LOVE_MINOR)(S,cardName(z)))+lower(line(z,0)), pickS(LOVE_SEG[mood(z)])(S)].join(" ")];
+  return { sign, S, cards, parts, lucky:{ number:1+Math.floor(R()*9), color:pickS(FATE_COLORS), flower:cardFlower(x) } };
+}
+const F={ cur:null, open:[] };
+let fateRoot;
+function mountFate(el){
+  fateRoot=el; const Z=window.ZodiacInfo, saved=store.get("oomai_zodiac",{});
+  el.innerHTML=`<div class="tr-box fa-box">
+    <div class="tr-intro">
+      <span class="zd-eyebrow">Mini game · Tuần ${ddmm(WEEK)} – ${ddmm(WEEK_END)}</span>
+      <h3>Hoa, bài và vận mệnh</h3>
+      <p>Mỗi tuần, mỗi cung hoàng đạo có ba lá bài của riêng mình. Nhập ngày sinh rồi lật từng lá để xem tuần này của bạn: <b>tổng quan</b>, <b>tiền bạc &amp; công việc</b> và <b>tình cảm &amp; các mối quan hệ</b>.</p>
+      <form class="zd-form" id="faForm" novalidate>
+        <label class="sr-only" for="faDay">Ngày sinh</label>
+        <select id="faDay" required><option value="">Ngày</option>${Array.from({length:31},(_,i)=>`<option>${i+1}</option>`).join("")}</select>
+        <label class="sr-only" for="faMonth">Tháng sinh</label>
+        <select id="faMonth" required><option value="">Tháng</option>${Array.from({length:12},(_,i)=>`<option value="${i+1}">Tháng ${i+1}</option>`).join("")}</select>
+        <button class="btn btn-primary" type="submit">Xem ba lá bài</button>
+      </form>
+      <p class="tr-err" id="faErr" role="alert"></p>
+    </div>
+    <div class="tr-stage" id="faStage" aria-live="polite"></div>
+  </div>`;
+  if(saved.d&&saved.m){ $("faDay").value=saved.d; $("faMonth").value=saved.m; }
+  $("faForm").addEventListener("submit",e=>{
+    e.preventDefault();
+    const d=+$("faDay").value, m=+$("faMonth").value, max=[31,29,31,30,31,30,31,31,30,31,30,31][m-1];
+    if(!d||!m){ $("faErr").textContent="Bạn chọn đủ ngày và tháng sinh nhé."; return; }
+    if(d>max){ $("faErr").textContent=`Tháng ${m} chỉ có ${max} ngày, bạn kiểm tra lại nhé.`; return; }
+    $("faErr").textContent="";
+    const z=store.get("oomai_zodiac",{}); if(z.d!==d||z.m!==m) store.set("oomai_zodiac",{ d, m });   // the same birthday as "Thông điệp tuần"
+    showFate(Z.signOf(d,m));
+  });
+  el.addEventListener("click",onFateClick);
+}
+function showFate(sign){
+  const f=fateOf(sign), [,sym,from,to,elem]=window.ZodiacInfo.SIGNS[sign], p2=n=>String(n).padStart(2,"0");
+  F.cur=f; F.open=[false,false,false];
+  $("faStage").innerHTML=`<div class="zd-sign"><span class="zd-sym" aria-hidden="true">${sym}︎</span>
+      <div><b>${f.S}</b><small>${p2(from[0])}/${p2(from[1])} – ${p2(to[0])}/${p2(to[1])} · nhóm ${elem}</small></div></div>
+    <p class="tr-hint" id="faHint">Ba lá bài của ${f.S} tuần này – lật lần lượt từng lá nhé</p>
+    <div class="tr-slots">${f.cards.map((c,n)=>`<div class="tr-slot"><b>${FATE_AREAS[n]}</b>
+      <button type="button" class="tr-card fa-card${c.rev?" rev":""}" data-fa="${n}" aria-label="Lật lá ${FATE_AREAS[n]}"><span class="tr-flip">${back()}<span class="tr-face">${cardSVG(c)}</span></span></button>
+      <div class="tr-name" id="faName${n}"><small>Chạm để lật</small></div></div>`).join("")}</div>
+    <div class="fa-read" id="faRead"></div>`;
+  $("faStage").scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"nearest"});
+}
+function flipFate(n){
+  const f=F.cur; if(!f||F.open[n]) return; F.open[n]=true;
+  const btn=$("faStage").querySelector(`[data-fa="${n}"]`); btn.classList.add("open"); btn.setAttribute("aria-label",`${FATE_AREAS[n]}: ${cardName(f.cards[n])}${f.cards[n].rev?" (ngược)":""}`);
+  $(`faName${n}`).innerHTML=cardLabel(f.cards[n]);
+  const done=F.open.every(Boolean);
+  setTimeout(()=>{
+    $("faRead").innerHTML=f.parts.map((t,i)=>F.open[i]?`<div class="fa-sec"><b>☾ ${FATE_AREAS[i]}</b><p>${esc(t)}</p></div>`:"").join("")+(done?fateEnd(f):"");
+    if(done){ const img=$("faRead").querySelector("img[data-fa-bq]"); if(img) cover(img,bouquet(f.cards,1),0,400); $("faHint").textContent=`Tuần này của ${f.S}`; }
+  },reduceMotion?0:450);
+}
+function fateEnd(f){
+  const p=bouquet(f.cards,1), L=f.lucky;
+  return `<ul class="zd-lucky">
+      <li><small>Màu may mắn</small><span><i class="zd-dot" style="background:${L.color[1]}"></i>${L.color[0]}</span></li>
+      <li><small>Con số may mắn</small><span>${L.number}</span></li>
+      <li><small>Hoa của tuần</small><span>${esc(L.flower)}</span></li></ul>
+    ${p?`<div class="zd-bouquet"><a href="#hoa/${esc(p.id)}" class="zd-bq-pic" aria-label="Xem ${esc(p.name)}"><img alt="" data-fa-bq></a>
+      <div><small>Bó hoa cho tuần này của ${esc(f.S)}</small><b>${esc(p.name)}</b><span class="price">${vnd(p.price)}</span>
+        <div class="zd-bq-act"><a class="btn btn-outline" href="#hoa/${esc(p.id)}">Xem chi tiết</a><button type="button" class="btn btn-primary" data-add="${esc(p.id)}">${icon("bag")}Thêm vào giỏ</button></div></div></div>`:""}
+    <p class="fa-sig">– oomaichua</p>
+    <div class="tr-actions"><button type="button" class="btn btn-primary" id="faSave">⤓ Lưu ảnh</button><button type="button" class="btn btn-outline" id="faShare">${icon("share")}Chia sẻ</button><button type="button" class="btn btn-outline" id="faChange">Đổi ngày sinh</button></div>`;
+}
+async function fateImage(f){
+  const W=1080, H=1350, cv=document.createElement("canvas"); cv.width=W; cv.height=H; const g=cv.getContext("2d");
+  if(document.fonts) await Promise.all(["500 26px Lora","600 46px Lora","700 22px 'Be Vietnam Pro'","700 56px 'Dancing Script'"].map(x=>document.fonts.load(x).catch(()=>{})));
+  const BODY="'Be Vietnam Pro',system-ui,sans-serif", SERIF="Lora,Georgia,serif";
+  g.fillStyle="#f5efe4"; g.fillRect(0,0,W,H);
+  g.strokeStyle="#9a4f33"; g.lineWidth=3; g.strokeRect(36,36,W-72,H-72); g.strokeStyle="#e2c9a8"; g.lineWidth=1.5; g.strokeRect(50,50,W-100,H-100);
+  g.textAlign="center"; g.fillStyle="#9a4f33"; g.font=`700 22px ${BODY}`; g.fillText(`HOA, BÀI VÀ VẬN MỆNH · TUẦN ${ddmm(WEEK)} – ${ddmm(WEEK_END)}`,W/2,104);
+  g.fillStyle="#3b2f28"; g.font=`600 46px ${SERIF}`; g.fillText(`${window.ZodiacInfo.SIGNS[f.sign][1]}︎ ${f.S}`,W/2,162);
+  const cw=176, ch=293, gap=34, x0=(W-(cw*3+gap*2))/2, cy=190;
+  for(let n=0;n<3;n++){ const c=f.cards[n], im=await svgImage(cardSVG(c)), x=x0+n*(cw+gap);
+    g.save(); g.shadowColor="rgba(91,62,40,.28)"; g.shadowBlur=18; g.shadowOffsetY=7;
+    if(c.rev){ g.translate(x+cw/2,cy+ch/2); g.rotate(Math.PI); g.drawImage(im,-cw/2,-ch/2,cw,ch); } else g.drawImage(im,x,cy,cw,ch);
+    g.restore(); g.fillStyle="#3b2f28"; g.font=`600 20px ${SERIF}`; g.fillText(cardName(c)+(c.rev?" (ngược)":""),x+cw/2,cy+ch+32); }
+  const top=cy+ch+66, bottom=H-160, maxW=860, left=(W-maxW)/2;
+  let fs=26, blocks;
+  for(;fs>=17;fs--){ g.font=`500 ${fs}px ${SERIF}`; blocks=f.parts.map(t=>textLines(g,t,maxW-28));
+    const h=blocks.reduce((s,l)=>s+fs*1.5*(l.length)+fs*1.3+fs*1.4,0); if(top+h<=bottom) break; }
+  let yy=top;
+  blocks.forEach((ls,i)=>{ g.textAlign="left"; g.fillStyle="#9a4f33"; g.font=`700 ${Math.round(fs*.78)}px ${BODY}`; g.fillText(`☾  ${FATE_AREAS[i].toUpperCase()}`,left,yy+fs*.8);
+    yy+=fs*1.3; g.fillStyle="#3b2f28"; g.font=`500 ${fs}px ${SERIF}`; ls.forEach(l=>{ yy+=fs*1.5; g.fillText(l,left+28,yy); }); yy+=fs*1.4; });   // room before the next heading
+  g.textAlign="center"; g.fillStyle="#9a4f33"; g.font="700 56px 'Dancing Script',cursive"; g.fillText("oomaichua",W/2,H-100);
+  const site=/^https?:$/.test(location.protocol)?new URL(".",document.baseURI).href.replace(/^https?:\/\//,"").replace(/\/$/,""):"tiemhoanho.github.io/oomaichua";
+  g.fillStyle="#6d5d52"; g.font=`500 20px ${BODY}`; g.fillText(site,W/2,H-64);
+  return new Promise(r=>cv.toBlob(r,"image/png"));
+}
+async function saveFate(){
+  const f=F.cur, btn=$("faSave"); if(!f||!btn) return;
+  const label=btn.textContent; btn.disabled=true; btn.textContent="Đang tạo ảnh…";
+  try{
+    const blob=await fateImage(f), name=`hoa-bai-van-menh-${slugify(f.S)}-${ddmm(WEEK).replace("/","")}.png`, file=new File([blob],name,{ type:"image/png" });
+    if(matchMedia("(pointer:coarse)").matches&&navigator.canShare?.({ files:[file] })){ await navigator.share({ files:[file], title:`Hoa, bài và vận mệnh · ${SHOP_NAME}` }).catch(()=>{}); }
+    else { const a=Object.assign(document.createElement("a"),{ href:URL.createObjectURL(blob), download:name }); document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000); toast("Đã tải ảnh về máy"); }
+  }catch(e){ console.warn(e); toast("Chưa tạo được ảnh, bạn thử lại nhé"); }
+  finally{ btn.disabled=false; btn.textContent=label; }
+}
+function onFateClick(e){
+  const c=e.target.closest("[data-fa]"); if(c){ flipFate(+c.dataset.fa); return; }
+  if(e.target.closest("#faSave")){ saveFate(); return; }
+  if(e.target.closest("#faChange")){ $("faStage").innerHTML=""; F.cur=null; $("faDay").focus(); return; }
+  if(e.target.closest("#faShare")&&F.cur){
+    const f=F.cur, text=`Hoa, bài và vận mệnh – ${f.S} tuần ${ddmm(WEEK)}\n${f.cards.map((c,n)=>`${FATE_AREAS[n]}: ${cardName(c)}${c.rev?" (ngược)":""}`).join(" · ")}\n“${f.parts[0]}”`;
+    const url=/^https?:$/.test(location.protocol)?new URL("#van-menh",document.baseURI).href:location.href;
+    if(navigator.share) navigator.share({ title:`Hoa, bài và vận mệnh · ${SHOP_NAME}`, text, url }).catch(()=>{});
+    else copy(`${text}\n${url}`).then(ok=>toast(ok?"Đã sao chép – dán vào đâu cũng được":"Chưa sao chép được"));
+  }
+}
+window.TarotHoa={ mount, mountFate, deckSize:DECK.length, _test:{ fateOf, fateImage, DECK, cardSVG, meaning, summary, cardName, shopWords, readingImage } };   // _test: read-only, used by the checks
 })();
