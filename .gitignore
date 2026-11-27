@@ -16,3 +16,6 @@
 !.github/
 !.github/workflows/
 !.github/workflows/*
+# cong cu tao anh va trang tung mau (chay trong GitHub Action)
+!tools/
+!tools/*.mjs

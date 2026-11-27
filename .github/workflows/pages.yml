@@ -33,7 +33,7 @@ jobs:
         run: |
           mkdir _site
           # mọi file đã đưa lên GitHub, trừ file ẩn (.github, .gitignore) và mã Apps Script
-          git ls-files | grep -v -e '^\.' -e '^apps-script/' | xargs cp --parents -t _site
+          git ls-files | grep -v -e '^\.' -e '^apps-script/' -e '^tools/' | xargs cp --parents -t _site
           ls -la _site
 
       - name: Lấy dữ liệu từ Apps Script
@@ -49,6 +49,26 @@ jobs:
           else
             echo "::warning::Không lấy được dữ liệu – trang vẫn được đăng, web sẽ tự hỏi Apps Script"
           fi
+
+      # photos already converted in earlier runs are kept here, so each hour only new photos are downloaded
+      - uses: actions/cache@v4
+        with:
+          path: .cache/img
+          key: img-${{ github.run_id }}
+          restore-keys: img-
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Drive photos → small WebP files + share previews; one page per bouquet, 404.html, sitemap.xml.
+      # If this step fails the site is still published and simply keeps using the Drive photos.
+      - name: Tối ưu ảnh và tạo trang từng mẫu
+        continue-on-error: true
+        run: |
+          npm install --no-save --no-package-lock --prefix tools sharp@0.33
+          node tools/build-site.mjs _site .cache/img
+          du -sh _site/img 2>/dev/null || true
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

@@ -100,8 +100,13 @@ function parseMedia(cell){
   });
   return out;
 }
+/* Photos the GitHub Action already converted (img/<id>-<width>.webp, served by GitHub: small and fast).
+   A photo added to the sheet within the last hour is not converted yet and still comes from Drive. */
+const IMG=window.IMG_MANIFEST||{};
+function localImg(id,w){ const ws=IMG[id]; if(!ws||!ws.length) return null; return `img/${id}-${ws.find(x=>x>=w)||ws[ws.length-1]}.webp`; }
 function setImg(img, media, w, fallback){
-  const src = media ? (media.url ? [media.url] : [`https://drive.google.com/thumbnail?id=${media.id}&sz=w${w}`, `https://lh3.googleusercontent.com/d/${media.id}=w${w}`]) : [];
+  const drive = media&&!media.url ? [localImg(media.id,w), `https://drive.google.com/thumbnail?id=${media.id}&sz=w${w}`, `https://lh3.googleusercontent.com/d/${media.id}=w${w}`].filter(Boolean) : [];
+  const src = media ? (media.url ? [media.url] : drive) : [];
   src.push(fallback || FALLBACK);
   let i=0; img.referrerPolicy="no-referrer"; img.decoding="async";
   img.onerror=()=>{ if(++i<src.length) img.src=src[i]; else img.onerror=null; };
@@ -647,6 +652,11 @@ function requestCloseDrawer(){ topLayer()==="drawer"?history.back():hideDrawer()
 /* ---------- Back button / swipe-back ----------
    Every overlay (detail, cart & favourites, send order, photo lightbox, reviews jump) adds one history step,
    so swiping back closes it and stays on the site instead of leaving the page. */
+/* A bouquet's own page (…/hoa/<id>/, built by the GitHub Action for search engines and share previews)
+   runs this same app: turn its address into the usual #hoa/<id> so everything below works unchanged. */
+{ const m=location.pathname.match(/\/hoa\/([^/]+)\/?(?:index\.html)?$/);
+  if(m&&!location.hash) try{ history.replaceState(null,"",new URL(`#hoa/${m[1]}`,document.baseURI).href); }
+    catch{ location.hash=`#hoa/${m[1]}`; } }                              // (a page opened as a local file may refuse the new address)
 const NAV={ stack:[], homeTarget:null };
 history.scrollRestoration="manual";
 if(history.state?.oo) history.replaceState(null,"");                    // stale step left over from a reload
@@ -902,7 +912,9 @@ $("dFav").addEventListener("click",()=>S.cur&&toggleFav(S.cur.id));
 /* share the open bouquet: the phone's share sheet, or copy the link where that is not available */
 $("dShare").addEventListener("click",async()=>{
   const p=S.cur; if(!p) return;
-  const url=`${location.origin==="null"?"file://":location.origin}${location.pathname}#hoa/${p.id}`;
+  // on the real site share the bouquet's own page (hoa/<id>/): Zalo / Facebook then show its photo, name and price
+  const url=/^https?:$/.test(location.protocol)?new URL(`hoa/${p.id}/`,document.baseURI).href
+    :`${location.origin==="null"?"file://":location.origin}${location.pathname}#hoa/${p.id}`;
   if(navigator.share){
     try{ await navigator.share({ title:`${p.name} · ${SHOP_NAME}`, text:`${p.full} – ${vnd(p.price)} tại tiệm hoa ${SHOP_NAME}`, url }); return; }
     catch(e){ if(e.name==="AbortError") return; }              // closed the share sheet: nothing else to do
