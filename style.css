@@ -572,11 +572,10 @@ footer b{font-family:var(--font-brand);font-size:2rem;color:var(--color-primary)
 .zd-intro h2{font-family:var(--font-heading);font-weight:600;font-size:clamp(1.4rem,4.4vw,1.95rem);line-height:1.25;text-wrap:balance}
 .zd-intro>p{color:var(--color-muted-fg);font-size:.94rem;max-width:48ch}
 .zd-form{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2);margin-top:var(--space-2)}
-.zd-form select{height:48px;min-width:104px;border-radius:999px;border:1.5px solid var(--color-border);background:var(--color-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236d5d52' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center/16px 16px;padding:0 40px 0 var(--space-4);font-size:16px;font-weight:600;appearance:none;-webkit-appearance:none;-moz-appearance:none;cursor:pointer}
+.zd-form select{height:48px;min-width:104px;border-radius:999px;border:1.5px solid var(--color-border);background:var(--color-surface);padding:0 var(--space-4);font-size:16px;font-weight:600;text-align:center;text-align-last:center;appearance:none;-webkit-appearance:none;-moz-appearance:none;cursor:pointer}
 .zd-form select::-ms-expand{display:none}
 .zd-form select:focus{border-color:var(--color-primary);outline:none}
 .zd-err{min-height:1.2em;font-size:.85rem;color:var(--color-error);font-weight:600}
-.zd-note{font-size:.78rem;color:var(--color-muted-fg)}
 .zd-play{display:grid;gap:var(--space-4);max-width:720px;width:100%;margin:0 auto}
 .zd-sign{display:flex;align-items:center;gap:var(--space-3);background:rgba(255,250,242,.8);border-radius:var(--radius-m);padding:var(--space-3) var(--space-4)}
 .zd-sym{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:1.7rem;font-family:"Segoe UI Symbol","Apple Symbols","Noto Sans Symbols 2",var(--font-body);color:#fff;background:var(--color-primary);box-shadow:var(--shadow-soft)}

@@ -115,7 +115,6 @@ sec.innerHTML=`<div class="zd-box">
       <button class="btn btn-primary" type="submit">Xem thông điệp</button>
     </form>
     <p class="zd-err" id="zdErr" role="alert"></p>
-    <p class="zd-note">Chỉ để giải trí 🌸 · Ngày sinh chỉ lưu trên máy của bạn.</p>
   </div>
   <div class="zd-play" id="zdPlay" hidden></div>
 </div>`;
