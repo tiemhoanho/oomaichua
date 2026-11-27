@@ -1045,7 +1045,7 @@ function renderCheckout(body){
   if(CO.step===2&&!body.querySelector("#coForm")) body.innerHTML=shipForm();   // keep the form while typing (data may refresh meanwhile)
   if(CO.step===3) body.innerHTML=reviewHTML();
   const back=(n,t)=>`<button class="btn btn-outline" type="button" data-go="${n}">${icon("left")}${t}</button>`;
-  $("coActions").innerHTML=CO.step===1?`<button class="btn btn-primary btn-block" type="submit">Tiếp tục: thông tin nhận hoa ${icon("right")}</button>`
+  $("coActions").innerHTML=CO.step===1?`<button class="btn btn-primary btn-block" type="submit">Thông tin nhận hoa ${icon("right")}</button>`
     :CO.step===2?`<div class="two">${back(1,"Quay lại")}<button class="btn btn-primary" type="submit">Xem lại đơn ${icon("right")}</button></div>`
     :`<div class="two">${back(2,"Sửa")}<button class="btn btn-primary" type="submit">${icon("chat")}Gửi đơn ngay</button></div>`;
   $("checkout").classList.toggle("is-step1",CO.step===1);
