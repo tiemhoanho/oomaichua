@@ -1408,17 +1408,42 @@ function showSlide(i){
 function closeDetail(){ $("stage").querySelectorAll("iframe").forEach(f=>f.remove()); closeOverlay($("sheet")); S.cur=null; document.title=`${SHOP_NAME} · Tiệm hoa nhỏ`;
   if(S.returnTab){ const tab=S.returnTab; S.returnTab=null; openDrawer(tab); }   // opened from the cart → go back to it
 }
-function openDrawer(tab){ S.tab=tab; renderDrawer(); openOverlay($("drawer")); }
+function openDrawer(tab){
+  S.tab=tab; renderDrawer(); openOverlay($("drawer"));
+  if(!NAV.stack.some(l=>l.name==="drawer")) pushLayer("drawer",()=>{ S.returnTab=null; hideDrawer(); });
+}
+function hideDrawer(){ if($("drawer").classList.contains("on")) closeOverlay($("drawer")); }
+function requestCloseDrawer(){ topLayer()==="drawer"?history.back():hideDrawer(); }
+
+/* ---------- Back button / swipe-back ----------
+   Every overlay (detail, cart & favourites, send order, photo lightbox, reviews jump) adds one history step,
+   so swiping back closes it and stays on the site instead of leaving the page. */
+const NAV={ stack:[], homeTarget:null };
+history.scrollRestoration="manual";
+if(history.state?.oo) history.replaceState(null,"");                    // stale step left over from a reload
+const topLayer=()=>NAV.stack.at(-1)?.name;
+function pushLayer(name,close,url){ NAV.stack.push({name,close}); history.pushState({oo:NAV.stack.length},"",url??location.href); }
+function replaceLayer(name,close,url){ NAV.stack.pop(); NAV.stack.push({name,close}); history.replaceState({oo:NAV.stack.length},"",url??location.href); }
+function popTo(depth){ while(NAV.stack.length>depth) NAV.stack.pop().close(); }
+/* open a product from a link: from the cart it comes back to the cart, from a review photo it replaces the photo step */
+function goDetail(hash){
+  if($("drawer").classList.contains("on")){ S.returnTab=S.tab; closeOverlay($("drawer")); }
+  const close=()=>{ if(S.cur) closeDetail(); };
+  if(topLayer()==="lightbox") replaceLayer("detail",close,hash);
+  else if(location.hash!==hash) pushLayer("detail",close,hash);
+  route();
+}
 
 /* Deep links: #hoa/<slug> opens the detail; Back closes it */
 function route(){
   const m=location.hash.match(/^#hoa\/(.+)$/);
-  if(m){ const id=decodeURIComponent(m[1]); if(byId(id)){ if(!S.cur||S.cur.id!==id) openDetail(id); } else if(S.all.length){ toast("Không tìm thấy mẫu hoa này"); history.replaceState(null,"",location.pathname+location.search); } }
+  if(m){ const id=decodeURIComponent(m[1]); if(byId(id)){ if(!S.cur||S.cur.id!==id) openDetail(id); } else if(S.all.length){ toast("Không tìm thấy mẫu hoa này"); history.replaceState(history.state,"",location.pathname+location.search); } }
   else if(S.cur) closeDetail();
 }
 function requestCloseDetail(){
-  if(/^#hoa\//.test(location.hash)){ if(S.pushed){ S.pushed=false; history.back(); } else { history.replaceState(null,"",location.pathname+location.search); closeDetail(); } }
-  else closeDetail();
+  if(topLayer()==="detail") return history.back();
+  if(/^#hoa\//.test(location.hash)) history.replaceState(history.state,"",location.pathname+location.search);   // opened from a shared link
+  closeDetail();
 }
 
 /* ---------- Checkout ---------- */
@@ -1444,9 +1469,11 @@ async function openSend(text,title){
   $("sendList").innerHTML=sendChannels().map(c=>`<a class="btn btn-outline" href="${esc(c.href)}" target="_blank" rel="noopener">${icon(c.icon)}${c.label}</a>`).join("");
   $("send").classList.add("on"); $("send").setAttribute("aria-hidden","false"); lockScroll(true);
   setTimeout(()=>$("sendClose").focus(),reduceMotion?0:60);
+  if(topLayer()!=="send") pushLayer("send",hideSend);
   copyNotice(await copy(text));
 }
-function closeSend(){
+function closeSend(){ topLayer()==="send"?history.back():hideSend(); }
+function hideSend(){
   $("send").classList.remove("on"); $("send").setAttribute("aria-hidden","true");
   if(!document.querySelector(".sheet.on,.drawer.on")) lockScroll(false);
   O.lastFocus?.focus?.(); O.lastFocus=null;
@@ -1503,6 +1530,7 @@ function openLightbox(i){
   M.lastFocus=document.activeElement;
   $("lightbox").classList.add("on"); $("lightbox").setAttribute("aria-hidden","false");
   document.body.style.overflow="hidden"; showMoment(i);
+  if(topLayer()!=="lightbox") pushLayer("lightbox",hideLightbox);
   setTimeout(()=>$("lbClose").focus(),reduceMotion?0:60);
 }
 function showMoment(i){
@@ -1515,7 +1543,8 @@ function showMoment(i){
     x.flower&&(p?`<div>Mẫu đã đặt: <a href="#hoa/${esc(p.id)}" data-lb-product>${esc(x.flower)}</a></div>`:`<div>Mẫu đã đặt: ${esc(x.flower)}</div>`)].filter(Boolean).join("")||"Khoảnh khắc khách gửi tiệm oomaichua";
   [M.idx-1,M.idx+1].forEach(k=>{ const pre=new Image(); setImg(pre,M.list[(k+n)%n].m,1600); });
 }
-function closeLightbox(){
+function closeLightbox(){ topLayer()==="lightbox"?history.back():hideLightbox(); }
+function hideLightbox(){
   $("lightbox").classList.remove("on"); $("lightbox").setAttribute("aria-hidden","true");
   if(!document.querySelector(".sheet.on,.drawer.on")) document.body.style.overflow="";
   M.lastFocus?.focus?.(); M.lastFocus=null;
@@ -1526,7 +1555,7 @@ $("lbClose").addEventListener("click",closeLightbox);
 $("lbPrev").addEventListener("click",()=>showMoment(M.idx-1));
 $("lbNext").addEventListener("click",()=>showMoment(M.idx+1));
 $("lbStage").addEventListener("click",e=>{ if(e.target.id==="lbStage") closeLightbox(); });
-$("lbCap").addEventListener("click",e=>{ if(e.target.closest("[data-lb-product]")) closeLightbox(); });
+$("lbCap").addEventListener("click",e=>{ if(e.target.closest("[data-lb-product]")) hideLightbox(); });
 let lx=null;
 $("lbStage").addEventListener("touchstart",e=>{ lx=e.touches[0].clientX; },{passive:true});
 $("lbStage").addEventListener("touchend",e=>{ if(lx==null) return; const d=e.changedTouches[0].clientX-lx; if(Math.abs(d)>40) showMoment(M.idx+(d<0?1:-1)); lx=null; });
@@ -1546,27 +1575,34 @@ document.addEventListener("click",e=>{
   const add=e.target.closest("[data-add]"); if(add){ e.preventDefault(); return addToCart(add.dataset.add); }
   const cu=e.target.closest("[data-custom]"); if(cu){ e.preventDefault(); return customOrder(cu.dataset.custom); }
   const od=e.target.closest("[data-open-drawer]"); if(od) return openDrawer(od.dataset.openDrawer);
-  const link=e.target.closest('a[href^="#hoa/"]'); if(link){ e.preventDefault(); const h=link.getAttribute("href"); if($("drawer").classList.contains("on")){ S.returnTab=S.tab; closeOverlay($("drawer")); } if(location.hash!==h){ history.pushState(null,"",h); S.pushed=true; } route(); return; }
-  if(e.target.closest("[data-close]")){ if(e.target.closest("#sheet")) return requestCloseDetail(); return closeOverlay($("drawer")); }
+  const link=e.target.closest('a[href^="#hoa/"]'); if(link){ e.preventDefault(); return goDetail(link.getAttribute("href")); }
+  if(e.target.closest("[data-close]")){ if(e.target.closest("#sheet")) return requestCloseDetail(); return requestCloseDrawer(); }
 });
-$("scrim").addEventListener("click",()=>{ if($("drawer").classList.contains("on")) closeOverlay($("drawer")); if(S.cur) requestCloseDetail(); });
+$("scrim").addEventListener("click",()=>{ if($("drawer").classList.contains("on")) requestCloseDrawer(); else if(S.cur) requestCloseDetail(); });
 document.addEventListener("keydown",e=>{
   const open=document.querySelector(".drawer.on")||document.querySelector(".sheet.on"); if(!open) return;
-  if(e.key==="Escape"){ if(open.id==="sheet") requestCloseDetail(); else closeOverlay(open); }
+  if(e.key==="Escape"){ if(open.id==="sheet") requestCloseDetail(); else requestCloseDrawer(); }
   if(e.key==="Tab") trap(open,e);
   if(open.id==="sheet" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)){ if(e.key==="ArrowLeft") showSlide(S.idx-1); if(e.key==="ArrowRight") showSlide(S.idx+1); }
 });
-window.addEventListener("popstate",()=>{ S.pushed=false; route(); });
+window.addEventListener("popstate",e=>{ popTo(e.state?.oo||0); route(); });
 window.addEventListener("hashchange",route);
 // Smooth, eased scrolling for in-page anchors ("#shop", "#moments", "#" …); product links (#hoa/…) open the detail sheet instead
 document.addEventListener("click",e=>{
   if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey) return;
   const a=e.target.closest('a[href^="#"]'); if(!a) return;
   const h=a.getAttribute("href"); if(h.startsWith("#hoa/")) return;
-  if(h==="#"){ e.preventDefault(); smoothScrollTo(0); return; }
+  if(h==="#"){ e.preventDefault();
+    if(topLayer()==="moments"){ NAV.homeTarget=0; history.back(); } else smoothScrollTo(0);
+    return; }
   const el=document.getElementById(decodeURIComponent(h.slice(1)));
   if(!el||el.hidden) return;
-  e.preventDefault(); smoothScrollTo(el);
+  e.preventDefault();
+  if(el.id==="moments"&&!NAV.stack.length){                              // swipe back returns to where you were
+    const from=scrollY;
+    pushLayer("moments",()=>{ smoothScrollTo(NAV.homeTarget??from); NAV.homeTarget=null; });
+  }
+  smoothScrollTo(el);
 });
 
 $("chips").addEventListener("click",e=>{ const b=e.target.closest(".chip"); if(!b) return; S.cat=b.dataset.cat; $("chips").querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b)); renderGrid(); });
