@@ -302,7 +302,35 @@ function underneath(c){
   return `${one(ROOT_MINOR)} ${lower(heavyMinor(c)?up:rev)}`;
 }
 function advice(c){ return c.major?MAJOR[c.i][9]:SUITS[c.s].cards[c.r][2]; }
+/* Câu hỏi có/không ("…có thật lòng không?", "Liệu mình có nên…?"): trả lời ngay từ đầu bằng Có / Có, nhưng / Chưa / Không,
+   rồi mới giải thích, lật lại một chút ("Dù vậy…", "Đó không phải là dấu chấm hết…") và khép bằng lời khuyên.
+   Hỏi về người khác (người ấy, anh ấy, crush…) thì câu trả lời nói về họ. "Không" luôn được nói nhẹ, như một lối rẽ. */
+const YN_SKIP=/^(khi nào|bao giờ|tại sao|vì sao|làm (sao|thế nào|gì)|như thế nào|thế nào|ai\s|ở đâu)/;
+const YN_ASK=/(?:^|\s)(không|ko|k|hông|chưa)\s*[?.!…]*$|^(liệu|có phải|có nên)\s|được không/;
+const ABOUT_THEM=/người ấy|người đó|người kia|anh ấy|cô ấy|bạn ấy|em ấy|crush|người yêu|người cũ|đối phương|(?:^|\s)(ny|ex|họ)(?=\s|\?|$)/;
+const isYesNo=q=>{ const s=(q||"").toLowerCase().trim(); return !!s&&!YN_SKIP.test(s)&&YN_ASK.test(s); };
+const VERDICT={
+  yes:[["Câu trả lời của ba lá bài là có.","Có – và mình thấy điều đó khá rõ qua ba lá bài.","Mình nghiêng hẳn về câu trả lời có, bạn ạ."],
+    ["Có. Người ấy dành cho bạn nhiều suy nghĩ hơn bạn tưởng.","Có, và tình cảm của người ấy khá chân thành.","Có – người ấy vẫn đang hướng về bạn."]],
+  yesbut:[["Có, nhưng chưa phải ngay lúc này.","Có, chỉ là cần thêm chút thời gian và sự kiên nhẫn của bạn.","Câu trả lời là có, kèm một chữ “nhưng” nho nhỏ."],
+    ["Có, nhưng người ấy đang bận lòng với nhiều chuyện riêng.","Có, chỉ là người ấy chưa sẵn sàng nói ra.","Có, nhưng tình cảm ấy vẫn còn dè dặt lắm."]],
+  notyet:[["Chưa đâu bạn ạ – mọi thứ vẫn cần thêm thời gian.","Lúc này câu trả lời là chưa, nhưng cánh cửa vẫn chưa khép lại.","Ba lá bài nói “chưa phải lúc”, chứ không hẳn là không."],
+    ["Chưa hẳn. Người ấy đang dành năng lượng cho những chuyện khác của mình.","Lúc này thì chưa – người ấy vẫn còn nhiều điều phân vân.","Chưa đâu. Người ấy vẫn đang tự sắp xếp lại lòng mình."]],
+  no:[["Không, bạn ạ. Có lẽ đã đến lúc tìm một hướng khác hợp với mình hơn.","Câu trả lời là không – nhưng đó là cách ba lá bài mở ra một lối đi khác cho bạn.","Không. Và mình nghĩ bạn không cần cố thêm nữa đâu."],
+    ["Không. Người ấy đang hướng về một chặng đường khác của riêng họ.","Không, có lẽ người ấy đã khép lại câu chuyện này rồi.","Không, bạn ạ – lòng người ấy lúc này không còn đặt ở đây nữa."]] };
+const YN_TWIST={ yes:["Dù vậy, vẫn có một điều nhỏ bạn nên để ý.","Chỉ có một điều mình muốn nhắc bạn."],
+  yesbut:["Chữ “nhưng” ấy nằm ở đây.","Điều khiến mọi thứ chậm lại một chút là thế này."],
+  notyet:["Có một điều cần được gỡ trước đã.","Trước khi câu trả lời chuyển thành “có”, có một chuyện cần được nhìn lại."],
+  no:["Không phải vì bạn chưa đủ tốt đâu.","Đây không phải là thất bại, chỉ là một lối rẽ."] };
+const YN_MOOD={ yes:"bright", yesbut:"mixed", notyet:"mixed", no:"heavy" };
+function verdictOf(cards){ const s=cards.reduce((n,c)=>n+tone(c),0); return s>=2?"yes":s===1?"yesbut":s>=-1?"notyet":"no"; }
+function yesNoWords(cards,t,q){
+  const v=verdictOf(cards), them=ABOUT_THEM.test(q.toLowerCase())?1:0;
+  const seen=them?empathy(cards[0],t).replace(/(^|[\s:,–])bạn(?!\s?bè)/g,"$1người ấy"):empathy(cards[0],t);   // the card line then describes the other person
+  return [one(VERDICT[v][them]), seen, one(YN_TWIST[v]), underneath(cards[1]), META[one(META_BY_MOOD[YN_MOOD[v]])], `${one(ADV)}, ${lower(advice(cards[2]))}`].join(" ");
+}
 function shopWords(cards,t,q){
+  if(isYesNo(q)) return yesNoWords(cards,t,q);
   const sum=cards.reduce((s,c)=>s+tone(c),0), mood=sum>=2?"bright":sum<=-1?"heavy":"mixed";
   let open=one(OPEN[mood])(TOPIC_WORD[t]); if(q) open=`Với điều bạn đang hỏi, ${lower(open)}`;
   return [open, empathy(cards[0],t), underneath(cards[1]), META[one(META_BY_MOOD[mood])], `${one(ADV)}, ${lower(advice(cards[2]))}`].join(" ");
@@ -821,5 +849,5 @@ function onFateClick(e){
     else copy(`${text}\n${url}`).then(ok=>toast(ok?"Đã sao chép – dán vào đâu cũng được":"Chưa sao chép được"));
   }
 }
-window.TarotHoa={ mount, mountFate, deckSize:DECK.length, _test:{ fateOf, fateImage, DECK, cardSVG, meaning, summary, cardName, shopWords, readingImage } };   // _test: read-only, used by the checks
+window.TarotHoa={ mount, mountFate, deckSize:DECK.length, _test:{ fateOf, fateImage, isYesNo, verdictOf, DECK, cardSVG, meaning, summary, cardName, shopWords, readingImage } };   // _test: read-only, used by the checks
 })();
