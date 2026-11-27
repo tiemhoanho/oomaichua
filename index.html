@@ -443,6 +443,28 @@ footer b{font-family:var(--font-brand);font-size:2rem;color:var(--color-primary)
   .stage{aspect-ratio:4/5}
   .info{padding:var(--space-6) var(--space-5) var(--space-5) var(--space-2)}
 }
+.feat-bar{display:none}
+@media (max-width:599px){
+  /* slightly smaller text on phones */
+  html{font-size:90%}
+  body{font-size:1rem}
+  input,textarea,select,.field input,.field textarea{font-size:16px}   /* below 16px iPhone zooms in on focus */
+  .brand small{font-size:10px}
+  .bottom-nav a,.bottom-nav button{font-size:11px}
+  .card .cat{font-size:11px}
+  /* featured: both buttons on one row */
+  .feat-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2);justify-self:stretch}
+  .feat-actions .btn{min-height:44px;padding:0 var(--space-2);gap:6px;font-size:.9rem;white-space:nowrap}
+  .feat-actions .btn .icon{width:18px;height:18px}
+  /* featured: one progress line, fits any number of bouquets */
+  .feat-dots{display:none}
+  .feat-ctrl{justify-content:flex-start;left:var(--space-3);gap:6px}   /* keeps the arrows clear of the floating cart button */
+  .feat-count{min-width:54px}
+  .fab-toggle{width:50px;height:50px}
+  .feat-bar{display:block;width:64px;height:3px;border-radius:2px;background:rgba(59,47,40,.18);overflow:hidden}
+  .feat-bar i{display:block;height:100%;width:0;background:var(--color-primary);border-radius:2px;transition:width var(--dur-base) var(--ease-out)}
+}
+@media (max-width:340px){ .feat-bar{width:40px} }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:1ms !important;animation-iteration-count:1 !important;transition-duration:1ms !important;scroll-behavior:auto !important}
 }
@@ -531,6 +553,7 @@ footer b{font-family:var(--font-brand);font-size:2rem;color:var(--color-primary)
           <button class="arrow" id="featPrev" type="button" aria-label="Mẫu trước"><svg class="icon"><use href="#i-left"/></svg></button>
           <span class="feat-count" id="featCount" aria-live="polite"></span>
           <div class="feat-dots" id="featDots"></div>
+          <span class="feat-bar" aria-hidden="true"><i id="featFill"></i></span>
           <button class="arrow" id="featNext" type="button" aria-label="Mẫu sau"><svg class="icon"><use href="#i-right"/></svg></button>
         </div>
       </div>
@@ -669,31 +692,9 @@ footer b{font-family:var(--font-brand);font-size:2rem;color:var(--color-primary)
       <p class="selinfo" id="cSelInfo" aria-live="polite">Chưa chọn mẫu nào</p>
       <p class="selerr" id="cSelErr" role="alert"><svg class="icon"><use href="#i-alert"/></svg>Hãy tick chọn ít nhất một mẫu để lên đơn</p>
     </div>
-    <div class="two">
-      <div class="field">
-        <label for="cName">Tên</label>
-        <input id="cName" autocomplete="name">
-      </div>
-      <div class="field">
-        <label for="cPhone">Số điện thoại</label>
-        <input id="cPhone" type="tel" inputmode="tel" autocomplete="tel" aria-describedby="cPhoneErr">
-        <span class="err" id="cPhoneErr"><svg class="icon"><use href="#i-alert"/></svg>Số điện thoại 10 chữ số</span>
-      </div>
-    </div>
-    <div class="two">
-      <div class="field">
-        <label for="cDate">Ngày nhận</label>
-        <input id="cDate" type="date">
-      </div>
-      <div class="field">
-        <label for="cTime">Giờ nhận</label>
-        <input id="cTime" type="time" min="08:00" max="21:00">
-      </div>
-    </div>
     <div class="field">
-      <label for="cAddr">Địa chỉ giao</label>
-      <input id="cAddr" autocomplete="street-address">
-      <span class="help">Để trống nếu bạn tự đến lấy tại tiệm</span>
+      <label for="cNote">Lời nhắn</label>
+      <textarea id="cNote" rows="3" maxlength="300"></textarea>
     </div>
     <button class="btn btn-primary btn-block" type="submit" id="cSubmit"><svg class="icon"><use href="#i-chat"/></svg>Gửi đơn ngay</button>
   </form>
@@ -980,6 +981,7 @@ function goFeat(i){
   $("featTrack").querySelectorAll(".feat-slide").forEach((s,k)=>{ const on=k===H.idx; s.classList.toggle("on",on); s.setAttribute("aria-hidden",!on); s.inert=!on; });
   $("featDots").querySelectorAll("button").forEach((b,k)=>b.setAttribute("aria-current",k===H.idx));
   $("featCount").innerHTML=`<b>${pad2(H.idx+1)}</b> / ${pad2(n)}`;
+  $("featFill").style.width=`${(H.idx+1)/n*100}%`;
 }
 function startFeat(){ stopFeat(); if(reduceMotion||H.list.length<2||document.hidden) return; H.timer=setInterval(()=>goFeat(H.idx+1),FEATURED_SECONDS*1000); }
 function stopFeat(){ clearInterval(H.timer); H.timer=null; }
@@ -1400,7 +1402,6 @@ function requestCloseDetail(){
 }
 
 /* ---------- Checkout ---------- */
-function validate(input,errEl,ok){ input.setAttribute("aria-invalid",!ok); errEl.classList.toggle("show",!ok); return ok; }
 async function copy(t){ try{ await navigator.clipboard.writeText(t); return true; }catch{ const a=document.createElement("textarea"); a.value=t; a.setAttribute("readonly",""); a.style.position="fixed"; a.style.opacity="0"; document.body.appendChild(a); a.select(); let ok=false; try{ ok=document.execCommand("copy"); }catch{} a.remove(); return ok; } }
 
 /* ---------- Send order: copy the text, then the customer picks a chat channel (no phone call) ---------- */
@@ -1579,18 +1580,13 @@ $("drawerBody").addEventListener("change",e=>{
   else return;
   store.set("oomai_cart",S.cart); syncCartSummary();
 });
-const validPhone=v=>!v.trim()||/^(0|\+84)\d{9}$/.test(v.replace(/[\s.]/g,""));   // optional, but checked when filled in
-$("cPhone").addEventListener("input",()=>{ if(validPhone($("cPhone").value)) validate($("cPhone"),$("cPhoneErr"),true); });
-$("cPhone").addEventListener("blur",()=>validate($("cPhone"),$("cPhoneErr"),validPhone($("cPhone").value)));
 $("checkout").addEventListener("submit",e=>{
   e.preventDefault();
   const items=selectedItems();
   if(!items.length){ $("cSelErr").classList.add("show"); $("drawerBody").scrollTop=0; $("drawerBody").querySelector("[data-sel]:not(:disabled)")?.focus(); return; }
-  if(!validate($("cPhone"),$("cPhoneErr"),validPhone($("cPhone").value))){ $("cPhone").focus(); return; }
-  const date=$("cDate").value?new Date($("cDate").value+"T00:00").toLocaleDateString("vi-VN"):"Càng sớm càng tốt";
   const lines=items.map(x=>{ const p=byId(x.id); return `• ${p.full} × ${x.qty} – ${vnd(p.price*x.qty)}${p.size.length?` (${p.size.join("×")} cm)`:""}${x.msg?`\n  Thiệp: “${x.msg}”`:""}`; });
-  const who=[$("cName").value.trim(),$("cPhone").value.trim()].filter(Boolean).join(" – ");
-  openSend([`ĐƠN HOA – ${SHOP_NAME}`,...lines,`Tạm tính: ${totalText()}`,`Nhận: ${date}${$("cTime").value?" lúc "+$("cTime").value:""}`,who&&`Người đặt: ${who}`,`Giao: ${$("cAddr").value.trim()||"Tự đến lấy tại tiệm"}`].filter(Boolean).join("\n"),"Gửi đơn cho tiệm");
+  const note=$("cNote").value.trim();
+  openSend([`ĐƠN HOA – ${SHOP_NAME}`,...lines,`Tạm tính: ${totalText()}`,note&&`Lời nhắn: ${note}`].filter(Boolean).join("\n"),"Gửi đơn cho tiệm");
 });
 
 /* ---------- Init ---------- */
@@ -1599,7 +1595,6 @@ $("checkout").addEventListener("submit",e=>{
   $("callBottom").href=tel;
   renderContact();
   $("yr").textContent=new Date().getFullYear();
-  { const t=new Date(); t.setMinutes(t.getMinutes()-t.getTimezoneOffset()); $("cDate").min=t.toISOString().slice(0,10); }
   syncBadges(); renderSkeleton();
 
   const [{rows,src},fbRows,bnRows]=await Promise.all([load(),loadFeedback(),loadBanners()]);
