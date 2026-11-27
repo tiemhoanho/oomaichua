@@ -1,0 +1,58 @@
+# Đăng trang web lên GitHub Pages, kèm bản chụp dữ liệu data.json lấy từ Apps Script.
+# Trang đọc data.json trước (tải nhanh từ máy chủ GitHub), rồi mới hỏi Apps Script để lấy dữ liệu mới nhất.
+# Chạy: mỗi lần push lên main · mỗi giờ (để data.json luôn mới) · hoặc bấm tay ở tab Actions → Run workflow.
+# Cần đặt: Settings → Pages → Build and deployment → Source = "GitHub Actions".
+name: Đăng trang web
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 * * * *"        # phút 17 mỗi giờ (giờ UTC; GitHub có thể chạy trễ vài phút)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Gom file trang web
+        run: |
+          mkdir _site
+          # mọi file đã đưa lên GitHub, trừ file ẩn (.github, .gitignore) và mã Apps Script
+          git ls-files | grep -v -e '^\.' -e '^apps-script/' | xargs cp --parents -t _site
+          ls -la _site
+
+      - name: Lấy dữ liệu từ Apps Script
+        run: |
+          API=$(grep -oP 'const API_URL\s*=\s*"\K[^"]+' app.js)
+          if curl -fsSL --retry 3 --retry-delay 5 --max-time 60 "$API" -o data.json \
+             && jq -e '.ok == true and (.products | length > 0)' data.json > /dev/null; then
+            jq -c '. + {snapshot_at: (now | todate)}' data.json > _site/data.json
+            echo "Đã lấy $(jq '.products | length' data.json) mẫu hoa"
+          elif [ "${{ github.event_name }}" = "schedule" ]; then
+            echo "::error::Không lấy được dữ liệu – giữ nguyên bản trang đang chạy"
+            exit 1
+          else
+            echo "::warning::Không lấy được dữ liệu – trang vẫn được đăng, web sẽ tự hỏi Apps Script"
+          fi
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

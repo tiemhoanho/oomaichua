@@ -405,9 +405,9 @@ function renderContact(){
     CONTACT.hours&&`<li><span>${icon("leaf")}Mở cửa ${esc(CONTACT.hours)}</span></li>`
   ].filter(Boolean).join("");
   $("socials").innerHTML=ch.filter(c=>c.key!=="phone").map(c=>`<a href="${esc(c.href)}"${ext(c)} aria-label="${esc(c.label)} của ${SHOP_NAME}">${icon(c.icon)}</a>`).join("");
-  // first item (phones only): the automatic Q&A chat, shown once the Hoi_Dap tab has answers
-  $("fabMenu").innerHTML=`<li class="fab-chat" hidden><button type="button" data-open-chat aria-haspopup="dialog" aria-controls="chat">${icon("chat")}Hỏi tiệm (trả lời tự động)</button></li>`
-    +ch.map(c=>`<li><a href="${esc(c.href)}"${ext(c)}>${icon(c.icon)}${esc(c.label)}</a></li>`).join("");
+  // last item, right above the "Liên hệ" button (phones only): the automatic Q&A chat, shown once the Hoi_Dap tab has answers
+  $("fabMenu").innerHTML=ch.map(c=>`<li><a href="${esc(c.href)}"${ext(c)}>${icon(c.icon)}${esc(c.label)}</a></li>`).join("")
+    +`<li class="fab-chat" hidden><button type="button" data-open-chat aria-haspopup="dialog" aria-controls="chat">${icon("bot")}Trợ lý tiệm</button></li>`;
   $("fab").hidden=!ch.length; $("navBuy").hidden=!ch.length;
 }
 function toggleFab(open){
@@ -1074,11 +1074,20 @@ function loadSeason(start){
 }
 
 /* ---------- Init ---------- */
-let shown=null;                      // the data currently on screen
+let shown=null, shownSrc=null;   // the data currently on screen
+/* data.json: a copy of the Apps Script data that GitHub refreshes every hour (.github/workflows/pages.yml).
+   It comes from GitHub's fast servers, so a first-time visitor sees the bouquets at once. */
+async function fetchSnapshot(){
+  try{
+    const r=await fetch("data.json",{cache:"no-cache"}); if(!r.ok) return null;
+    const d=await r.json(); return d.ok&&d.products?.length?d:null;
+  }catch{ return null; }                       // no snapshot (e.g. opened as a local file): just wait for Apps Script
+}
 /* draws (or updates) only the parts whose data changed */
 function showData(d,src){
   const changed=k=>!shown||JSON.stringify(shown[k])!==JSON.stringify(d[k]);
-  const products=changed("products"), banners=changed("banners"), feedback=changed("feedback"), first=!shown;
+  // the cart is checked against the sheet only with real sheet data, even when it equals the snapshot on screen
+  const products=changed("products")||(src==="sheet"&&shownSrc!=="sheet"), banners=changed("banners"), feedback=changed("feedback"), first=!shown;
   if(changed("faq")) setChatData(d.faq||[]);
   if(products){
     S.all=d.products.map(toProduct).filter(p=>p.status!=="hidden");
@@ -1105,7 +1114,7 @@ function showData(d,src){
     const rows=d.banners||[], tet=tetSeason(rows);
     if(tet) loadSeason(()=>startTet(tet)); else if(noelActive(rows)) loadSeason(()=>startNoel()); else if(newYearActive(rows)) loadSeason(()=>startNewYear());
   }
-  shown=d;
+  shown=d; shownSrc=src;
 }
 (async()=>{
   renderContact();
@@ -1118,17 +1127,22 @@ function showData(d,src){
   };
   const request=API_URL?fetchFresh():Promise.resolve(null);
   const saved=API_URL&&cacheIsRecent()?readCache():null;
-  if(saved){
-    showData(saved,"sheet");
-    const wanted=location.hash.match(/^#hoa\/(.+)$/);
-    if(!wanted||byId(decodeURIComponent(wanted[1]))) openFromAddress();   // a brand new bouquet waits for fresh data
-  }
-  const fresh=await request;
+  const openIfKnown=()=>{ const wanted=location.hash.match(/^#hoa\/(.+)$/);
+    if(!wanted||byId(decodeURIComponent(wanted[1]))) openFromAddress(); };            // a brand new bouquet waits for fresh data
+  if(saved){ showData(saved,"sheet"); openIfKnown(); }
+  // first visit: show the hourly snapshot (data.json) while Apps Script is still answering (it takes about 3 s)
+  let freshDone=false;
+  const snapshot=saved?Promise.resolve(null):fetchSnapshot().then(d=>{ if(d&&!freshDone){ showData(d,"snapshot"); openIfKnown(); } return d; });
+  const fresh=await request; freshDone=true;
   if(fresh) showData(fresh,"sheet");
   else if(!saved){
-    const old=readCache(), src=old?"sheet":API_URL?"error":"mock";
-    showData(old||{ products:MOCK, feedback:[], banners:[] },src);
-    if(src!=="sheet") $("banner").innerHTML=`<div class="banner" role="status">${icon("alert")}<span>${src==="error"?"Tạm thời chưa tải được danh sách hoa. Bạn thử tải lại trang, hoặc nhắn Zalo cho tiệm để xem mẫu nhé.":"Chưa cấu hình API_URL – đang hiển thị dữ liệu mẫu."}</span></div>`;
+    const snap=await snapshot;          // Apps Script failed: the snapshot is still real data (at most about 1 hour old)
+    if(snap){ if(shown!==snap) showData(snap,"snapshot"); }
+    else {
+      const old=readCache(), src=old?"sheet":API_URL?"error":"mock";
+      showData(old||{ products:MOCK, feedback:[], banners:[] },src);
+      if(src!=="sheet") $("banner").innerHTML=`<div class="banner" role="status">${icon("alert")}<span>${src==="error"?"Tạm thời chưa tải được danh sách hoa. Bạn thử tải lại trang, hoặc nhắn Zalo cho tiệm để xem mẫu nhé.":"Chưa cấu hình API_URL – đang hiển thị dữ liệu mẫu."}</span></div>`;
+    }
   }
   openFromAddress();
 })();

@@ -30,7 +30,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <!-- the brand font only ever writes "oomaichua": text= downloads just those letters (a few KB instead of the whole font) -->
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&text=oomaichua&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <a class="skip" href="#shop">Bỏ qua, tới danh sách hoa</a>
@@ -66,6 +66,7 @@
   <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></symbol>
   <symbol id="i-expand" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></symbol>
   <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2l2-3h6l2 3h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><circle cx="12" cy="13" r="4"/></symbol>
+  <symbol id="i-bot" viewBox="0 0 24 24"><path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M2 14h2M20 14h2M9 13v2M15 13v2"/></symbol>
 </svg>
 
 <header class="top">
@@ -294,7 +295,7 @@
 </div>
 
 <!-- Q&A chat -->
-<button type="button" class="chat-open" id="chatOpen" hidden aria-haspopup="dialog" aria-controls="chat"><svg class="icon"><use href="#i-chat"/></svg>Hỏi tiệm</button>
+<button type="button" class="chat-open" id="chatOpen" hidden aria-haspopup="dialog" aria-controls="chat"><svg class="icon"><use href="#i-bot"/></svg>Trợ lý tiệm</button>
 <section class="chat" id="chat" role="dialog" aria-labelledby="chatTitle" aria-hidden="true">
   <div class="chat-head"><div><b id="chatTitle">Hỏi đáp oomaichua</b><small>Trả lời tự động · cần người thật hãy bấm “Nhắn tiệm”</small></div>
     <button type="button" class="close" id="chatClose" aria-label="Đóng khung hỏi đáp"><svg class="icon"><use href="#i-x"/></svg></button></div>
@@ -305,7 +306,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<!-- after editing style.css / app.js / seasons.*, raise v=1 → v=2 in BOTH lines (style.css above, app.js here) so visitors get the new files -->
-<script src="app.js?v=1"></script>
+<!-- after editing style.css / app.js / seasons.*, raise the v= number by one (v=2 → v=3) in BOTH lines (style.css above, app.js here) so visitors get the new files -->
+<script src="app.js?v=2"></script>
 </body>
 </html>

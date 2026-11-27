@@ -10,3 +10,9 @@
 !favicon-32.png
 !apple-touch-icon.png
 !og-image.jpg
+# ma Apps Script (ban luu) va GitHub Action dang trang
+!apps-script/
+!apps-script/*
+!.github/
+!.github/workflows/
+!.github/workflows/*
