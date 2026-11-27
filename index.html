@@ -8,7 +8,7 @@
 <meta name="description" content="oomaichua – tiệm hoa nhỏ, hoa lụa & hoa khô gói tay, bền đẹp theo năm tháng.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,500;0,600;0,700;1,500&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Dancing+Script:wght@700&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* =====================================================================
    DESIGN TOKENS — "Nature Distilled" (ui-ux-pro-max: Florist/Plant Shop)
@@ -32,7 +32,8 @@
   --color-border:#e2d5bf;
   --color-error:#b42318;
   --color-ring:#9a4f33;
-  --font-heading:"Cormorant",Georgia,serif;
+  --font-heading:"Lora",Georgia,serif;
+  --font-brand:"Dancing Script","Lora",cursive;
   --font-body:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;
   --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--space-7:48px;--space-8:64px;
   --radius-s:12px;--radius-m:20px;--radius-l:32px;--radius-blob:58% 42% 52% 48% / 46% 54% 46% 54%;
@@ -60,17 +61,23 @@ a{color:inherit}
 /* single-column grids must not grow past the viewport (prevents horizontal scroll) */
 .feat-slide,.toolbar,.story,.detail-grid{grid-template-columns:minmax(0,1fr)}
 /* in-page anchors land below the sticky header */
-section[id],main[id]{scroll-margin-top:76px}
+section[id],main[id]{scroll-margin-top:96px}
 .icon{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .skip{position:absolute;left:var(--space-4);top:-60px;z-index:100;background:var(--color-primary);color:#fff;padding:10px 16px;border-radius:var(--radius-s);text-decoration:none}
 .skip:focus{top:var(--space-2)}
 
 /* ---------- Header ---------- */
-.top{position:sticky;top:0;z-index:30;background:rgba(245,239,228,.9);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--color-border)}
-.top .wrap{height:60px;display:flex;align-items:center;justify-content:space-between;gap:var(--space-3)}
-.brand{display:flex;align-items:center;gap:var(--space-2);text-decoration:none}
-.brand svg{width:30px;height:30px}
-.brand b{font-family:var(--font-heading);font-size:1.6rem;font-weight:700;color:var(--color-primary);letter-spacing:.3px}
+.top{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,rgba(255,250,242,.97),rgba(245,239,228,.93));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 4px 22px rgba(91,62,40,.07)}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,var(--color-blush) 18%,var(--color-terracotta) 50%,var(--color-blush) 82%,transparent)}
+.top .wrap{height:78px;display:flex;align-items:center;justify-content:center;gap:var(--space-3)}
+.brand{display:flex;align-items:center;gap:var(--space-3);text-decoration:none;border-radius:999px}
+.brand .mark{flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff,var(--color-blush-soft) 75%);border:1.5px solid var(--color-terracotta);box-shadow:0 0 0 4px rgba(233,196,192,.45),0 6px 16px rgba(154,79,51,.18)}
+.brand .mark svg{width:44px;height:44px;transition:transform 700ms var(--ease-out)}
+.brand:hover .mark svg{transform:rotate(60deg)}
+.bname{display:grid;justify-items:center}
+.brand b{font-family:var(--font-brand);font-size:2.2rem;font-weight:700;line-height:1.05;padding:0 4px;color:var(--color-primary);background:linear-gradient(100deg,#8a3f27 0%,#b4485f 55%,#9a4f33 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.brand small{display:flex;align-items:center;gap:6px;font-size:.6rem;font-weight:700;letter-spacing:3.2px;text-transform:uppercase;color:var(--color-olive);white-space:nowrap}
+.brand small::before,.brand small::after{content:"";width:18px;height:1px;background:var(--color-terracotta);opacity:.7}
 .top-actions{display:none;gap:var(--space-2)}
 .icon-btn{position:relative;min-width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);padding:0 var(--space-3);border-radius:999px;border:1.5px solid var(--color-border);background:var(--color-surface);font-weight:600;font-size:.92rem;text-decoration:none;transition:border-color var(--dur-fast),background var(--dur-fast)}
 .icon-btn:hover{border-color:var(--color-terracotta)}
@@ -86,13 +93,9 @@ section[id],main[id]{scroll-margin-top:76px}
 .btn-outline{background:transparent;border-color:var(--color-primary);color:var(--color-primary)}
 .btn-outline:hover{background:var(--color-blush-soft)}
 .btn-block{width:100%}
-/* ---------- Trust strip under the top banner ---------- */
-.trust-strip{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2) var(--space-5);padding:var(--space-3) var(--space-4) var(--space-6);font-size:.88rem;color:var(--color-muted-fg)}
-.trust-strip span{display:inline-flex;align-items:center;gap:var(--space-2)}
-.trust-strip .icon{width:18px;height:18px;color:var(--color-olive)}
-
 /* ---------- Featured bouquets (slider inspired by prototype 5, Nature Distilled styling) ---------- */
 .featured{padding-bottom:var(--space-8)}
+.featured .sec-head{align-items:center}
 .feat-stage{position:relative;overflow:hidden;border-radius:var(--radius-l);background:var(--color-blush-soft);border:1px solid var(--color-blush);touch-action:pan-y}
 .feat-stage .bubble{position:absolute;border-radius:50%;background:#fff;opacity:.55;pointer-events:none}
 .feat-stage .leafy{position:absolute;right:-30px;top:-30px;width:180px;height:180px;color:var(--color-olive-soft);pointer-events:none}
@@ -113,13 +116,10 @@ section[id],main[id]{scroll-margin-top:76px}
 .feat-slide.on .feat-text > *:nth-child(3){transition-delay:120ms}
 .feat-slide.on .feat-text > *:nth-child(n+4){transition-delay:180ms}
 .feat-eyebrow{font-size:.75rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--color-olive)}
-.feat-name{font-family:var(--font-heading);font-weight:700;font-size:clamp(2.3rem,9vw,4rem);line-height:1;color:var(--color-fg);text-wrap:balance}
-.feat-en{font-family:var(--font-heading);font-style:italic;font-weight:500;font-size:1.3rem;color:var(--color-primary);margin-top:-4px}
+.feat-name{font-family:var(--font-heading);font-weight:600;font-size:clamp(1.8rem,5.5vw,2.9rem);line-height:1.22;color:var(--color-fg);text-wrap:balance}
+.feat-en{font-family:var(--font-heading);font-style:italic;font-weight:500;font-size:1.08rem;color:var(--color-primary)}
 .ornament{width:120px;height:14px;color:var(--color-terracotta);fill:none;stroke:currentColor}
 .feat-desc{color:var(--color-muted-fg);max-width:44ch}
-.feat-meta{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-1) var(--space-4);font-size:.85rem;color:var(--color-muted-fg)}
-.feat-meta span{display:inline-flex;align-items:center;gap:6px}
-.feat-meta .icon{width:16px;height:16px;color:var(--color-olive)}
 .feat-price{font-size:1.6rem;font-weight:700;color:var(--color-primary)}
 .feat-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2);margin-top:var(--space-1)}
 .feat-ctrl{position:absolute;z-index:2;left:0;right:0;bottom:var(--space-4);display:flex;justify-content:center;align-items:center;gap:var(--space-2)}
@@ -134,13 +134,13 @@ section[id],main[id]{scroll-margin-top:76px}
 
 /* ---------- Section headings ---------- */
 .sec-head{display:flex;align-items:end;justify-content:space-between;gap:var(--space-3);margin-bottom:var(--space-4)}
-.sec-head h2{font-family:var(--font-heading);font-weight:600;font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.1}
+.sec-head h2{font-family:var(--font-heading);font-weight:600;font-size:clamp(1.5rem,4.4vw,2.05rem);line-height:1.25}
 .sec-head p{color:var(--color-muted-fg);font-size:.92rem}
 .sec-head .btn{flex:none;white-space:nowrap;min-height:44px;padding:0 var(--space-4);font-size:.9rem}
 
 /* ---------- Featured ---------- */
 /* Promo banners: image slider driven by the "Banner" tab (falls back to featured products) */
-.promo{padding-top:var(--space-4)}
+.promo{padding-top:var(--space-4);padding-bottom:var(--space-7)}
 .bn-view{position:relative;display:grid;border-radius:var(--radius-l);overflow:hidden;background:var(--color-sand-soft);box-shadow:var(--shadow-soft);touch-action:pan-y}
 .bn-slide{grid-area:1/1;position:relative;display:block;aspect-ratio:4/5;opacity:0;visibility:hidden;transition:opacity var(--dur-slow) var(--ease-out),visibility var(--dur-slow);text-decoration:none;color:#fff}
 .bn-slide.on{opacity:1;visibility:visible}
@@ -152,7 +152,7 @@ section[id],main[id]{scroll-margin-top:76px}
 .bn-slide.tone-none::after{display:none}
 .bn-text{position:absolute;z-index:1;left:0;right:0;bottom:0;display:grid;gap:var(--space-2);padding:var(--space-5) var(--space-5) 60px;max-width:620px}
 .bn-eyebrow{justify-self:start;font-size:.74rem;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;background:rgba(255,250,242,.94);color:var(--color-primary);padding:4px 12px;border-radius:999px}
-.bn-title{font-family:var(--font-heading);font-weight:700;font-size:clamp(2rem,7.5vw,3.6rem);line-height:1.02;text-wrap:balance}
+.bn-title{font-family:var(--font-heading);font-weight:600;font-size:clamp(1.65rem,5.8vw,2.9rem);line-height:1.2;text-wrap:balance}
 .bn-desc{font-size:.95rem;max-width:46ch;opacity:.94}
 .bn-dots{position:absolute;z-index:2;left:var(--space-4);bottom:var(--space-2);display:flex}
 .bn-dots button{width:26px;height:44px;border:none;background:none;display:grid;place-items:center}
@@ -220,11 +220,11 @@ section[id],main[id]{scroll-margin-top:76px}
 .fav:active{transform:scale(.9)}
 .fav .icon{width:20px;height:20px}
 .fav[aria-pressed="true"] .icon{fill:currentColor}
-.card .cat{font-size:.72rem;letter-spacing:1.2px;text-transform:uppercase;font-weight:600;color:var(--color-olive);margin-top:var(--space-1)}
-.card h3{font-family:var(--font-heading);font-weight:600;font-size:1.22rem;line-height:1.15}
-.card .en{font-size:.82rem;font-style:italic;color:var(--color-muted-fg)}
+.card .cat{font-size:.75rem;font-weight:500;color:var(--color-olive);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card h3{font-family:var(--font-heading);font-weight:600;font-size:1.06rem;line-height:1.38;margin-top:var(--space-1);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance}
+.card .en{font-family:var(--font-heading);font-size:.84rem;font-style:italic;color:var(--color-muted-fg);margin-top:-6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .price{font-weight:700;color:var(--color-primary)}
-.card .row{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2)}
+.card .row{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);margin-top:auto;padding-top:var(--space-2);border-top:1px dashed var(--color-border)}
 .add{min-width:44px;height:44px;border-radius:999px;border:1.5px solid var(--color-border);background:var(--color-surface);display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 var(--space-3);font-size:.85rem;font-weight:600;color:var(--color-primary);transition:background var(--dur-fast),border-color var(--dur-fast)}
 .add:hover{border-color:var(--color-primary);background:var(--color-blush-soft)}
 .add .icon{width:18px;height:18px}
@@ -243,7 +243,7 @@ section[id],main[id]{scroll-margin-top:76px}
 
 /* ---------- Story ---------- */
 .story{background:var(--color-olive-soft);border-radius:var(--radius-l);padding:var(--space-6) var(--space-5);margin-bottom:var(--space-7);display:grid;gap:var(--space-5)}
-.story h2{font-family:var(--font-heading);font-weight:600;font-size:2rem;line-height:1.1}
+.story h2{font-family:var(--font-heading);font-weight:600;font-size:1.65rem;line-height:1.25}
 .steps{display:grid;gap:var(--space-4);list-style:none}
 .steps li{display:flex;gap:var(--space-3);align-items:flex-start}
 .steps .num{flex:none;width:40px;height:40px;border-radius:50%;background:var(--color-surface);display:grid;place-items:center;color:var(--color-olive)}
@@ -284,7 +284,7 @@ section[id],main[id]{scroll-margin-top:76px}
 .lb-cap a{color:#f6e3df;font-weight:600}
 
 footer{border-top:1px solid var(--color-border);padding:var(--space-6) 0;text-align:center;font-size:.9rem;color:var(--color-muted-fg)}
-footer b{font-family:var(--font-heading);font-size:1.5rem;color:var(--color-primary);display:block}
+footer b{font-family:var(--font-brand);font-size:2rem;color:var(--color-primary);display:block;line-height:1.3}
 
 /* ---------- Bottom nav (mobile) ---------- */
 .bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:35;height:calc(var(--bottom-nav-h) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:rgba(255,250,242,.96);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--color-border);display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -319,7 +319,7 @@ footer b{font-family:var(--font-heading);font-size:1.5rem;color:var(--color-prim
 .tag.ok{background:var(--color-olive-soft);color:var(--color-olive)}
 .tag.ok::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
 .tag.no{background:#ece6df;color:var(--color-muted-fg)}
-.info h2{font-family:var(--font-heading);font-weight:600;font-size:2.1rem;line-height:1.05;text-wrap:balance}
+.info h2{font-family:var(--font-heading);font-weight:600;font-size:1.7rem;line-height:1.28;text-wrap:balance}
 .info .en{font-style:italic;color:var(--color-muted-fg);margin-top:calc(var(--space-2) * -1)}
 .info .price{font-size:1.5rem}
 .info .desc{color:var(--color-muted-fg)}
@@ -346,7 +346,7 @@ footer b{font-family:var(--font-heading);font-size:1.5rem;color:var(--color-prim
 .drawer{position:fixed;z-index:41;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--color-bg);display:flex;flex-direction:column;transform:translateX(100%);visibility:hidden;transition:transform var(--dur-slow) var(--ease-out),visibility var(--dur-slow)}
 .drawer.on{transform:none;visibility:visible}
 .drawer-head{display:flex;align-items:center;justify-content:space-between;padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--color-border)}
-.drawer-head h2{font-family:var(--font-heading);font-size:1.8rem;font-weight:600}
+.drawer-head h2{font-family:var(--font-heading);font-size:1.5rem;font-weight:600}
 .drawer-head .close{position:static;box-shadow:none;background:transparent}
 .drawer-body{flex:1;overflow:auto;padding:var(--space-4);display:grid;gap:var(--space-3);align-content:start}
 .line{display:grid;grid-template-columns:64px 1fr;gap:var(--space-3);background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-m);padding:var(--space-2)}
@@ -363,6 +363,28 @@ footer b{font-family:var(--font-heading);font-size:1.5rem;color:var(--color-prim
 .drawer-tabs button{min-height:40px;padding:0 var(--space-4);border-radius:999px;border:1.5px solid var(--color-border);background:var(--color-surface);font-size:.88rem;font-weight:600}
 .drawer-tabs button[aria-selected="true"]{background:var(--color-fg);border-color:var(--color-fg);color:var(--color-bg)}
 
+.soldnote{font-size:.8rem;font-weight:600;color:var(--color-error);line-height:1.4}
+.qty button:disabled{opacity:.35;cursor:default}
+.selall{display:flex;align-items:center;gap:var(--space-2);min-height:44px;font-weight:600;font-size:.92rem;cursor:pointer;padding-left:var(--space-2)}
+.selall input,.pickbox input{width:22px;height:22px;accent-color:var(--color-primary);cursor:pointer;flex:none}
+.line.cartline{grid-template-columns:32px 64px minmax(0,1fr);gap:var(--space-2)}
+.pickbox{display:grid;place-items:center;align-self:stretch;min-width:32px;cursor:pointer}
+.pickbox input:disabled,.selall input:disabled{cursor:default}
+.cartline.is-off img{opacity:.55}
+.lname{display:block;text-decoration:none;min-height:40px}
+.lname small{font-size:.78rem;color:var(--color-primary);text-decoration:underline;text-underline-offset:3px}
+.selinfo{font-size:.82rem;color:var(--color-muted-fg)}
+.selerr{display:none;align-items:center;gap:6px;font-size:.85rem;color:var(--color-error)}
+.selerr.show{display:flex}
+.selerr .icon{width:16px;height:16px}
+.send{position:fixed;inset:0;z-index:55;display:flex;align-items:flex-end;justify-content:center;background:rgba(43,32,26,.55);opacity:0;visibility:hidden;transition:opacity var(--dur-base),visibility var(--dur-base)}
+.send.on{opacity:1;visibility:visible}
+.send-box{position:relative;width:100%;max-width:460px;max-height:92vh;overflow:auto;background:var(--color-bg);border-radius:var(--radius-l) var(--radius-l) 0 0;padding:var(--space-5) var(--space-4) calc(var(--space-5) + env(safe-area-inset-bottom));display:grid;gap:var(--space-3)}
+.send-box h2{font-family:var(--font-heading);font-size:1.5rem;font-weight:600;padding-right:48px;line-height:1.25}
+.send-box p{font-size:.92rem;color:var(--color-muted-fg)}
+.send-list{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2)}
+.send-box textarea{width:100%;border:1.5px solid var(--color-border);border-radius:var(--radius-s);background:var(--color-surface);padding:12px;font-size:.85rem;resize:vertical}
+@media (min-width:600px){.send{align-items:center;padding:var(--space-4)}.send-box{border-radius:var(--radius-l)}}
 .toast{position:fixed;left:50%;bottom:calc(var(--bottom-nav-h) + 16px + env(safe-area-inset-bottom));z-index:60;transform:translate(-50%,16px);opacity:0;visibility:hidden;background:var(--color-fg);color:var(--color-bg);padding:12px 18px;border-radius:var(--radius-s);font-size:.92rem;max-width:calc(100% - 32px);text-align:center;transition:opacity var(--dur-base),transform var(--dur-base) var(--ease-out),visibility var(--dur-base)}
 .toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
 
@@ -390,10 +412,15 @@ footer b{font-family:var(--font-heading);font-size:1.5rem;color:var(--color-prim
   body{padding-bottom:0}
   .bottom-nav{display:none}
   .top-actions{display:flex}
+  .top .wrap{height:92px;justify-content:space-between}
+  .brand .mark{width:64px;height:64px}
+  .brand .mark svg{width:52px;height:52px}
+  .brand b{font-size:2.65rem}
+  .brand small{font-size:.66rem}
   .toast{bottom:24px}
   .feat-slide{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:var(--space-6);padding:var(--space-7) var(--space-8) 104px}
   .feat-text{order:-1;justify-items:start;text-align:left}
-  .feat-meta,.feat-actions{justify-content:flex-start}
+  .feat-actions{justify-content:flex-start}
   .feat-pic{width:min(420px,92%)}
   .feat-ctrl{justify-content:flex-start;left:var(--space-8);bottom:var(--space-5)}
   .toolbar{grid-template-columns:minmax(260px,360px) minmax(0,1fr)}
@@ -458,9 +485,14 @@ footer b{font-family:var(--font-heading);font-size:1.5rem;color:var(--color-prim
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#" aria-label="oomaichua – về đầu trang">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 29V15" stroke="#5c6b34" stroke-width="2" stroke-linecap="round"/><path d="M16 22c-4 0-6-2-7-5 3 0 6 1 7 5Z" fill="#5c6b34"/><circle cx="16" cy="9" r="4" fill="#c67b5c"/><circle cx="11" cy="12" r="4" fill="#e9c4c0"/><circle cx="21" cy="12" r="4" fill="#e9c4c0"/><circle cx="16" cy="11.5" r="2.4" fill="#9a4f33"/></svg>
-      <b>oomaichua</b>
+    <a class="brand" href="#" aria-label="oomaichua – tiệm hoa nhỏ, về đầu trang">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 64 64">
+        <g fill="#8a9a5b"><ellipse cx="32" cy="9" rx="3.6" ry="8" transform="rotate(30 32 32)"/><ellipse cx="32" cy="9" rx="3.6" ry="8" transform="rotate(210 32 32)"/></g>
+        <g fill="#e9b3b4"><ellipse cx="32" cy="15" rx="9" ry="13" transform="rotate(0 32 32)"/><ellipse cx="32" cy="15" rx="9" ry="13" transform="rotate(60 32 32)"/><ellipse cx="32" cy="15" rx="9" ry="13" transform="rotate(120 32 32)"/><ellipse cx="32" cy="15" rx="9" ry="13" transform="rotate(180 32 32)"/><ellipse cx="32" cy="15" rx="9" ry="13" transform="rotate(240 32 32)"/><ellipse cx="32" cy="15" rx="9" ry="13" transform="rotate(300 32 32)"/></g>
+        <g fill="#c4627a"><ellipse cx="32" cy="22" rx="6" ry="9.5" transform="rotate(30 32 32)"/><ellipse cx="32" cy="22" rx="6" ry="9.5" transform="rotate(90 32 32)"/><ellipse cx="32" cy="22" rx="6" ry="9.5" transform="rotate(150 32 32)"/><ellipse cx="32" cy="22" rx="6" ry="9.5" transform="rotate(210 32 32)"/><ellipse cx="32" cy="22" rx="6" ry="9.5" transform="rotate(270 32 32)"/><ellipse cx="32" cy="22" rx="6" ry="9.5" transform="rotate(330 32 32)"/></g>
+        <circle cx="32" cy="32" r="8.5" fill="#fff3d6"/><circle cx="32" cy="32" r="4" fill="#9a4f33"/>
+      </svg></span>
+      <span class="bname"><b>oomaichua</b><small>Tiệm hoa nhỏ</small></span>
     </a>
     <div class="top-actions">
       <a class="icon-btn" href="#moments"><svg class="icon"><use href="#i-camera"/></svg>Khách nói gì</a>
@@ -481,17 +513,12 @@ footer b{font-family:var(--font-heading);font-size:1.5rem;color:var(--color-prim
       <div class="bn-dots" id="bnDots"></div>
     </div>
   </section>
-  <div class="wrap trust-strip">
-    <span><svg class="icon"><use href="#i-truck"/></svg>Giao nhanh nội thành</span>
-    <span><svg class="icon"><use href="#i-pen"/></svg>Thiệp viết tay miễn phí</span>
-    <span><svg class="icon"><use href="#i-gift"/></svg>Gói quà sẵn</span>
-  </div>
 
   <!-- Featured bouquets (Noi_Bat = Có) -->
   <section class="featured" id="featured" aria-labelledby="featTitle" hidden>
     <div class="wrap">
       <div class="sec-head">
-        <div><h2 id="featTitle">Mẫu nổi bật</h2><p>Những bó hoa được khách chọn nhiều nhất</p></div>
+        <div><h2 id="featTitle">Mẫu nổi bật</h2></div>
         <a class="btn btn-outline" href="#shop">Xem tất cả mẫu</a>
       </div>
       <div class="feat-stage" id="featStage" aria-roledescription="carousel" aria-label="Mẫu nổi bật">
@@ -553,7 +580,7 @@ footer b{font-family:var(--font-heading);font-size:1.5rem;color:var(--color-prim
       <ol class="steps">
         <li><span class="num"><svg class="icon"><use href="#i-heart"/></svg></span><div><b>Chọn mẫu bạn thích</b><span>Lưu vào yêu thích hoặc thêm thẳng vào giỏ.</span></div></li>
         <li><span class="num"><svg class="icon"><use href="#i-pen"/></svg></span><div><b>Ghi lời nhắn</b><span>Tiệm viết tay lên thiệp kèm theo bó hoa.</span></div></li>
-        <li><span class="num"><svg class="icon"><use href="#i-chat"/></svg></span><div><b>Gửi đơn qua Zalo</b><span>Đơn được soạn sẵn, tiệm xác nhận trong ít phút.</span></div></li>
+        <li><span class="num"><svg class="icon"><use href="#i-chat"/></svg></span><div><b>Gửi đơn ngay</b><span>Chọn mẫu trong giỏ, rồi nhắn tiệm qua Zalo, Facebook, Instagram hoặc Threads.</span></div></li>
       </ol>
     </div>
   </section>
@@ -604,7 +631,7 @@ footer b{font-family:var(--font-heading);font-size:1.5rem;color:var(--color-prim
       <div class="price" id="dPrice"></div>
       <p class="desc" id="dDesc"></p>
       <div class="specs" id="dSpecs"></div>
-      <div class="qty-row">
+      <div class="qty-row" id="dQtyRow">
         <span style="font-weight:600">Số lượng</span>
         <div class="qty">
           <button type="button" id="dMinus" aria-label="Giảm số lượng"><svg class="icon"><use href="#i-minus"/></svg></button>
@@ -637,16 +664,19 @@ footer b{font-family:var(--font-heading);font-size:1.5rem;color:var(--color-prim
   </div>
   <div class="drawer-body" id="drawerBody"></div>
   <form class="drawer-foot" id="checkout" novalidate>
-    <div class="total"><span>Tạm tính</span><span class="price" id="cTotal">0 ₫</span></div>
+    <div>
+      <div class="total"><span>Tạm tính</span><span class="price" id="cTotal">0 ₫</span></div>
+      <p class="selinfo" id="cSelInfo" aria-live="polite">Chưa chọn mẫu nào</p>
+      <p class="selerr" id="cSelErr" role="alert"><svg class="icon"><use href="#i-alert"/></svg>Hãy tick chọn ít nhất một mẫu để lên đơn</p>
+    </div>
     <div class="two">
       <div class="field">
-        <label for="cName">Tên người đặt</label>
-        <input id="cName" autocomplete="name" aria-describedby="cNameErr" required>
-        <span class="err" id="cNameErr"><svg class="icon"><use href="#i-alert"/></svg>Vui lòng nhập tên</span>
+        <label for="cName">Tên</label>
+        <input id="cName" autocomplete="name">
       </div>
       <div class="field">
         <label for="cPhone">Số điện thoại</label>
-        <input id="cPhone" type="tel" inputmode="tel" autocomplete="tel" aria-describedby="cPhoneErr" required>
+        <input id="cPhone" type="tel" inputmode="tel" autocomplete="tel" aria-describedby="cPhoneErr">
         <span class="err" id="cPhoneErr"><svg class="icon"><use href="#i-alert"/></svg>Số điện thoại 10 chữ số</span>
       </div>
     </div>
@@ -665,9 +695,22 @@ footer b{font-family:var(--font-heading);font-size:1.5rem;color:var(--color-prim
       <input id="cAddr" autocomplete="street-address">
       <span class="help">Để trống nếu bạn tự đến lấy tại tiệm</span>
     </div>
-    <button class="btn btn-primary btn-block" type="submit" id="cSubmit"><svg class="icon"><use href="#i-chat"/></svg>Gửi đơn qua Zalo</button>
+    <button class="btn btn-primary btn-block" type="submit" id="cSubmit"><svg class="icon"><use href="#i-chat"/></svg>Gửi đơn ngay</button>
   </form>
 </aside>
+
+<!-- Send order: choose a chat channel -->
+<div class="send" id="send" role="dialog" aria-modal="true" aria-labelledby="sendTitle" aria-hidden="true">
+  <div class="send-box">
+    <button class="close" id="sendClose" type="button" aria-label="Đóng"><svg class="icon"><use href="#i-x"/></svg></button>
+    <h2 id="sendTitle">Gửi đơn cho tiệm</h2>
+    <p id="sendNote" aria-live="polite"></p>
+    <div class="send-list" id="sendList"></div>
+    <label class="sr-only" for="sendText">Nội dung đơn</label>
+    <textarea id="sendText" readonly rows="7"></textarea>
+    <button class="btn btn-outline" id="sendCopy" type="button">Sao chép lại nội dung</button>
+  </div>
+</div>
 
 <!-- Lightbox for customer photos -->
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Ảnh phản hồi của khách" aria-hidden="true">
@@ -695,10 +738,12 @@ footer b{font-family:var(--font-heading);font-size:1.5rem;color:var(--color-prim
    Mỗi tab khai báo bằng gid (số sau "#gid=" khi mở tab đó) và/hoặc tên tab.
    Có thể dùng link CSV riêng cho tab qua thuộc tính csv: "https://…output=csv".
 
-   Tab sản phẩm – cột: Ten_Mau | Gia | Danh_Muc | Hinh_Anh | Mo_Ta | Trang_Thai | Noi_Bat | Kich_Thuoc
+   Tab sản phẩm – cột: Ten_Mau | Gia | Danh_Muc | Hinh_Anh | Mo_Ta | Trang_Thai | Noi_Bat | Kich_Thuoc | So_Luong
        · Hinh_Anh: một hoặc nhiều link Drive, cách nhau bằng dấu phẩy (thêm "/video" sau link nếu là video)
        · Danh_Muc: nhiều danh mục cách nhau bằng " - "
-       · Noi_Bat:  "Có" để đưa lên mục Mẫu nổi bật · Trang_Thai: "Còn hàng" / "Hết hàng" / "Ẩn"
+       · Noi_Bat:  "Có" để đưa lên mục Mẫu nổi bật
+       · So_Luong: số bó đang có. Lớn hơn 0 = "Còn hàng" · 0 = "Hết hàng" (có nút Đặt làm)
+         (để trống = dùng cột Trang_Thai) · Trang_Thai: "Còn hàng" / "Hết hàng" / "Ẩn" (Ẩn = không hiện trên web)
    Tab phản hồi – cột: Hinh_Anh | Hien_Thi
        · Hien_Thi: "Có" để hiện, "Không" để ẩn
        · Cột tuỳ chọn (thêm khi cần, trang tự hiển thị): Ten_Khach | Mau_Hoa | Nhan_Xet
@@ -748,12 +793,15 @@ const CONTACT = {
   facebook:  "https://www.facebook.com/mai.maiquynhhhh",     // ← link trang Facebook của tiệm
   instagram: "https://www.instagram.com/oomaichua/",    // ← link Instagram
   threads:   "https://www.threads.com/@oomaichua",      // ← link Threads
+  facebookChat:  "https://m.me/mai.maiquynhhhh",   // link nhắn tin Messenger (để trống = mở trang Facebook)
+  instagramChat: "https://ig.me/m/oomaichua",      // link nhắn tin Instagram (để trống = mở trang Instagram)
   address:   "",                              // ← địa chỉ tiệm (tuỳ chọn)
   hours:     "8:00 – 21:00 mỗi ngày"
 };
 const SHOP_PHONE   = CONTACT.phone;
 const ZALO_PHONE   = (CONTACT.zalo || CONTACT.phone).replace(/[^\d]/g,"");
 const SHOP_NAME    = "oomaichua";
+const SOLDOUT_TEXT = "Hết hàng, liên hệ shop để đặt làm";
 const PRODUCTS_PER_PAGE = 8;         // số mẫu hoa hiện trên mỗi trang
 const MOMENTS_PAGE = 8;              // số ảnh phản hồi hiện lần đầu
 
@@ -867,7 +915,12 @@ function toProduct(r,i){
   const full=pick(r,"ten_mau","name"); const mm=full.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
   const media=parseMedia(pick(r,"hinh_anh","image_url"));
   const name=(mm?mm[1]:full)||"Mẫu hoa";
+  // So_Luong decides the stock status; blank → fall back to Trang_Thai. "Ẩn" always hides.
+  const qtyText=pick(r,"so_luong","quantity","ton_kho"), qtyNum=Number(qtyText.replace(",","."));
+  const stock=qtyText!==""&&Number.isFinite(qtyNum)?Math.max(0,Math.floor(qtyNum)):null;
+  const manual=statusOf(pick(r,"trang_thai","status"));
   return {
+    stock,
     id: slugify(pick(r,"id","ma") || name) || String(i+1),
     name, en:mm?mm[2]:"", full:full||name,
     price:parseInt(pick(r,"gia","price").replace(/\D/g,""),10)||0,
@@ -875,7 +928,7 @@ function toProduct(r,i){
     media, images:media.filter(m=>!m.video),
     art:r._art?art(r._art):null,
     desc:pick(r,"mo_ta","description"),
-    status:statusOf(pick(r,"trang_thai","status")),
+    status:manual==="hidden"?"hidden":stock===null?manual:stock>0?"ok":"soldout",
     featured:/^(co|yes|x|1|true)$/.test(plain(pick(r,"noi_bat","featured"))),
     size:pick(r,"kich_thuoc","size").split(/[\s×x*,]+/i).filter(Boolean),
     order:i
@@ -887,6 +940,7 @@ function cover(img,p,i=0,w=800){ const m=p.images[i]||p.media[0]; if(!m && p.art
 const S={ all:[], cat:"Tất cả", q:"", sort:"default", cur:null, idx:0, qty:1,
   cart:store.get("oomai_cart",[]), fav:store.get("oomai_fav",[]), tab:"cart", lastFocus:null };
 const byId=id=>S.all.find(p=>p.id===id);
+const maxQty=p=>Math.min(99,p.stock??99);   // cannot order more than the stock in the sheet
 
 /* ---------- Render: hero, featured, chips, grid ---------- */
 /* ---------- Featured bouquets slider (Noi_Bat = Có) ---------- */
@@ -908,11 +962,10 @@ function renderFeatured(){
         ${p.en?`<span class="feat-en">${esc(p.en)}</span>`:""}
         <svg class="ornament" aria-hidden="true"><use href="#i-ornament"/></svg>
         ${p.desc?`<p class="feat-desc">${esc(p.desc)}</p>`:""}
-        <div class="feat-meta">${p.size.length?`<span>${icon("ruler")}${esc(p.size.join(" × "))} cm</span>`:""}<span>${icon("pen")}Thiệp viết tay miễn phí</span>${p.media.length>1?`<span>${icon("image")}${p.media.length} ảnh & video</span>`:""}</div>
         <div class="feat-price">${vnd(p.price)}</div>
         <div class="feat-actions">
           <a class="btn btn-primary" href="#hoa/${esc(p.id)}">Xem chi tiết</a>
-          <button type="button" class="btn btn-outline" data-add="${esc(p.id)}">${icon("bag")}Thêm vào giỏ</button>
+          ${p.status==="soldout"?`<button type="button" class="btn btn-outline" data-custom="${esc(p.id)}">${icon("chat")}Liên hệ đặt làm</button>`:`<button type="button" class="btn btn-outline" data-add="${esc(p.id)}">${icon("bag")}Thêm vào giỏ</button>`}
         </div>
       </div>
     </article>`).join("");
@@ -1164,17 +1217,17 @@ function renderGrid(){
         <div class="ph">
           <img alt="${esc(p.full)}" loading="lazy" data-main="${esc(p.id)}">
           ${p.images.length>1?`<img class="second" alt="" loading="lazy" data-second="${esc(p.id)}">`:""}
-          ${off?`<span class="pill dark">Tạm hết hàng</span>`:p.featured?`<span class="pill">Nổi bật</span>`:""}
+          ${off?`<span class="pill dark">Hết hàng</span>`:p.featured?`<span class="pill">Nổi bật</span>`:""}
           ${p.media.length>1?`<span class="count">${icon(p.media.some(m=>m.video)?"play":"image")}${p.media.length}</span>`:""}
         </div>
       </a>
       <button type="button" class="fav" data-fav="${esc(p.id)}" aria-pressed="${fav}" aria-label="${fav?"Bỏ yêu thích":"Yêu thích"} ${esc(p.name)}">${icon("heart")}</button>
-      <div class="cat">${esc(p.cats.join(" · "))}</div>
       <h3>${esc(p.name)}</h3>
       ${p.en?`<div class="en">${esc(p.en)}</div>`:""}
+      <div class="cat">${esc(p.cats.join(" · "))}</div>
       <div class="row">
         <span class="price">${vnd(p.price)}</span>
-        ${off?"":`<button type="button" class="add" data-add="${esc(p.id)}" aria-label="Thêm ${esc(p.name)} vào giỏ">${icon("plus")}<span class="lbl">Thêm</span></button>`}
+        ${off?`<button type="button" class="add" data-custom="${esc(p.id)}" aria-label="Liên hệ đặt làm ${esc(p.name)}">${icon("chat")}<span class="lbl">Đặt làm</span></button>`:`<button type="button" class="add" data-add="${esc(p.id)}" aria-label="Thêm ${esc(p.name)} vào giỏ">${icon("plus")}<span class="lbl">Thêm</span></button>`}
       </div>
     </article>`;}).join("");
   g.querySelectorAll("img[data-main]").forEach(img=>cover(img,byId(img.dataset.main),0,700));
@@ -1214,13 +1267,27 @@ function toggleFav(id){
   toast(on?`Đã lưu “${p.name}” vào yêu thích`:`Đã bỏ “${p.name}” khỏi yêu thích`);
 }
 function addToCart(id,qty=1,msg=""){
-  const p=byId(id); if(!p||p.status==="soldout") return;
-  const ex=S.cart.find(x=>x.id===id);
-  if(ex){ ex.qty=Math.min(99,ex.qty+qty); if(msg) ex.msg=msg; } else S.cart.push({id,qty,msg});
+  const p=byId(id); if(!p) return;
+  if(p.status==="soldout"){ toast(`“${p.name}”: ${SOLDOUT_TEXT}`); return; }
+  const x=S.cart.find(y=>y.id===id), max=maxQty(p), have=x?x.qty:0;
+  if(have>=max){ toast(`Tiệm chỉ còn ${max} bó “${p.name}”, giỏ của bạn đã đủ số này`); return; }
+  const added=Math.min(qty,max-have);
+  if(x){ x.qty+=added; if(msg) x.msg=msg; } else S.cart.push({id,qty:added,msg,sel:false});
   store.set("oomai_cart",S.cart); syncBadges();
-  toast(`Đã thêm ${qty} × “${p.name}” vào giỏ`);
+  toast(added<qty?`Tiệm chỉ còn ${max} bó, đã thêm ${added} × “${p.name}”`:`Đã thêm ${added} × “${p.name}” vào giỏ`);
 }
-function cartTotal(){ return S.cart.reduce((s,x)=>{ const p=byId(x.id); return s+(p?p.price*x.qty:0); },0); }
+/* only ticked, in-stock bouquets go into the order */
+const orderable=x=>{ const p=byId(x.id); return !!p&&p.status!=="soldout"; };
+const selectedItems=()=>S.cart.filter(x=>x.sel&&orderable(x));
+function cartTotal(){ return selectedItems().reduce((s,x)=>s+byId(x.id).price*x.qty,0); }
+const totalText=()=>selectedItems().length?vnd(cartTotal()):"0 ₫";
+function syncCartSummary(){
+  const sel=selectedItems(), all=S.cart.filter(orderable), box=$("selAll");
+  if(box){ box.checked=!!all.length&&sel.length===all.length; box.indeterminate=sel.length>0&&sel.length<all.length; box.disabled=!all.length; }
+  $("cTotal").textContent=totalText();
+  $("cSelInfo").textContent=sel.length?`Đã chọn ${sel.length} mẫu · ${sel.reduce((s,x)=>s+x.qty,0)} bó`:"Chưa chọn mẫu nào";
+  if(sel.length) $("cSelErr").classList.remove("show");
+}
 function renderDrawer(){
   const isCart=S.tab==="cart";
   $("drawerTitle").textContent=isCart?"Giỏ hoa":"Yêu thích";
@@ -1229,34 +1296,39 @@ function renderDrawer(){
   const body=$("drawerBody");
   if(isCart){
     if(!S.cart.length){ body.innerHTML=`<div class="empty">${icon("bag")}<b>Giỏ hoa đang trống</b>Chọn một bó thật xinh nhé.<br><button type="button" class="btn btn-primary" data-close style="margin-top:12px">Xem mẫu hoa</button></div>`; }
-    else body.innerHTML=S.cart.map(x=>{ const p=byId(x.id); if(!p) return ""; return `
-      <div class="line">
-        <img alt="" data-line="${esc(p.id)}">
+    else {
+      body.innerHTML=`<label class="selall"><input type="checkbox" id="selAll"><span>Chọn tất cả</span></label>`+S.cart.map(x=>{ const p=byId(x.id); if(!p) return ""; const off=p.status==="soldout", href=`#hoa/${esc(p.id)}`; return `
+      <div class="line cartline${off?" is-off":""}">
+        <label class="pickbox"><input type="checkbox" data-sel="${esc(p.id)}" ${x.sel&&!off?"checked":""} ${off?"disabled":""} aria-label="Chọn ${esc(p.name)} để lên đơn"></label>
+        <a href="${href}" aria-label="Xem chi tiết ${esc(p.name)}"><img alt="" data-line="${esc(p.id)}"></a>
         <div>
-          <b>${esc(p.name)}</b>
+          <a class="lname" href="${href}"><b>${esc(p.name)}</b><small>Xem chi tiết</small></a>
           ${x.msg?`<div class="msg">Thiệp: “${esc(x.msg)}”</div>`:""}
+          ${off?`<p class="soldnote">${SOLDOUT_TEXT}</p>`:""}
           <div class="bottom">
-            <span class="price">${vnd(p.price*x.qty)}</span>
-            <div class="qty">
+            <span class="price">${vnd(p.price*(off?1:x.qty))}</span>
+            ${off?`<span style="display:flex;gap:6px"><button type="button" class="add" data-custom="${esc(p.id)}">Đặt làm</button><button type="button" class="add" data-remove="${esc(p.id)}" aria-label="Xoá ${esc(p.name)}">${icon("x")}</button></span>`:`<div class="qty">
               <button type="button" data-step="-1" data-id="${esc(p.id)}" aria-label="${x.qty===1?"Xoá":"Giảm"} ${esc(p.name)}">${icon(x.qty===1?"x":"minus")}</button>
               <output>${x.qty}</output>
-              <button type="button" data-step="1" data-id="${esc(p.id)}" aria-label="Tăng ${esc(p.name)}">${icon("plus")}</button>
-            </div>
+              <button type="button" data-step="1" data-id="${esc(p.id)}" aria-label="Tăng ${esc(p.name)}" ${x.qty>=maxQty(p)?"disabled":""}>${icon("plus")}</button>
+            </div>`}
           </div>
         </div>
       </div>`; }).join("");
-    $("cTotal").textContent=vnd(cartTotal());
+      syncCartSummary();
+    }
   } else {
     const favs=S.fav.map(byId).filter(Boolean);
     body.innerHTML=favs.length?favs.map(p=>`
       <div class="line">
-        <img alt="" data-line="${esc(p.id)}">
+        <a href="#hoa/${esc(p.id)}" aria-label="Xem chi tiết ${esc(p.name)}"><img alt="" data-line="${esc(p.id)}"></a>
         <div>
           <b>${esc(p.name)}</b><span class="price">${vnd(p.price)}</span>
+          ${p.status==="soldout"?`<p class="soldnote">${SOLDOUT_TEXT}</p>`:""}
           <div class="bottom">
-            <a class="add" href="#hoa/${esc(p.id)}" data-close-drawer>Xem</a>
+            <a class="add" href="#hoa/${esc(p.id)}">Xem</a>
             <span style="display:flex;gap:6px">
-              ${p.status==="soldout"?"":`<button type="button" class="add" data-add="${esc(p.id)}" aria-label="Thêm ${esc(p.name)} vào giỏ">${icon("plus")}</button>`}
+              ${p.status==="soldout"?`<button type="button" class="add" data-custom="${esc(p.id)}">Đặt làm</button>`:`<button type="button" class="add" data-add="${esc(p.id)}" aria-label="Thêm ${esc(p.name)} vào giỏ">${icon("plus")}</button>`}
               <button type="button" class="add" data-fav="${esc(p.id)}" aria-pressed="true" aria-label="Bỏ yêu thích ${esc(p.name)}">${icon("x")}</button>
             </span>
           </div>
@@ -1286,10 +1358,11 @@ function openDetail(id){
   $("dPrice").textContent=vnd(p.price);
   $("dDesc").textContent=p.desc;
   const off=p.status==="soldout";
-  $("dTags").innerHTML=p.cats.map(c=>`<span class="tag">${esc(c)}</span>`).join("")+`<span class="tag ${off?"no":"ok"}">${off?"Tạm hết hàng":"Còn hàng"}</span>`;
+  $("dTags").innerHTML=p.cats.map(c=>`<span class="tag">${esc(c)}</span>`).join("")+`<span class="tag ${off?"no":"ok"}">${off?"Hết hàng":"Còn hàng"}</span>`;
   $("dSpecs").innerHTML=(p.size.length?`<div class="spec">${icon("ruler")}<div><small>Kích thước</small>${esc(p.size.join(" × "))} cm</div></div>`:"")+`<div class="spec">${icon("leaf")}<div><small>Chất liệu</small>Hoa lụa / hoa khô</div></div>`;
   $("dQty").textContent="1"; $("dMsg").value="";
-  $("dAdd").disabled=off; $("dAdd").innerHTML=off?"Tạm hết hàng":`${icon("bag")}Thêm vào giỏ`;
+  $("dQtyRow").hidden=off;
+  $("dAdd").innerHTML=off?`${icon("chat")}Liên hệ đặt làm`:`${icon("bag")}Thêm vào giỏ`;
   syncDetailFav();
   $("thumbs").innerHTML=p.media.length>1?p.media.map((m,i)=>`<button type="button" data-i="${i}" aria-label="${m.video?"Video":"Ảnh"} ${i+1} trên ${p.media.length}"><img alt="">${m.video?`<span class="play">${icon("play")}</span>`:""}</button>`).join(""):"";
   $("thumbs").querySelectorAll("button").forEach(b=>setImg(b.querySelector("img"),p.media[+b.dataset.i],160,p.art));
@@ -1310,7 +1383,9 @@ function showSlide(i){
   $("idx").textContent=`${S.idx+1} / ${p.media.length}`;
   $("thumbs").querySelectorAll("button").forEach(b=>b.setAttribute("aria-current",+b.dataset.i===S.idx));
 }
-function closeDetail(){ $("stage").querySelectorAll("iframe").forEach(f=>f.remove()); closeOverlay($("sheet")); S.cur=null; document.title=`${SHOP_NAME} · Hoa gói tay`; }
+function closeDetail(){ $("stage").querySelectorAll("iframe").forEach(f=>f.remove()); closeOverlay($("sheet")); S.cur=null; document.title=`${SHOP_NAME} · Tiệm hoa nhỏ`;
+  if(S.returnTab){ const tab=S.returnTab; S.returnTab=null; openDrawer(tab); }   // opened from the cart → go back to it
+}
 function openDrawer(tab){ S.tab=tab; renderDrawer(); openOverlay($("drawer")); }
 
 /* Deep links: #hoa/<slug> opens the detail; Back closes it */
@@ -1327,7 +1402,48 @@ function requestCloseDetail(){
 /* ---------- Checkout ---------- */
 function validate(input,errEl,ok){ input.setAttribute("aria-invalid",!ok); errEl.classList.toggle("show",!ok); return ok; }
 async function copy(t){ try{ await navigator.clipboard.writeText(t); return true; }catch{ const a=document.createElement("textarea"); a.value=t; a.setAttribute("readonly",""); a.style.position="fixed"; a.style.opacity="0"; document.body.appendChild(a); a.select(); let ok=false; try{ ok=document.execCommand("copy"); }catch{} a.remove(); return ok; } }
-function openZalo(){ window.open(`https://zalo.me/${ZALO_PHONE}`,"_blank","noopener"); }
+
+/* ---------- Send order: copy the text, then the customer picks a chat channel (no phone call) ---------- */
+const O={ text:"", lastFocus:null };
+function sendChannels(){
+  return [
+    { label:"Zalo", href:ZALO_PHONE&&`https://zalo.me/${ZALO_PHONE}`, icon:"chat" },
+    { label:"Facebook", href:CONTACT.facebookChat||CONTACT.facebook, icon:"facebook" },
+    { label:"Instagram", href:CONTACT.instagramChat||CONTACT.instagram, icon:"instagram" },
+    { label:"Threads", href:CONTACT.threads, icon:"threads" }
+  ].filter(c=>c.href);
+}
+function copyNotice(ok){
+  $("sendNote").textContent=ok?"Nội dung đã được sao chép. Chọn nơi bạn muốn nhắn, dán vào khung chat rồi bấm gửi để tiệm nhận được."
+    :"Chưa sao chép tự động được. Bạn hãy chọn và sao chép nội dung bên dưới, rồi dán vào khung chat với tiệm.";
+}
+async function openSend(text,title){
+  O.text=text; O.lastFocus=document.activeElement;
+  $("sendTitle").textContent=title; $("sendText").value=text; $("sendNote").textContent="";
+  $("sendList").innerHTML=sendChannels().map(c=>`<a class="btn btn-outline" href="${esc(c.href)}" target="_blank" rel="noopener">${icon(c.icon)}${c.label}</a>`).join("");
+  $("send").classList.add("on"); $("send").setAttribute("aria-hidden","false"); lockScroll(true);
+  setTimeout(()=>$("sendClose").focus(),reduceMotion?0:60);
+  copyNotice(await copy(text));
+}
+function closeSend(){
+  $("send").classList.remove("on"); $("send").setAttribute("aria-hidden","true");
+  if(!document.querySelector(".sheet.on,.drawer.on")) lockScroll(false);
+  O.lastFocus?.focus?.(); O.lastFocus=null;
+}
+function customOrder(id){
+  const p=byId(id); if(!p) return;
+  const note=S.cur&&S.cur.id===id?$("dMsg").value.trim():"";
+  openSend([`ĐẶT LÀM – ${SHOP_NAME}`,`Mẫu: ${p.full} (đang hết hàng)`,`Giá tham khảo: ${vnd(p.price)}`,note&&`Lời nhắn: ${note}`,"Shop làm giúp mình mẫu này nhé!"].filter(Boolean).join("\n"),"Liên hệ đặt làm");
+}
+$("sendClose").addEventListener("click",closeSend);
+$("send").addEventListener("click",e=>{ if(e.target.id==="send") closeSend(); });
+$("sendList").addEventListener("click",e=>{ if(e.target.closest("a")) copy(O.text).then(ok=>{ if(ok) toast("Đã sao chép – dán vào khung chat rồi gửi cho tiệm"); }); });
+$("sendCopy").addEventListener("click",async()=>{ const ok=await copy(O.text); copyNotice(ok); toast(ok?"Đã sao chép nội dung":"Chưa sao chép được"); });
+document.addEventListener("keydown",e=>{
+  if(!$("send").classList.contains("on")) return;
+  e.stopImmediatePropagation();
+  if(e.key==="Escape") closeSend(); else if(e.key==="Tab") trap($("send"),e);
+},true);
 
 /* ---------- Customer moments (tab phản hồi) ---------- */
 const M={ list:[], shown:0, idx:0, lastFocus:null };
@@ -1407,8 +1523,9 @@ document.addEventListener("click",e=>{
   const bc=e.target.closest("[data-banner-cat]"); if(bc){ e.preventDefault(); S.cat=bc.dataset.bannerCat; renderChips(); renderGrid(); smoothScrollTo($("shop")); return; }
   const fav=e.target.closest("[data-fav]"); if(fav){ e.preventDefault(); return toggleFav(fav.dataset.fav); }
   const add=e.target.closest("[data-add]"); if(add){ e.preventDefault(); return addToCart(add.dataset.add); }
+  const cu=e.target.closest("[data-custom]"); if(cu){ e.preventDefault(); return customOrder(cu.dataset.custom); }
   const od=e.target.closest("[data-open-drawer]"); if(od) return openDrawer(od.dataset.openDrawer);
-  const link=e.target.closest('a[href^="#hoa/"]'); if(link){ e.preventDefault(); const h=link.getAttribute("href"); if($("drawer").classList.contains("on")) closeOverlay($("drawer")); if(location.hash!==h){ history.pushState(null,"",h); S.pushed=true; } route(); return; }
+  const link=e.target.closest('a[href^="#hoa/"]'); if(link){ e.preventDefault(); const h=link.getAttribute("href"); if($("drawer").classList.contains("on")){ S.returnTab=S.tab; closeOverlay($("drawer")); } if(location.hash!==h){ history.pushState(null,"",h); S.pushed=true; } route(); return; }
   if(e.target.closest("[data-close]")){ if(e.target.closest("#sheet")) return requestCloseDetail(); return closeOverlay($("drawer")); }
 });
 $("scrim").addEventListener("click",()=>{ if($("drawer").classList.contains("on")) closeOverlay($("drawer")); if(S.cur) requestCloseDetail(); });
@@ -1443,34 +1560,37 @@ let tx=null;
 $("stage").addEventListener("touchstart",e=>{ tx=e.touches[0].clientX; },{passive:true});
 $("stage").addEventListener("touchend",e=>{ if(tx==null) return; const d=e.changedTouches[0].clientX-tx; if(Math.abs(d)>40) showSlide(S.idx+(d<0?1:-1)); tx=null; });
 $("dMinus").addEventListener("click",()=>{ S.qty=Math.max(1,S.qty-1); $("dQty").textContent=S.qty; });
-$("dPlus").addEventListener("click",()=>{ S.qty=Math.min(99,S.qty+1); $("dQty").textContent=S.qty; });
+$("dPlus").addEventListener("click",()=>{ const max=S.cur?maxQty(S.cur):99; if(S.qty>=max) return toast(`Tiệm chỉ còn ${max} bó mẫu này`); S.qty++; $("dQty").textContent=S.qty; });
 $("dFav").addEventListener("click",()=>S.cur&&toggleFav(S.cur.id));
-$("dAdd").addEventListener("click",()=>{ if(!S.cur) return; addToCart(S.cur.id,S.qty,$("dMsg").value.trim()); });
+$("dAdd").addEventListener("click",()=>{ if(!S.cur) return; if(S.cur.status==="soldout") return customOrder(S.cur.id); addToCart(S.cur.id,S.qty,$("dMsg").value.trim()); });
 
 $("tabCart").addEventListener("click",()=>{ S.tab="cart"; renderDrawer(); });
 $("tabFav").addEventListener("click",()=>{ S.tab="fav"; renderDrawer(); });
 $("drawerBody").addEventListener("click",e=>{
-  const b=e.target.closest("[data-step]"); if(!b) return;
-  const x=S.cart.find(y=>y.id===b.dataset.id); if(!x) return;
-  x.qty+=+b.dataset.step; if(x.qty<=0){ S.cart=S.cart.filter(y=>y!==x); toast("Đã xoá khỏi giỏ"); }
+  const rm=e.target.closest("[data-remove]"), b=e.target.closest("[data-step]"); if(!b&&!rm) return;
+  const id=rm?rm.dataset.remove:b.dataset.id, x=S.cart.find(y=>y.id===id); if(!x) return;
+  if(!rm) x.qty=Math.min(maxQty(byId(id)),x.qty+Number(b.dataset.step));
+  if(rm||x.qty<=0){ S.cart=S.cart.filter(y=>y!==x); toast("Đã xoá khỏi giỏ"); }
   store.set("oomai_cart",S.cart); syncBadges(); renderDrawer();
 });
-["cName","cPhone"].forEach(id=>$(id).addEventListener("blur",()=>{
-  if(id==="cName"&&$("cName").value) validate($("cName"),$("cNameErr"),!!$("cName").value.trim());
-  if(id==="cPhone"&&$("cPhone").value) validate($("cPhone"),$("cPhoneErr"),/^(0|\+84)\d{9}$/.test($("cPhone").value.replace(/[\s.]/g,"")));
-}));
-$("checkout").addEventListener("submit",async e=>{
+$("drawerBody").addEventListener("change",e=>{
+  if(e.target.id==="selAll"){ const on=e.target.checked; S.cart.forEach(x=>{ x.sel=on&&orderable(x); }); $("drawerBody").querySelectorAll("[data-sel]:not(:disabled)").forEach(c=>c.checked=on); }
+  else if(e.target.dataset.sel){ const x=S.cart.find(y=>y.id===e.target.dataset.sel); if(x) x.sel=e.target.checked; }
+  else return;
+  store.set("oomai_cart",S.cart); syncCartSummary();
+});
+const validPhone=v=>!v.trim()||/^(0|\+84)\d{9}$/.test(v.replace(/[\s.]/g,""));   // optional, but checked when filled in
+$("cPhone").addEventListener("input",()=>{ if(validPhone($("cPhone").value)) validate($("cPhone"),$("cPhoneErr"),true); });
+$("cPhone").addEventListener("blur",()=>validate($("cPhone"),$("cPhoneErr"),validPhone($("cPhone").value)));
+$("checkout").addEventListener("submit",e=>{
   e.preventDefault();
-  const okName=validate($("cName"),$("cNameErr"),!!$("cName").value.trim());
-  const okPhone=validate($("cPhone"),$("cPhoneErr"),/^(0|\+84)\d{9}$/.test($("cPhone").value.replace(/[\s.]/g,"")));
-  if(!okName){ $("cName").focus(); return; } if(!okPhone){ $("cPhone").focus(); return; }
+  const items=selectedItems();
+  if(!items.length){ $("cSelErr").classList.add("show"); $("drawerBody").scrollTop=0; $("drawerBody").querySelector("[data-sel]:not(:disabled)")?.focus(); return; }
+  if(!validate($("cPhone"),$("cPhoneErr"),validPhone($("cPhone").value))){ $("cPhone").focus(); return; }
   const date=$("cDate").value?new Date($("cDate").value+"T00:00").toLocaleDateString("vi-VN"):"Càng sớm càng tốt";
-  const lines=S.cart.map(x=>{ const p=byId(x.id); return p?`• ${p.full} × ${x.qty} – ${vnd(p.price*x.qty)}${p.size.length?` (${p.size.join("×")} cm)`:""}${x.msg?`\n  Thiệp: “${x.msg}”`:""}`:""; }).filter(Boolean);
-  const msg=[`ĐƠN HOA – ${SHOP_NAME}`,...lines,`Tạm tính: ${vnd(cartTotal())}`,`Nhận: ${date}${$("cTime").value?" lúc "+$("cTime").value:""}`,`Người đặt: ${$("cName").value.trim()} – ${$("cPhone").value.trim()}`,`Giao: ${$("cAddr").value.trim()||"Tự đến lấy tại tiệm"}`].join("\n");
-  const btn=$("cSubmit"); btn.disabled=true; btn.textContent="Đang chuẩn bị đơn…";
-  const ok=await copy(msg);
-  toast(ok?"Đã sao chép đơn hàng – dán vào khung chat Zalo để gửi tiệm":"Không sao chép được, bạn vui lòng gửi tiệm nội dung đơn nhé");
-  setTimeout(()=>{ openZalo(); btn.disabled=false; btn.innerHTML=`${icon("chat")}Gửi đơn qua Zalo`; },700);
+  const lines=items.map(x=>{ const p=byId(x.id); return `• ${p.full} × ${x.qty} – ${vnd(p.price*x.qty)}${p.size.length?` (${p.size.join("×")} cm)`:""}${x.msg?`\n  Thiệp: “${x.msg}”`:""}`; });
+  const who=[$("cName").value.trim(),$("cPhone").value.trim()].filter(Boolean).join(" – ");
+  openSend([`ĐƠN HOA – ${SHOP_NAME}`,...lines,`Tạm tính: ${totalText()}`,`Nhận: ${date}${$("cTime").value?" lúc "+$("cTime").value:""}`,who&&`Người đặt: ${who}`,`Giao: ${$("cAddr").value.trim()||"Tự đến lấy tại tiệm"}`].filter(Boolean).join("\n"),"Gửi đơn cho tiệm");
 });
 
 /* ---------- Init ---------- */
@@ -1486,6 +1606,7 @@ $("checkout").addEventListener("submit",async e=>{
   S.all=rows.map(toProduct).filter(p=>p.status!=="hidden");
   const seen={}; S.all.forEach(p=>{ if(seen[p.id]) p.id+=`-${++seen[p.id]}`; else seen[p.id]=1; });
   S.cart=S.cart.filter(x=>byId(x.id)); S.fav=S.fav.filter(byId);
+  S.cart.forEach(x=>{ const p=byId(x.id); x.sel=!!x.sel&&p.status!=="soldout"; if(p.status!=="soldout") x.qty=Math.max(1,Math.min(x.qty,maxQty(p))); });
   store.set("oomai_cart",S.cart); store.set("oomai_fav",S.fav);
   if(src!=="sheet") $("banner").innerHTML=`<div class="banner" role="status">${icon("alert")}<span>${src==="error"?"Tạm thời chưa tải được danh sách hoa. Bạn thử tải lại trang, hoặc nhắn Zalo cho tiệm để xem mẫu nhé.":"Chưa cấu hình SHEET_ID – đang hiển thị dữ liệu mẫu."}</span></div>`;
   renderFeatured(); renderChips(); renderGrid(); syncBadges();
