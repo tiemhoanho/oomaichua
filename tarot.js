@@ -201,22 +201,43 @@ const SUITS=[
   ["Thành đạt, vững vàng về tài chính, rộng lượng.","Quá coi trọng vật chất hoặc muốn kiểm soát mọi thứ.","Dùng sự thịnh vượng để vun đắp những người bạn yêu."] ] }
 ];
 
-/* ---------- tổng kết ---------- */
-const SUM_MAJOR={ 3:"Cả ba lá đều là Ẩn chính – đây là một giai đoạn quan trọng, có ý nghĩa lâu dài với bạn.",
-  2:"Có hai lá Ẩn chính – chuyện này đang chạm đến những bài học lớn của bạn.",
-  0:"Ba lá đều là Ẩn phụ – mọi thứ nằm trong những việc thường ngày, bạn hoàn toàn chủ động thay đổi được." };
-const SUM_SUIT=["Nhiều lá Gậy: năng lượng hành động đang mạnh – điều bạn cần là bắt tay vào làm.",
-  "Nhiều lá Cốc: cảm xúc đang dẫn dắt câu chuyện này nhiều hơn lý trí.",
-  "Nhiều lá Kiếm: suy nghĩ và lời nói là chìa khoá – hãy nói rõ ràng, nghĩ thoáng hơn.",
-  "Nhiều lá Tiền: chuyện này gắn với những điều thực tế – tiền bạc, sức khoẻ, sự ổn định."];
-const SUM_REV=["Các lá đều xuôi – dòng chảy đang thuận, cứ tự tin bước tiếp.",
-  "Một lá ngược như lời nhắc nhẹ: có một điều nhỏ cần bạn chú ý thêm.",
-  "Hai lá ngược cho thấy bạn nên chậm lại, xem xét kỹ trước khi quyết định.",
-  "Cả ba lá đều ngược – đây là lúc nghỉ ngơi, nhìn lại, chưa cần vội làm gì."];
-const SUM_END=["Hãy để trái tim dẫn lối, và nhớ yêu thương chính mình trước tiên. 💗",
-  "Mỗi bước nhỏ hôm nay đều đang xây nên thành công ngày mai. 🌿",
-  "Một bữa cơm, một lời hỏi han – những điều giản dị giữ cho tổ ấm luôn ấm. 🏡",
-  "Cơ thể là ngôi nhà của bạn – hãy chăm sóc nó thật dịu dàng. 🌸"];
+/* ---------- tổng kết: kể lại câu chuyện của chính 3 lá vừa bốc, mỗi loại câu có nhiều cách nói (chọn ngẫu nhiên) ---------- */
+const MAJOR_ESS=["một khởi đầu tự do","sức chủ động của chính bạn","trực giác","sự nuôi dưỡng","sự vững vàng","bài học từ người đi trước",
+  "sự gắn kết","lòng quyết tâm","sức mạnh dịu dàng","một khoảng lặng","vòng xoay của vận may","sự công bằng","một góc nhìn mới",
+  "sự chuyển hoá","sự cân bằng","những ràng buộc","một biến động bất ngờ","niềm hy vọng","những nỗi lo mơ hồ","niềm vui rạng rỡ",
+  "sự thức tỉnh","sự trọn vẹn"];
+const RANK_ESS=["một khởi đầu mới","một lựa chọn","sự phát triển","sự ổn định","những va chạm","sự hài hoà","sự kiên nhẫn",
+  "những chuyển động nhanh","chặng gần đích","một chu kỳ trọn vẹn","tinh thần học hỏi","sự hăng hái","sự thấu hiểu","khả năng làm chủ"];
+const SUIT_AREA=["trong đam mê và hành động","trong cảm xúc","trong suy nghĩ","trong những chuyện thực tế"];
+const ARC=[
+  (a,b,c)=>`Câu chuyện của bạn bắt đầu từ ${a.e} (${a.n}), vấp phải ${b.e} (${b.n}), và được gỡ nút bằng ${c.e} (${c.n}).`,
+  (a,b,c)=>`Hiện tại mang màu sắc của ${a.e}. Điều cần vượt qua là ${b.e}, còn chìa khoá nằm ở ${c.e}.`,
+  (a,b,c)=>`${a.n} cho thấy bạn đang ở giai đoạn của ${a.e}; ${b.n} nhắc rằng ${b.e} đang thử thách bạn; còn ${c.n} khuyên bạn dựa vào ${c.e}.`,
+  (a,b,c)=>`Từ ${a.e} đến ${c.e} – đó là con đường ba lá bài vẽ ra cho bạn, với ${b.e} là khúc quanh cần đi chậm.`,
+  (a,b,c)=>`Ba lá bài như ba bông hoa: ${a.f}, ${b.f} và ${c.f}. Bông hoa cuối cùng là lời nhắn: hãy tìm đến ${c.e}.`,
+  (a,b,c)=>`Điều ván bài muốn nói nhất: đừng để ${b.e} che mất ${a.e} – hãy để ${c.e} dẫn đường.`];
+const SUM_MAJOR={
+  3:["Cả ba lá đều là Ẩn chính – đây là một giai đoạn quan trọng, có ý nghĩa lâu dài với bạn.","Ba lá Ẩn chính cùng xuất hiện – điều hiếm gặp, đáng để bạn lắng nghe thật kỹ.","Toàn lá Ẩn chính: những gì đang diễn ra sẽ để lại dấu ấn lâu dài."],
+  2:["Có hai lá Ẩn chính – chuyện này đang chạm đến những bài học lớn của bạn.","Hai lá Ẩn chính cho thấy đây không chỉ là chuyện nhất thời.","Sự xuất hiện của hai lá Ẩn chính nhắc bạn: đây là một ngã rẽ đáng để tâm."],
+  1:[n=>`${n} là lá Ẩn chính duy nhất – hãy đặc biệt chú ý đến thông điệp của lá này.`,n=>`Trong ba lá, ${n} mang sức nặng lớn nhất – đó là trọng tâm của câu chuyện.`,n=>`Lá ${n} nổi bật giữa ván bài như một lời nhắc lớn dành riêng cho bạn.`],
+  0:["Ba lá đều là Ẩn phụ – mọi thứ nằm trong những việc thường ngày, bạn hoàn toàn chủ động thay đổi được.","Toàn lá Ẩn phụ: không có gì quá lớn lao, chỉ cần những điều chỉnh nhỏ mỗi ngày.","Ba lá Ẩn phụ cho thấy chìa khoá nằm trong tay bạn, ở những việc rất đời thường."] };
+const SUM_SUIT=[
+  ["Nhiều lá Gậy: năng lượng hành động đang mạnh – điều bạn cần là bắt tay vào làm.","Lửa của bộ Gậy đang cháy: đừng chỉ nghĩ, hãy làm.","Bộ Gậy chiếm ưu thế – đam mê là động lực, nhưng nhớ giữ nhịp."],
+  ["Nhiều lá Cốc: cảm xúc đang dẫn dắt câu chuyện này nhiều hơn lý trí.","Bộ Cốc xuất hiện nhiều – hãy lắng nghe trái tim, nhưng đừng để nó chìm trong lo âu.","Nước của bộ Cốc nhắc bạn: các mối quan hệ là trung tâm của chuyện này."],
+  ["Nhiều lá Kiếm: suy nghĩ và lời nói là chìa khoá – hãy nói rõ ràng, nghĩ thoáng hơn.","Bộ Kiếm chiếm ưu thế – bạn đang nghĩ nhiều; hãy để đầu óc được nghỉ một chút.","Những lá Kiếm nhắc rằng một cuộc trò chuyện thẳng thắn sẽ gỡ được nút thắt."],
+  ["Nhiều lá Tiền: chuyện này gắn với những điều thực tế – tiền bạc, sức khoẻ, sự ổn định.","Bộ Tiền xuất hiện nhiều – từng bước chắc chắn sẽ đưa bạn đi xa.","Đất của bộ Tiền nhắc bạn: chăm lo nền móng trước, mọi thứ khác sẽ đến sau."] ];
+const SUM_MIX=["Ba lá đến từ ba bộ khác nhau – chuyện này chạm đến nhiều mặt của cuộc sống, hãy nhìn tổng thể.","Mỗi lá một bộ: bạn đang phải cân bằng nhiều thứ cùng lúc, đừng quên ưu tiên điều quan trọng nhất."];
+const SUM_REV=[
+  ["Các lá đều xuôi – dòng chảy đang thuận, cứ tự tin bước tiếp.","Không có lá ngược nào – năng lượng đang mở, đây là lúc tốt để hành động.","Ba lá đều xuôi chiều như gió thuận – hãy tận dụng thời điểm này."],
+  ["Một lá ngược như lời nhắc nhẹ: có một điều nhỏ cần bạn chú ý thêm.","Chỉ một lá ngược – mọi thứ vẫn ổn, chỉ cần để ý một chi tiết.","Lá ngược duy nhất là chỗ bạn nên đi chậm lại một nhịp."],
+  ["Hai lá ngược cho thấy bạn nên chậm lại, xem xét kỹ trước khi quyết định.","Hai lá ngược – chưa phải lúc vội vàng, hãy chuẩn bị thêm.","Có tới hai lá ngược: hãy cho mọi thứ thêm thời gian để rõ ràng."],
+  ["Cả ba lá đều ngược – đây là lúc nghỉ ngơi, nhìn lại, chưa cần vội làm gì.","Ba lá ngược như lời mời dừng lại: nghỉ ngơi cũng là một bước tiến.","Toàn lá ngược – hãy chăm sóc bản thân trước, câu trả lời sẽ đến sau."] ];
+const SUM_END=[
+  ["Hãy để trái tim dẫn lối, và nhớ yêu thương chính mình trước tiên. 💗","Tình yêu đẹp nhất khi cả hai cùng vun đắp – từng chút một. 💗","Một lời nói thật lòng có thể mở ra cả một mùa hoa. 💗","Hãy yêu bằng sự dịu dàng, và để dành cho mình một phần yêu thương. 💗","Người hợp với bạn sẽ ở lại – không cần vội vàng. 💗"],
+  ["Mỗi bước nhỏ hôm nay đều đang xây nên thành công ngày mai. 🌿","Kiên trì như cây non – rồi sẽ đến mùa bạn nở hoa. 🌿","Công việc tốt nhất là công việc khiến bạn lớn lên mỗi ngày. 🌿","Đừng quên nghỉ ngơi – người chạy đường dài cần những chặng dừng. 🌿","Tin vào năng lực của mình, cơ hội sẽ tìm đến người sẵn sàng. 🌿"],
+  ["Một bữa cơm, một lời hỏi han – những điều giản dị giữ cho tổ ấm luôn ấm. 🏡","Gia đình là nơi để trở về – hãy về thường xuyên hơn nhé. 🏡","Một cái ôm có thể nói thay những điều khó nói. 🏡","Lắng nghe nhau nhiều hơn một chút, nhà sẽ ấm hơn rất nhiều. 🏡","Những người thân yêu luôn cần bạn, như bạn cần họ. 🏡"],
+  ["Cơ thể là ngôi nhà của bạn – hãy chăm sóc nó thật dịu dàng. 🌸","Ngủ đủ, ăn lành, vận động nhẹ – ba điều nhỏ cho sức khoẻ lớn. 🌸","Lắng nghe cơ thể: khi mệt, nghỉ ngơi là cách tự thương mình. 🌸","Tinh thần nhẹ nhàng là liều thuốc tốt nhất – hãy cười nhiều hơn nhé. 🌸","Chăm sóc bản thân không phải ích kỷ, đó là điều cần thiết. 🌸"] ];
+const one=list=>list[rand(list.length)];
 
 /* ---------- bộ bài ---------- */
 const DECK=[...MAJOR.map((_,i)=>({ major:true, i })), ...SUITS.flatMap((_,s)=>RANKS.map((_,r)=>({ major:false, s, r })))];   // 22 + 56 = 78
@@ -240,13 +261,17 @@ function meaning(c,pos,t){
   if(pos===1) return `Điều cần lưu ý: ${lower(rev)}${c.rev?" Lá ngược cho thấy thử thách này đang khá rõ, đừng phớt lờ.":""}`;   // the shadow side of the card
   return adv+(c.rev?" Lá ngược nhắc bạn đi từng bước nhỏ, không vội.":"");
 }
+function essence(c){ return c.major?MAJOR_ESS[c.i]:`${RANK_ESS[c.r]} ${SUIT_AREA[c.s]}`; }
 function summary(cards,t){
-  const majors=cards.filter(c=>c.major).length, revs=cards.filter(c=>c.rev).length, out=[];
-  if(SUM_MAJOR[majors]) out.push(SUM_MAJOR[majors]);
-  const count=[0,0,0,0]; cards.forEach(c=>{ if(!c.major) count[c.s]++; });
-  const top=count.indexOf(Math.max(...count)); if(count[top]>=2) out.push(SUM_SUIT[top]);
-  out.push(SUM_REV[revs], SUM_END[t]);
-  return out;
+  const [a,b,c]=cards.map(x=>({ n:cardName(x), e:essence(x), f:lower(cardFlower(x)) }));
+  const majors=cards.filter(x=>x.major), revs=cards.filter(x=>x.rev).length;
+  const count=[0,0,0,0]; cards.forEach(x=>{ if(!x.major) count[x.s]++; });
+  const top=count.indexOf(Math.max(...count));
+  const ml=one(SUM_MAJOR[majors.length]), insights=[typeof ml==="function"?ml(cardName(majors[0])):ml];
+  if(count[top]>=2) insights.push(one(SUM_SUIT[top]));
+  else if(count.filter(n=>n===1).length===3) insights.push(one(SUM_MIX));
+  const keep=insights.length>1&&rand(2)?insights:[one(insights)];       // one or two of these, so the summary varies in length too
+  return [one(ARC)(a,b,c), ...keep, one(SUM_REV[revs]), one(SUM_END[t])];
 }
 
 /* ---------- hình lá bài (SVG, khung 120×200) ---------- */
@@ -431,7 +456,7 @@ function onClick(e){
     $("trIntro").scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"nearest"}); root.querySelector("[data-tr-topic]").focus({preventScroll:true}); return; }
   if(e.target.closest("#trShare")&&T.last){
     const names=T.last.cards.map((c,n)=>`${POS[n][0]}: ${cardName(c)}${c.rev?" (ngược)":""}`).join(" · ");
-    const text=`Tarot Hoa – ${TOPICS[T.topic][2]}\n${names}\n“${T.last.sum[T.last.sum.length-2]}”\nBốc bài tại tiệm hoa ${SHOP_NAME}`;
+    const text=`Tarot Hoa – ${TOPICS[T.topic][2]}\n${names}\n“${T.last.sum[0]}”\nBốc bài tại tiệm hoa ${SHOP_NAME}`;
     const url=/^https?:$/.test(location.protocol)?new URL("#tarot",document.baseURI).href:location.href;
     if(navigator.share) navigator.share({ title:`Tarot Hoa · ${SHOP_NAME}`, text, url }).catch(()=>{});
     else copy(`${text}\n${url}`).then(ok=>toast(ok?"Đã sao chép kết quả – dán vào đâu cũng được":"Chưa sao chép được"));
