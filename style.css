@@ -388,7 +388,7 @@ footer b{font-family:var(--font-brand);font-size:2rem;color:var(--color-primary)
 .co-seg .icon{width:18px;height:18px}
 .co-set{border:0;display:grid;gap:6px;min-width:0}
 .co-set legend,.co-lbl{font-size:.9rem;font-weight:600;margin-bottom:6px;padding:0}
-.co-lbl small{font-weight:500;color:var(--color-muted-fg)}
+.co-lbl small,.co-set legend small{font-weight:500;color:var(--color-muted-fg)}
 .co-chips{display:flex;flex-wrap:wrap;gap:6px}
 .co-chips button,.co-date{min-height:42px;padding:0 var(--space-3);border-radius:999px;border:1.5px solid var(--color-border);background:var(--color-surface);font-size:.86rem;font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
 .co-chips [aria-pressed="true"],.co-date.on{border-color:var(--color-primary);background:var(--color-blush-soft);color:var(--color-primary)}

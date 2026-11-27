@@ -960,7 +960,7 @@ const isoDay=(n=0)=>{ const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDa
 const WEEKDAYS=["Chủ nhật","Thứ Hai","Thứ Ba","Thứ Tư","Thứ Năm","Thứ Sáu","Thứ Bảy"];
 const slotText=([a,b])=>`${a}:00 – ${b}:00`;
 const slotOpen=(s,day)=>{ if(day!==isoDay(0)) return true; const n=new Date(); return s[1]-PREP_HOURS>n.getHours()+n.getMinutes()/60; };
-const CO={ step:1, err:{}, ship:{ mode:"giao", day:"", slot:"", name:"", phone:"", addr:"", anon:false, note:"", ...store.get("oomai_ship",{}) } };
+const CO={ step:1, err:{}, ship:{ mode:"giao", day:"", slot:"", buyerName:"", buyerPhone:"", self:false, name:"", phone:"", addr:"", anon:false, note:"", ...store.get("oomai_ship",{}) } };
 if(CO.ship.day&&CO.ship.day<isoDay(0)){ CO.ship.day=""; CO.ship.slot=""; }           // a saved date that has passed
 const saveShip=()=>store.set("oomai_ship",CO.ship);
 function dayText(v){
@@ -971,21 +971,30 @@ function shipErrors(){
   const s=CO.ship, e={}, slot=DELIVERY_SLOTS.find(x=>slotText(x)===s.slot);
   if(!s.day) e.day="Chọn ngày nhận hoa";
   if(!slot) e.slot="Chọn khung giờ nhận hoa"; else if(s.day&&!slotOpen(slot,s.day)) e.slot="Khung giờ này đã qua, bạn chọn giờ muộn hơn nhé";
+  // the person ordering: always needed, so the shop can call back (also for "Nhận tại tiệm")
+  if(!s.buyerName.trim()) e.buyerName="Nhập tên của bạn";
+  if(!okPhone(s.buyerPhone)) e.buyerPhone=PHONE_ERR;
   if(s.mode==="giao"){
-    if(!s.name.trim()) e.name="Nhập tên người nhận";
-    if(!/^(0\d{9}|\+84\d{9})$/.test(s.phone.replace(/[\s.\-()]/g,""))) e.phone="Số điện thoại chưa đúng (10 số, ví dụ 0981 011 115)";
+    if(!s.self){
+      if(!s.name.trim()) e.name="Nhập tên người nhận";
+      if(!okPhone(s.phone)) e.phone=PHONE_ERR;
+    }
     if(s.addr.trim().length<6) e.addr="Nhập địa chỉ giao hoa";
   }
   return e;
 }
+const okPhone=v=>/^(0\d{9}|\+84\d{9})$/.test(String(v||"").replace(/[\s.\-()]/g,""));
+const PHONE_ERR="Số điện thoại chưa đúng (10 số, ví dụ 0981 011 115)";
+const isGift=s=>s.mode==="giao"&&!s.self;                         // sent to someone else: the "giấu tên" option applies
 function orderText(){
   const s=CO.ship, lines=selectedItems().map(x=>{ const p=byId(x.id); return `• ${p.full} × ${x.qty} – ${vnd(p.price*x.qty)}${p.size.length?` (${p.size.join("×")} cm)`:""}${x.msg?`\n  Thiệp: “${x.msg}”`:""}`; });
   return [`ĐƠN HOA – ${SHOP_NAME}`,CO.orderId?`Mã đơn: ${CO.orderId}`:null,...lines,`Tạm tính: ${totalText()}`,"",
     s.mode==="giao"?"Hình thức: Giao tận nơi (tiệm báo phí giao)":"Hình thức: Nhận tại tiệm",
     `Ngày nhận: ${dayText(s.day)} · ${s.slot}`,
-    s.mode==="giao"?`Người nhận: ${s.name.trim()} – ${s.phone.trim()}`:null,
+    `Người đặt: ${s.buyerName.trim()} – ${s.buyerPhone.trim()}`,
+    s.mode==="giao"?(s.self?"Người nhận: chính người đặt":`Người nhận: ${s.name.trim()} – ${s.phone.trim()}`):null,
     s.mode==="giao"?`Địa chỉ: ${s.addr.trim()}`:null,
-    s.anon?"Giấu tên người tặng":null,
+    isGift(s)&&s.anon?"Giấu tên người tặng":null,
     s.note.trim()?`Lời nhắn: ${s.note.trim()}`:null].filter(v=>v!==null).join("\n");
 }
 /* step 2: the form (error text sits under its field and is read out with it) */
@@ -1007,15 +1016,20 @@ function shipForm(){
     <fieldset class="co-set"><legend>Khung giờ</legend><div class="co-chips">
       ${DELIVERY_SLOTS.map(x=>{ const t=slotText(x), open=!s.day||slotOpen(x,s.day); return `<button type="button" data-ship-slot="${t}" aria-pressed="${s.slot===t}" ${open?"":"disabled title=\"Đã qua giờ\""}>${t}</button>`; }).join("")}
     </div>${err("slot")}</fieldset>
-    ${giao?`<fieldset class="co-set"><legend>Người nhận hoa</legend><div class="co-two">
-        <div><label class="sr-only" for="coName">Tên người nhận</label><input class="co-in" id="coName" data-ship="name" value="${esc(s.name)}" placeholder="Tên người nhận" autocomplete="name" maxlength="60" ${inv("name")}>${err("name")}</div>
-        <div><label class="sr-only" for="coPhone">Số điện thoại người nhận</label><input class="co-in" id="coPhone" data-ship="phone" value="${esc(s.phone)}" placeholder="Số điện thoại" inputmode="tel" autocomplete="tel" maxlength="16" ${inv("phone")}>${err("phone")}</div>
-      </div></fieldset>
+    <fieldset class="co-set"><legend>Người đặt hoa <small>· tiệm gọi số này để xác nhận đơn</small></legend><div class="co-two">
+      <div><label class="sr-only" for="coBuyerName">Tên của bạn</label><input class="co-in" id="coBuyerName" data-ship="buyerName" value="${esc(s.buyerName)}" placeholder="Tên của bạn" autocomplete="name" maxlength="60" ${inv("buyerName")}>${err("buyerName")}</div>
+      <div><label class="sr-only" for="coBuyerPhone">Số điện thoại của bạn</label><input class="co-in" id="coBuyerPhone" data-ship="buyerPhone" value="${esc(s.buyerPhone)}" placeholder="Số điện thoại của bạn" inputmode="tel" autocomplete="tel" maxlength="16" ${inv("buyerPhone")}>${err("buyerPhone")}</div>
+    </div></fieldset>
+    ${giao?`<label class="co-check"><input type="checkbox" data-ship="self" ${s.self?"checked":""}>Người nhận là tôi</label>
+      ${s.self?"":`<fieldset class="co-set"><legend>Người nhận hoa</legend><div class="co-two">
+        <div><label class="sr-only" for="coName">Tên người nhận</label><input class="co-in" id="coName" data-ship="name" value="${esc(s.name)}" placeholder="Tên người nhận" autocomplete="off" maxlength="60" ${inv("name")}>${err("name")}</div>
+        <div><label class="sr-only" for="coPhone">Số điện thoại người nhận</label><input class="co-in" id="coPhone" data-ship="phone" value="${esc(s.phone)}" placeholder="SĐT người nhận" inputmode="tel" autocomplete="off" maxlength="16" ${inv("phone")}>${err("phone")}</div>
+      </div></fieldset>`}
       <div class="co-set"><label class="co-lbl" for="coAddr">Địa chỉ giao</label>
         <textarea class="co-in" id="coAddr" data-ship="addr" rows="2" maxlength="200" placeholder="Số nhà, đường, phường/xã, TP Hà Tĩnh" ${inv("addr")}>${esc(s.addr)}</textarea>
         ${err("addr")}<p class="co-hint">${esc(DELIVERY_NOTE)}</p></div>`
       :`<p class="co-info">${esc(PICKUP_NOTE)}</p>`}
-    <label class="co-check"><input type="checkbox" data-ship="anon" ${s.anon?"checked":""}>Giấu tên người tặng (tạo bất ngờ)</label>
+    ${isGift(s)?`<label class="co-check"><input type="checkbox" data-ship="anon" ${s.anon?"checked":""}>Giấu tên người tặng (tạo bất ngờ)</label>`:""}
     <div class="co-set"><label class="co-lbl" for="coNote">Lời nhắn cho tiệm <small>· không bắt buộc</small></label>
       <textarea class="co-in" id="coNote" data-ship="note" rows="2" maxlength="300" placeholder="Ví dụ: gọi trước khi giao 15 phút">${esc(s.note)}</textarea></div>
   </div>`;
@@ -1085,6 +1099,7 @@ $("drawerBody").addEventListener("click",e=>{
 $("drawerBody").addEventListener("input",e=>{
   const k=e.target.dataset.ship; if(!k||k==="day") return;
   CO.ship[k]=e.target.type==="checkbox"?e.target.checked:e.target.value; saveShip();
+  if(k==="self"){ delete CO.err.name; delete CO.err.phone; rerenderShip('[data-ship="self"]'); return; }   // show / hide the recipient fields
   if(CO.err[k]){ delete CO.err[k]; e.target.setAttribute("aria-invalid","false"); $(`coErr-${k}`)?.classList.remove("show"); }
 });
 $("drawerBody").addEventListener("change",e=>{                      // the date box: act once a whole date is chosen

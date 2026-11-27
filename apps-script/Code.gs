@@ -68,7 +68,8 @@ function plain(text) { // bỏ dấu, chữ thường: "Có" -> "co"
    ===================================================================== */
 var ORDER_TAB = 'Don_Hang';
 var ORDER_HEADERS = ['Thoi_Gian', 'Ma_Don', 'Trang_Thai', 'Mau_Hoa', 'Tam_Tinh', 'Hinh_Thuc', 'Ngay_Nhan', 'Khung_Gio',
-                     'Nguoi_Nhan', 'SDT', 'Dia_Chi', 'Giau_Ten', 'Loi_Nhan', 'Noi_Dung_Day_Du'];
+                     'Nguoi_Nhan', 'SDT', 'Dia_Chi', 'Giau_Ten', 'Loi_Nhan', 'Noi_Dung_Day_Du',
+                     'Nguoi_Dat', 'SDT_Nguoi_Dat'];   // cột mới luôn thêm ở CUỐI để các đơn cũ không bị lệch cột
 var ORDER_LIMIT = 20;            // tối đa 20 đơn mỗi 10 phút (chặn ai đó gửi đơn rác liên tục)
 
 function doPost(e) {
@@ -97,8 +98,14 @@ function saveOrder(o) {
   if (!items.length) return { ok: false, error: 'no_items' };
   var giao = s.mode !== 'tiem';
   var cut = function (v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, n); };
-  var phone = cut(s.phone, 20);
-  if (giao && (!cut(s.name, 60) || !/^(0\d{9}|\+84\d{9})$/.test(phone.replace(/[\s.\-()]/g, '')) || cut(s.addr, 200).length < 6)) return { ok: false, error: 'bad_ship' };
+  var okPhone = function (v) { return /^(0\d{9}|\+84\d{9})$/.test(String(v).replace(/[\s.\-()]/g, '')); };
+  // người đặt: bắt buộc với web mới (trang cũ còn trong bộ nhớ trình duyệt chưa gửi 2 ô này thì vẫn nhận)
+  var buyer = cut(s.buyerName, 60), buyerPhone = cut(s.buyerPhone, 20);
+  if ((s.buyerName != null || s.buyerPhone != null) && (!buyer || !okPhone(buyerPhone))) return { ok: false, error: 'bad_buyer' };
+  var self = giao && !!s.self && !!buyer;                                   // "Người nhận là tôi"
+  var name = self ? buyer : cut(s.name, 60), phone = self ? buyerPhone : cut(s.phone, 20);
+  if (giao && (!name || !okPhone(phone) || cut(s.addr, 200).length < 6)) return { ok: false, error: 'bad_ship' };
+  var anon = giao && !self && !!s.anon;
 
   // giá tính lại theo Sheet (không tin số tiền trình duyệt gửi lên)
   var prices = {};
@@ -110,7 +117,8 @@ function saveOrder(o) {
   });
 
   var row = [new Date(), id, 'Mới', lines.join('\n'), total, giao ? 'Giao tận nơi' : 'Nhận tại tiệm', vnDay(cut(s.day, 10)), cut(s.slot, 20),
-             giao ? cut(s.name, 60) : '', giao ? phone : '', giao ? cut(s.addr, 200) : '', s.anon ? 'Có' : '', cut(s.note, 300), cut(o.text, 3000)]
+             giao ? name : '', giao ? phone : '', giao ? cut(s.addr, 200) : '', anon ? 'Có' : '', cut(s.note, 300), cut(o.text, 3000),
+             buyer, buyerPhone]
     .map(function (v) { return typeof v === 'string' && /^[=+\-@]/.test(v) ? "'" + v : v; });   // không cho chạy công thức
 
   var lock = LockService.getScriptLock(); lock.waitLock(10000);
@@ -122,8 +130,9 @@ function saveOrder(o) {
   cache.put('order_count', String(count + 1), 600);
 
   notify('🌸 ĐƠN MỚI ' + id + '\n' + lines.join('\n') + '\nTạm tính (theo Sheet): ' + money(total) +
-         '\n' + (giao ? '🚚 Giao: ' + cut(s.name, 60) + ' – ' + phone + '\n📍 ' + cut(s.addr, 200) : '🏠 Nhận tại tiệm') +
-         '\n📅 ' + vnDay(cut(s.day, 10)) + ' · ' + cut(s.slot, 20) + (s.anon ? '\n🎁 Giấu tên người tặng' : '') + (s.note ? '\n✏️ ' + cut(s.note, 300) : ''));
+         (buyer ? '\n👤 Người đặt: ' + buyer + ' – ' + buyerPhone : '') +
+         '\n' + (giao ? '🚚 Giao: ' + (self ? 'chính người đặt' : name + ' – ' + phone) + '\n📍 ' + cut(s.addr, 200) : '🏠 Nhận tại tiệm') +
+         '\n📅 ' + vnDay(cut(s.day, 10)) + ' · ' + cut(s.slot, 20) + (anon ? '\n🎁 Giấu tên người tặng' : '') + (s.note ? '\n✏️ ' + cut(s.note, 300) : ''));
   return { ok: true, ma_don: id };
 }
 
@@ -135,6 +144,9 @@ function orderSheet() {
     sh.getRange('A:A').setNumberFormat('dd/MM/yyyy HH:mm'); sh.getRange('E:E').setNumberFormat('#,##0" ₫"');
     var rule = SpreadsheetApp.newDataValidation().requireValueInList(['Mới', 'Đã xác nhận', 'Đã giao', 'Huỷ'], true).build();
     sh.getRange('C2:C').setDataValidation(rule);
+  } else if (sh.getLastColumn() < ORDER_HEADERS.length) {
+    // tab tạo từ bản cũ: bổ sung tên các cột mới ở cuối dòng tiêu đề
+    sh.getRange(1, 1, 1, ORDER_HEADERS.length).setValues([ORDER_HEADERS]).setFontWeight('bold');
   }
   return sh;
 }
