@@ -233,11 +233,11 @@ section[id],main[id]{scroll-margin-top:96px}
 .card h3 .en-in{display:block;margin-top:2px;font-size:.84em}
 .card h3 .par{display:none}
 .price{font-weight:700;color:var(--color-primary)}
-/* price stays centred, "+" sits on the same row at the right (equal side columns) */
-.card .row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:4px;row-gap:var(--space-2);margin-top:auto}
+/* price and "+" sit together, centred as one group */
+.card .row{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:var(--space-2);row-gap:var(--space-2);margin-top:auto}
 .card .row::before{content:"";grid-column:1/-1;justify-self:center;width:36px;height:1.5px;background:var(--color-terracotta);opacity:.45}
-.card .row .price{grid-column:2;font-size:1.12rem;white-space:nowrap}
-.card .row .add{grid-column:3;justify-self:end;padding:0 var(--space-2)}
+.card .row .price{grid-column:1;font-size:1.12rem;white-space:nowrap}
+.card .row .add{grid-column:2;padding:0 var(--space-2)}
 .card .add .lbl{display:none}
 @media (min-width:1180px){ .card .add .lbl{display:inline} }   /* the word "Thêm" only where there is room */
 .add{min-width:44px;height:44px;border-radius:999px;border:1.5px solid var(--color-border);background:var(--color-surface);display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 var(--space-3);font-size:.85rem;font-weight:600;color:var(--color-primary);transition:background var(--dur-fast),border-color var(--dur-fast)}
