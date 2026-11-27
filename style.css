@@ -373,6 +373,41 @@ footer b{font-family:var(--font-brand);font-size:2rem;color:var(--color-primary)
 .drawer-tabs{display:flex;gap:var(--space-2);padding:var(--space-3) var(--space-4) 0}
 .drawer-tabs button{min-height:40px;padding:0 var(--space-4);border-radius:999px;border:1.5px solid var(--color-border);background:var(--color-surface);font-size:.88rem;font-weight:600}
 .drawer-tabs button[aria-selected="true"]{background:var(--color-fg);border-color:var(--color-fg);color:var(--color-bg)}
+/* ordering in 3 steps (Chọn mẫu → Nhận hoa → Gửi đơn) */
+.co-steps{display:flex;gap:4px;list-style:none;padding:var(--space-3) var(--space-4) 0;counter-reset:co}
+.co-steps li{flex:1;counter-increment:co;text-align:center;font-size:.78rem;font-weight:700;color:var(--color-muted-fg);padding-bottom:6px;border-bottom:3px solid var(--color-border)}
+.co-steps li::before{content:counter(co) " · "}
+.co-steps li.on{color:var(--color-primary);border-color:var(--color-primary)}
+.co-steps li.done{color:var(--color-olive);border-color:var(--color-olive)}
+.co-steps li.done::before{content:"✓ "}
+.co-form{display:grid;gap:var(--space-4)}
+.co-h{font-family:var(--font-heading);font-weight:600;font-size:1.2rem;outline:none}
+.co-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:999px;background:var(--color-sand-soft)}
+.co-seg button{min-height:44px;border:0;border-radius:999px;background:none;font-weight:600;font-size:.9rem;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.co-seg button[aria-pressed="true"]{background:var(--color-surface);color:var(--color-primary);box-shadow:var(--shadow-soft)}
+.co-seg .icon{width:18px;height:18px}
+.co-set{border:0;display:grid;gap:6px;min-width:0}
+.co-set legend,.co-lbl{font-size:.9rem;font-weight:600;margin-bottom:6px;padding:0}
+.co-lbl small{font-weight:500;color:var(--color-muted-fg)}
+.co-chips{display:flex;flex-wrap:wrap;gap:6px}
+.co-chips button,.co-date{min-height:42px;padding:0 var(--space-3);border-radius:999px;border:1.5px solid var(--color-border);background:var(--color-surface);font-size:.86rem;font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.co-chips [aria-pressed="true"],.co-date.on{border-color:var(--color-primary);background:var(--color-blush-soft);color:var(--color-primary)}
+.co-chips button:disabled{opacity:.4;cursor:not-allowed;text-decoration:line-through}
+.co-date .icon{width:16px;height:16px}
+.co-date input{border:0;background:none;font:inherit;color:inherit;width:124px;min-height:38px;outline:none}
+.co-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-2)}
+.co-in{width:100%;min-height:46px;border:1.5px solid var(--color-border);border-radius:var(--radius-s);background:var(--color-surface);padding:11px 13px;outline:none;resize:vertical;font-size:16px;transition:border-color var(--dur-fast)}
+.co-in:focus{border-color:var(--color-primary)}
+.co-in[aria-invalid="true"]{border-color:var(--color-error)}
+.co-err{display:none;align-items:flex-start;gap:6px;font-size:.82rem;color:var(--color-error);margin-top:4px}
+.co-err.show{display:flex}
+.co-err .icon{width:16px;height:16px;flex:none;margin-top:2px}
+.co-hint{font-size:.8rem;color:var(--color-muted-fg)}
+.co-info{font-size:.88rem;background:var(--color-olive-soft);color:var(--color-olive);border-radius:var(--radius-s);padding:var(--space-3)}
+.co-check{display:flex;align-items:center;gap:var(--space-2);min-height:44px;font-size:.9rem;font-weight:600;cursor:pointer}
+.co-check input{width:22px;height:22px;accent-color:var(--color-primary);flex:none}
+.co-review{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-m);padding:var(--space-3) var(--space-4);font-size:.9rem;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;margin:var(--space-3) 0}
+.co-actions .two .btn{padding:0 var(--space-3);white-space:nowrap}
 
 .soldnote{font-size:.8rem;font-weight:600;color:var(--color-error);line-height:1.4}
 .qty button:disabled{opacity:.35;cursor:default}

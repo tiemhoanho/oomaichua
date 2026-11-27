@@ -72,6 +72,11 @@ const SHOP_NAME    = "oomaichua";
 const SOLDOUT_TEXT = "Hết hàng, liên hệ shop để đặt làm";
 const PRODUCTS_PER_PAGE = 8;         // số mẫu hoa hiện trên mỗi trang
 const MOMENTS_PAGE = 8;              // số ảnh phản hồi hiện lần đầu
+/* Đặt hoa – bước "Nhận hoa" */
+const DELIVERY_NOTE = "Giao trong khu vực Hà Tĩnh · phí giao từ 20.000đ tuỳ khoảng cách, tiệm báo khi xác nhận đơn";
+const PICKUP_NOTE   = `Tiệm mở cửa ${CONTACT.hours}. Tiệm sẽ nhắn bạn địa chỉ và giờ hẹn lấy hoa.`;
+const DELIVERY_SLOTS = [[8,11],[11,14],[14,18],[18,21]];   // khung giờ nhận hoa [từ giờ, đến giờ]
+const PREP_HOURS = 1;                // cần ít nhất 1 giờ trước khi hết khung giờ để kịp chuẩn bị
 
 /* ---------- Illustrated fallback image ---------- */
 function art(p){
@@ -544,12 +549,14 @@ function renderDrawer(){
   $("tabCart").setAttribute("aria-selected",isCart); $("tabFav").setAttribute("aria-selected",!isCart);
   $("tabCart").tabIndex=isCart?0:-1; $("tabFav").tabIndex=isCart?-1:0;            // only the chosen tab is in the Tab order
   $("drawerBody").setAttribute("aria-labelledby",isCart?"tabCart":"tabFav");
-  $("checkout").hidden=!isCart || !S.cart.length;
+  $("checkout").hidden=!isCart || !S.cart.length; $("coSteps").hidden=true;   // renderCheckout shows the steps
   const body=$("drawerBody");
   if(isCart){
     if(!S.cart.length){ body.innerHTML=`<div class="empty">${icon("bag")}<b>Giỏ hoa đang trống</b>Chọn một bó thật xinh nhé.<br><button type="button" class="btn btn-primary" data-close style="margin-top:12px">Xem mẫu hoa</button></div>`; }
     else {
-      body.innerHTML=`<label class="selall"><input type="checkbox" id="selAll"><span>Chọn tất cả</span></label>`+S.cart.map(x=>{ const p=byId(x.id); if(!p) return ""; const off=p.status==="soldout", href=`#hoa/${esc(p.id)}`; return `
+      if(CO.step>1&&!selectedItems().length) CO.step=1;          // the ticked bouquets were removed
+      // step 1 lists the bouquets; steps 2 and 3 are drawn by renderCheckout
+      if(CO.step===1) body.innerHTML=`<label class="selall"><input type="checkbox" id="selAll"><span>Chọn tất cả</span></label>`+S.cart.map(x=>{ const p=byId(x.id); if(!p) return ""; const off=p.status==="soldout", href=`#hoa/${esc(p.id)}`; return `
       <div class="line cartline${off?" is-off":""}">
         <label class="pickbox"><input type="checkbox" data-sel="${esc(p.id)}" ${x.sel&&!off?"checked":""} ${off?"disabled":""} aria-label="Chọn ${esc(p.name)} để lên đơn"></label>
         <a href="${href}" aria-label="Xem chi tiết ${esc(p.name)}"><img alt="" data-line="${esc(p.id)}"></a>
@@ -567,7 +574,7 @@ function renderDrawer(){
           </div>
         </div>
       </div>`; }).join("");
-      syncCartSummary();
+      syncCartSummary(); renderCheckout(body);
     }
   } else {
     const favs=S.fav.map(byId).filter(Boolean);
@@ -643,7 +650,8 @@ function closeDetail(){ $("stage").querySelectorAll("iframe").forEach(f=>f.remov
   if(S.returnTab){ const tab=S.returnTab; S.returnTab=null; openDrawer(tab); }   // opened from the cart → go back to it
 }
 function openDrawer(tab){
-  S.tab=tab; renderDrawer(); openOverlay($("drawer"));
+  S.tab=tab; if(tab==="cart") CO.step=1;                         // the cart always opens on step 1
+  renderDrawer(); openOverlay($("drawer"));
   if(!NAV.stack.some(l=>l.name==="drawer")) pushLayer("drawer",()=>{ S.returnTab=null; hideDrawer(); });
 }
 function hideDrawer(){ if($("drawer").classList.contains("on")) closeOverlay($("drawer")); }
@@ -945,13 +953,125 @@ $("drawerBody").addEventListener("change",e=>{
   else return;
   store.set("oomai_cart",S.cart); syncCartSummary();
 });
+/* ---------- Ordering in 3 steps: 1 choose bouquets → 2 how and when to receive them → 3 review & send ----------
+   The delivery details are kept on this device (oomai_ship), so the next order is already filled in. */
+const isoDay=(n=0)=>{ const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()+n); return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`; };
+const WEEKDAYS=["Chủ nhật","Thứ Hai","Thứ Ba","Thứ Tư","Thứ Năm","Thứ Sáu","Thứ Bảy"];
+const slotText=([a,b])=>`${a}:00 – ${b}:00`;
+const slotOpen=(s,day)=>{ if(day!==isoDay(0)) return true; const n=new Date(); return s[1]-PREP_HOURS>n.getHours()+n.getMinutes()/60; };
+const CO={ step:1, err:{}, ship:{ mode:"giao", day:"", slot:"", name:"", phone:"", addr:"", anon:false, note:"", ...store.get("oomai_ship",{}) } };
+if(CO.ship.day&&CO.ship.day<isoDay(0)){ CO.ship.day=""; CO.ship.slot=""; }           // a saved date that has passed
+const saveShip=()=>store.set("oomai_ship",CO.ship);
+function dayText(v){
+  if(!v) return ""; const d=new Date(v+"T00:00:00");
+  return `${v===isoDay(0)?"Hôm nay, ":v===isoDay(1)?"Ngày mai, ":""}${WEEKDAYS[d.getDay()]} ${pad2(d.getDate())}/${pad2(d.getMonth()+1)}/${d.getFullYear()}`;
+}
+function shipErrors(){
+  const s=CO.ship, e={}, slot=DELIVERY_SLOTS.find(x=>slotText(x)===s.slot);
+  if(!s.day) e.day="Chọn ngày nhận hoa";
+  if(!slot) e.slot="Chọn khung giờ nhận hoa"; else if(s.day&&!slotOpen(slot,s.day)) e.slot="Khung giờ này đã qua, bạn chọn giờ muộn hơn nhé";
+  if(s.mode==="giao"){
+    if(!s.name.trim()) e.name="Nhập tên người nhận";
+    if(!/^(0\d{9}|\+84\d{9})$/.test(s.phone.replace(/[\s.\-()]/g,""))) e.phone="Số điện thoại chưa đúng (10 số, ví dụ 0981 011 115)";
+    if(s.addr.trim().length<6) e.addr="Nhập địa chỉ giao hoa";
+  }
+  return e;
+}
+function orderText(){
+  const s=CO.ship, lines=selectedItems().map(x=>{ const p=byId(x.id); return `• ${p.full} × ${x.qty} – ${vnd(p.price*x.qty)}${p.size.length?` (${p.size.join("×")} cm)`:""}${x.msg?`\n  Thiệp: “${x.msg}”`:""}`; });
+  return [`ĐƠN HOA – ${SHOP_NAME}`,...lines,`Tạm tính: ${totalText()}`,"",
+    s.mode==="giao"?"Hình thức: Giao tận nơi (tiệm báo phí giao)":"Hình thức: Nhận tại tiệm",
+    `Ngày nhận: ${dayText(s.day)} · ${s.slot}`,
+    s.mode==="giao"?`Người nhận: ${s.name.trim()} – ${s.phone.trim()}`:null,
+    s.mode==="giao"?`Địa chỉ: ${s.addr.trim()}`:null,
+    s.anon?"Giấu tên người tặng":null,
+    s.note.trim()?`Lời nhắn: ${s.note.trim()}`:null].filter(v=>v!==null).join("\n");
+}
+/* step 2: the form (error text sits under its field and is read out with it) */
+function shipForm(){
+  const s=CO.ship, E=CO.err, giao=s.mode==="giao";
+  const err=k=>`<p class="co-err${E[k]?" show":""}" id="coErr-${k}">${icon("alert")}<span>${esc(E[k]||"")}</span></p>`;
+  const inv=k=>`aria-invalid="${!!E[k]}" aria-describedby="coErr-${k}"`;
+  const today=DELIVERY_SLOTS.some(x=>slotOpen(x,isoDay(0))), custom=s.day&&s.day!==isoDay(0)&&s.day!==isoDay(1);
+  return `<div class="co-form" id="coForm">
+    <h3 class="co-h" tabindex="-1">Bạn muốn nhận hoa thế nào?</h3>
+    <div class="co-seg" role="group" aria-label="Hình thức nhận hoa">
+      <button type="button" data-ship-mode="giao" aria-pressed="${giao}">${icon("truck")}Giao tận nơi</button>
+      <button type="button" data-ship-mode="tiem" aria-pressed="${!giao}">${icon("home")}Nhận tại tiệm</button></div>
+    <fieldset class="co-set"><legend>Ngày nhận hoa</legend><div class="co-chips">
+      ${today?`<button type="button" data-ship-day="${isoDay(0)}" aria-pressed="${s.day===isoDay(0)}">Hôm nay</button>`:""}
+      <button type="button" data-ship-day="${isoDay(1)}" aria-pressed="${s.day===isoDay(1)}">Ngày mai</button>
+      <label class="co-date${custom?" on":""}">${icon("gift")}<input type="date" data-ship="day" min="${isoDay(0)}" value="${custom?s.day:""}" aria-label="Chọn ngày khác" ${inv("day")}></label>
+    </div>${custom?`<p class="co-hint">${esc(dayText(s.day))}</p>`:""}${err("day")}</fieldset>
+    <fieldset class="co-set"><legend>Khung giờ</legend><div class="co-chips">
+      ${DELIVERY_SLOTS.map(x=>{ const t=slotText(x), open=!s.day||slotOpen(x,s.day); return `<button type="button" data-ship-slot="${t}" aria-pressed="${s.slot===t}" ${open?"":"disabled title=\"Đã qua giờ\""}>${t}</button>`; }).join("")}
+    </div>${err("slot")}</fieldset>
+    ${giao?`<fieldset class="co-set"><legend>Người nhận hoa</legend><div class="co-two">
+        <div><label class="sr-only" for="coName">Tên người nhận</label><input class="co-in" id="coName" data-ship="name" value="${esc(s.name)}" placeholder="Tên người nhận" autocomplete="name" maxlength="60" ${inv("name")}>${err("name")}</div>
+        <div><label class="sr-only" for="coPhone">Số điện thoại người nhận</label><input class="co-in" id="coPhone" data-ship="phone" value="${esc(s.phone)}" placeholder="Số điện thoại" inputmode="tel" autocomplete="tel" maxlength="16" ${inv("phone")}>${err("phone")}</div>
+      </div></fieldset>
+      <div class="co-set"><label class="co-lbl" for="coAddr">Địa chỉ giao</label>
+        <textarea class="co-in" id="coAddr" data-ship="addr" rows="2" maxlength="200" placeholder="Số nhà, đường, phường/xã, TP Hà Tĩnh" ${inv("addr")}>${esc(s.addr)}</textarea>
+        ${err("addr")}<p class="co-hint">${esc(DELIVERY_NOTE)}</p></div>`
+      :`<p class="co-info">${esc(PICKUP_NOTE)}</p>`}
+    <label class="co-check"><input type="checkbox" data-ship="anon" ${s.anon?"checked":""}>Giấu tên người tặng (tạo bất ngờ)</label>
+    <div class="co-set"><label class="co-lbl" for="coNote">Lời nhắn cho tiệm <small>· không bắt buộc</small></label>
+      <textarea class="co-in" id="coNote" data-ship="note" rows="2" maxlength="300" placeholder="Ví dụ: gọi trước khi giao 15 phút">${esc(s.note)}</textarea></div>
+  </div>`;
+}
+/* step 3: exactly what the shop will receive */
+const reviewHTML=()=>`<h3 class="co-h" tabindex="-1">Kiểm tra lại đơn hoa</h3><div class="co-review">${esc(orderText())}</div>
+  <p class="co-hint">Bấm “Gửi đơn ngay”: nội dung trên được sao chép, rồi bạn chọn Zalo, Facebook hoặc Instagram để gửi cho tiệm.</p>`;
+/* called by renderDrawer for the cart tab once it has bouquets */
+function renderCheckout(body){
+  if(CO.step>1&&!selectedItems().length) CO.step=1;                // the ticked bouquets were removed
+  const steps=$("coSteps"); steps.hidden=false;
+  steps.querySelectorAll("li").forEach(li=>{ const n=+li.dataset.n; li.className=n<CO.step?"done":n===CO.step?"on":""; n===CO.step?li.setAttribute("aria-current","step"):li.removeAttribute("aria-current"); });
+  if(CO.step===2&&!body.querySelector("#coForm")) body.innerHTML=shipForm();   // keep the form while typing (data may refresh meanwhile)
+  if(CO.step===3) body.innerHTML=reviewHTML();
+  const back=(n,t)=>`<button class="btn btn-outline" type="button" data-go="${n}">${icon("left")}${t}</button>`;
+  $("coActions").innerHTML=CO.step===1?`<button class="btn btn-primary btn-block" type="submit">Tiếp tục: thông tin nhận hoa ${icon("right")}</button>`
+    :CO.step===2?`<div class="two">${back(1,"Quay lại")}<button class="btn btn-primary" type="submit">Xem lại đơn ${icon("right")}</button></div>`
+    :`<div class="two">${back(2,"Sửa")}<button class="btn btn-primary" type="submit">${icon("chat")}Gửi đơn ngay</button></div>`;
+  $("checkout").classList.toggle("is-step1",CO.step===1);
+}
+function rerenderShip(focusSel){
+  const body=$("drawerBody"), top=body.scrollTop; body.innerHTML=shipForm(); body.scrollTop=top;
+  if(focusSel) body.querySelector(focusSel)?.focus({preventScroll:true});
+}
+function goStep(n){
+  if(n>=2&&!selectedItems().length){ CO.step=1; renderDrawer(); $("cSelErr").classList.add("show"); $("drawerBody").querySelector("[data-sel]:not(:disabled)")?.focus(); return; }
+  if(n===3){ CO.err=shipErrors(); const first=Object.keys(CO.err)[0];
+    if(first){ rerenderShip(); const el=$("drawerBody").querySelector(`[aria-describedby="coErr-${first}"]`)||$("drawerBody").querySelector(`#coErr-${first}`);
+      el?.scrollIntoView({block:"center",behavior:reduceMotion?"auto":"smooth"}); if(el?.focus) el.focus({preventScroll:true}); return; } }
+  CO.step=n; if(n===2) $("drawerBody").innerHTML="";                   // build the form fresh when arriving
+  renderDrawer(); $("drawerBody").scrollTop=0;
+  (n===1?$("drawerBody").querySelector("#selAll"):$("drawerBody").querySelector(".co-h"))?.focus({preventScroll:true});
+}
 $("checkout").addEventListener("submit",e=>{
   e.preventDefault();
-  const items=selectedItems();
-  if(!items.length){ $("cSelErr").classList.add("show"); $("drawerBody").scrollTop=0; $("drawerBody").querySelector("[data-sel]:not(:disabled)")?.focus(); return; }
-  const lines=items.map(x=>{ const p=byId(x.id); return `• ${p.full} × ${x.qty} – ${vnd(p.price*x.qty)}${p.size.length?` (${p.size.join("×")} cm)`:""}${x.msg?`\n  Thiệp: “${x.msg}”`:""}`; });
-  const note=$("cNote").value.trim();
-  openSend([`ĐƠN HOA – ${SHOP_NAME}`,...lines,`Tạm tính: ${totalText()}`,note&&`Lời nhắn: ${note}`].filter(Boolean).join("\n"),"Gửi đơn cho tiệm");
+  if(CO.step<3) return goStep(CO.step+1);                            // Enter in a field also moves on
+  openSend(orderText(),"Gửi đơn cho tiệm");
+});
+$("coActions").addEventListener("click",e=>{ const b=e.target.closest("[data-go]"); if(b) goStep(+b.dataset.go); });
+$("drawerBody").addEventListener("click",e=>{
+  const m=e.target.closest("[data-ship-mode]"), d=e.target.closest("[data-ship-day]"), t=e.target.closest("[data-ship-slot]"); if(!m&&!d&&!t) return;
+  const s=CO.ship;
+  if(m){ s.mode=m.dataset.shipMode; ["name","phone","addr"].forEach(k=>delete CO.err[k]); }
+  if(d){ s.day=d.dataset.shipDay; delete CO.err.day; const sl=DELIVERY_SLOTS.find(x=>slotText(x)===s.slot); if(sl&&!slotOpen(sl,s.day)) s.slot=""; }
+  if(t){ s.slot=t.dataset.shipSlot; delete CO.err.slot; }
+  saveShip(); rerenderShip(m?`[data-ship-mode="${s.mode}"]`:d?`[data-ship-day="${s.day}"]`:`[data-ship-slot="${s.slot}"]`);
+});
+$("drawerBody").addEventListener("input",e=>{
+  const k=e.target.dataset.ship; if(!k||k==="day") return;
+  CO.ship[k]=e.target.type==="checkbox"?e.target.checked:e.target.value; saveShip();
+  if(CO.err[k]){ delete CO.err[k]; e.target.setAttribute("aria-invalid","false"); $(`coErr-${k}`)?.classList.remove("show"); }
+});
+$("drawerBody").addEventListener("change",e=>{                      // the date box: act once a whole date is chosen
+  if(e.target.dataset.ship!=="day") return;
+  const v=e.target.value; if(!v||v<isoDay(0)) return;
+  CO.ship.day=v; delete CO.err.day; const sl=DELIVERY_SLOTS.find(x=>slotText(x)===CO.ship.slot); if(sl&&!slotOpen(sl,v)) CO.ship.slot="";
+  saveShip(); rerenderShip('[data-ship="day"]');
 });
 
 /* ---------- Seasonal effects: Christmas ----------

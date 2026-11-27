@@ -50,7 +50,11 @@ if (data) {
     const src = p.images.map(id => path.join(CACHE, `${id}.src`))[0];
     if (!src || !(await exists(src))) continue;
     try {
-      await sharp(await readFile(src)).rotate().resize(1200, 630, { fit: "cover", position: "attention" }).jpeg({ quality: 82, mozjpeg: true })
+      // the whole bouquet (portrait photos are not cropped) on a soft, blurred copy of the same photo
+      const buf = await readFile(src);
+      const bg = await sharp(buf).rotate().resize(1200, 630, { fit: "cover" }).blur(28).modulate({ brightness: 1.06 }).toBuffer();
+      const fg = await sharp(buf).rotate().resize(1200, 630, { fit: "inside" }).toBuffer();
+      await sharp(bg).composite([{ input: fg, gravity: "center" }]).jpeg({ quality: 82, mozjpeg: true })
         .toFile(path.join(SITE_DIR, "img/og", `${p.id}.jpg`));
       ogFor[p.id] = `${SITE}img/og/${p.id}.jpg`;
     } catch (e) { console.log(`  ✗ ảnh chia sẻ ${p.id}: ${e.message}`); }
