@@ -55,9 +55,4 @@ function plain(text) { // bỏ dấu, chữ thường: "Có" -> "co"
 
 /* Chạy thử trong trình soạn Apps Script (chọn hàm kiemTra → ▶ Chạy) khi web không hiện sản phẩm:
    xem tên các tab, tên tab trong code và số sản phẩm đọc được trong "Nhật ký thực thi". */
-function kiemTra() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  Logger.log('Các tab đang có: ' + ss.getSheets().map(function (s) { return '[' + s.getName() + ']'; }).join(' '));
-  Logger.log('Tên tab trong code: [' + TABS.products.name + ']');
-  Logger.log('Số sản phẩm đọc được: ' + readTab(TABS.products).length);
-}
+
