@@ -349,6 +349,11 @@ footer b{font-family:var(--font-brand);font-size:2rem;color:var(--color-primary)
 .thumbs .play .icon{width:18px;height:18px;fill:#fff}
 .info{padding:var(--space-3) var(--space-4) var(--space-6);display:flex;flex-direction:column;gap:var(--space-3)}
 .tags{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+/* price on the left, share button on the right, on one line */
+.price-row{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3)}
+.share-btn{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 var(--space-3);border-radius:999px;border:1.5px solid var(--color-border);background:var(--color-surface);font-size:.86rem;font-weight:600;color:var(--color-primary);transition:border-color var(--dur-fast),background var(--dur-fast)}
+.share-btn:hover{border-color:var(--color-primary);background:var(--color-blush-soft)}
+.share-btn .icon{width:18px;height:18px}
 .tag{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:600;padding:4px 12px;border-radius:999px;background:var(--color-sand-soft);color:var(--color-fg)}
 .tag.ok{background:var(--color-olive-soft);color:var(--color-olive)}
 .tag.ok::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
@@ -419,7 +424,7 @@ footer b{font-family:var(--font-brand);font-size:2rem;color:var(--color-primary)
 .send-list{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2)}
 .send-box textarea{width:100%;border:1.5px solid var(--color-border);border-radius:var(--radius-s);background:var(--color-surface);padding:12px;font-size:.85rem;resize:vertical}
 @media (min-width:600px){.send{align-items:center;padding:var(--space-4)}.send-box{border-radius:var(--radius-l)}}
-.toast{position:fixed;left:50%;bottom:calc(var(--bottom-nav-h) + 16px + env(safe-area-inset-bottom));z-index:60;transform:translate(-50%,16px);opacity:0;visibility:hidden;background:var(--color-fg);color:var(--color-bg);padding:12px 18px;border-radius:var(--radius-s);font-size:.92rem;max-width:calc(100% - 32px);text-align:center;transition:opacity var(--dur-base),transform var(--dur-base) var(--ease-out),visibility var(--dur-base)}
+.toast{overflow-wrap:anywhere;position:fixed;left:50%;bottom:calc(var(--bottom-nav-h) + 16px + env(safe-area-inset-bottom));z-index:60;transform:translate(-50%,16px);opacity:0;visibility:hidden;background:var(--color-fg);color:var(--color-bg);padding:12px 18px;border-radius:var(--radius-s);font-size:.92rem;max-width:calc(100% - 32px);text-align:center;transition:opacity var(--dur-base),transform var(--dur-base) var(--ease-out),visibility var(--dur-base)}
 .toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
 
 /* ---------- Breakpoints (mobile-first) ---------- */
@@ -472,6 +477,7 @@ footer b{font-family:var(--font-brand);font-size:2rem;color:var(--color-primary)
   .sheet{left:50%;top:50%;bottom:auto;width:min(1000px,calc(100% - 48px));max-height:calc(100vh - 48px);border-radius:var(--radius-l);transform:translate(-50%,-46%);opacity:0;transition:transform var(--dur-base) var(--ease-out),opacity var(--dur-base),visibility var(--dur-base)}
   .sheet.on{transform:translate(-50%,-50%);opacity:1}
   .grab{display:none}
+  #sheet .tags{padding-right:52px}   /* leaves room for the close button */
   .detail-grid{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}
   .gallery{padding:var(--space-4)}
   .stage{aspect-ratio:4/5}
@@ -636,6 +642,7 @@ html.season-noel .noel-trees{display:block}
   <symbol id="i-threads" viewBox="0 0 24 24"><path d="M16.4 11.3c-.4-2.5-2-3.8-4.3-3.8-2.6 0-4.3 1.9-4.3 4.6s1.7 4.6 4.4 4.6c2.2 0 3.8-1.2 3.8-3 0-2.3-2.4-2.9-4.6-2.7-1.6.1-2.6.9-2.6 2 0 1.2 1.1 1.8 2.3 1.7 1.9-.1 3.1-1.6 3.1-4.7"/><path d="M19.6 7.6C18.1 4.6 15.4 3 12 3 6.8 3 3.5 6.7 3.5 12s3.3 9 8.5 9c3.9 0 6.9-2.1 7.9-5.6"/></symbol>
   <symbol id="i-ornament" viewBox="0 0 120 14"><path d="M0 7h44M76 7h44" stroke-width="1"/><path d="M60 2c-4 0-6 5-10 5 4 0 6 5 10 5s6-5 10-5c-4 0-6-5-10-5Z" stroke-width="1.2"/><circle cx="48" cy="7" r="1.3" fill="currentColor"/><circle cx="72" cy="7" r="1.3" fill="currentColor"/></symbol>
   <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/><path d="M2 3h3l2.4 11.4a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.5L21.5 7H6"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></symbol>
   <symbol id="i-expand" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></symbol>
   <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2l2-3h6l2 3h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><circle cx="12" cy="13" r="4"/></symbol>
 </svg>
@@ -785,7 +792,10 @@ html.season-noel .noel-trees{display:block}
     <div class="info">
       <div class="tags" id="dTags"></div>
       <h2 id="dName"></h2>
-      <div class="price" id="dPrice"></div>
+      <div class="price-row">
+        <div class="price" id="dPrice"></div>
+        <button type="button" class="share-btn" id="dShare"><svg class="icon"><use href="#i-share"/></svg>Chia sẻ</button>
+      </div>
       <p class="desc" id="dDesc"></p>
       <div class="specs" id="dSpecs"></div>
       <div class="qty-row" id="dQtyRow">
@@ -972,32 +982,24 @@ function setImg(img, media, w, fallback){
 }
 
 /* ---------- Google Sheet ---------- */
-/* One request returns every tab. The last good copy is kept in the browser, used only if the request fails. */
+/* One request returns every tab. The last good copy is kept in the browser: a returning visitor sees it
+   at once while the new data loads in the background, and it is also used if the request fails. */
 const DATA_CACHE="oomai_data";
-let dataRequest=null;
-function fetchData(){
-  return dataRequest??=(async()=>{
-    const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),20000);
-    try{
-      const r=await fetch(API_URL,{cache:"no-store",signal:ctl.signal});
-      if(!r.ok) throw new Error("HTTP "+r.status);
-      const d=await r.json();
-      if(!d.ok||!d.products?.length) throw new Error("Dữ liệu trống");
-      try{ localStorage.setItem(DATA_CACHE,JSON.stringify(d)); }catch{}
-      return d;
-    }catch(e){
-      console.error("Không tải được dữ liệu:",e);
-      try{ const old=JSON.parse(localStorage.getItem(DATA_CACHE)); if(old?.products?.length) return old; }catch{}
-      return null;
-    }finally{ clearTimeout(timer); }
-  })();
+const CACHE_DAYS=7;                  // older copies are not shown before the fresh data arrives
+function readCache(){ try{ const d=JSON.parse(localStorage.getItem(DATA_CACHE)); return d?.products?.length?d:null; }catch{ return null; } }
+function cacheIsRecent(){ try{ const at=Number(localStorage.getItem(DATA_CACHE+"_at")); return at>0&&Date.now()-at<CACHE_DAYS*864e5; }catch{ return false; } }
+async function fetchFresh(){
+  const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),20000);
+  try{
+    const r=await fetch(API_URL,{cache:"no-store",signal:ctl.signal});
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    const d=await r.json();
+    if(!d.ok||!d.products?.length) throw new Error("Dữ liệu trống");
+    try{ localStorage.setItem(DATA_CACHE,JSON.stringify(d)); localStorage.setItem(DATA_CACHE+"_at",Date.now()); }catch{}
+    return d;
+  }catch(e){ console.error("Không tải được dữ liệu:",e); return null; }
+  finally{ clearTimeout(timer); }
 }
-async function load(){
-  if(!API_URL) return { rows:MOCK, src:"mock" };
-  const d=await fetchData();
-  return d?{ rows:d.products, src:"sheet" }:{ rows:MOCK, src:"error" };
-}
-const loadFeedback=async()=>(API_URL&&(await fetchData())?.feedback)||[];
 
 /* ---------- Helpers ---------- */
 const $=id=>document.getElementById(id);
@@ -1122,7 +1124,6 @@ function smoothScrollTo(target){
 /* ---------- Promo banners (tab Banner, fallback: featured products) ---------- */
 const B={ list:[], idx:0, timer:null };
 const smallScreen=matchMedia("(max-width:599px)");
-const loadBanners=async()=>(API_URL&&(await fetchData())?.banners)||[];
 const MONTHS={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
 function parseDay(s){
   s=String(s||"").trim(); if(!s) return null; let m;
@@ -1451,19 +1452,24 @@ function lockScroll(on){ document.body.style.overflow=on?"hidden":""; }
 function openOverlay(el){ S.lastFocus=S.lastFocus||document.activeElement; $("scrim").classList.add("on"); el.classList.add("on"); el.setAttribute("aria-hidden","false"); lockScroll(true); setTimeout(()=>el.querySelector("[data-close]")?.focus(),reduceMotion?0:60); }
 function closeOverlay(el){ el.classList.remove("on"); el.setAttribute("aria-hidden","true"); if(!document.querySelector(".sheet.on,.drawer.on")){ $("scrim").classList.remove("on"); lockScroll(false); S.lastFocus?.focus?.(); S.lastFocus=null; } }
 
+/* price, stock tag, quantity and main button of the open bouquet */
+function syncDetailStatus(p){
+  const off=p.status==="soldout";
+  $("dPrice").textContent=vnd(p.price);
+  $("dTags").innerHTML=p.cats.map(c=>`<span class="tag">${esc(c)}</span>`).join("")+`<span class="tag ${off?"no":"ok"}">${off?"Hết hàng":"Còn hàng"}</span>`;
+  S.qty=Math.max(1,Math.min(S.qty,off?1:maxQty(p))); $("dQty").textContent=S.qty;
+  $("dQtyRow").hidden=off;
+  $("dAdd").innerHTML=off?`${icon("chat")}Liên hệ đặt làm`:`${icon("bag")}Thêm vào giỏ`;
+}
 function openDetail(id){
   const p=byId(id); if(!p){ return; }
   if($("drawer").classList.contains("on")) closeOverlay($("drawer"));
   S.cur=p; S.idx=0; S.qty=1;
   $("dName").innerHTML=nameHTML(p);
-  $("dPrice").textContent=vnd(p.price);
   $("dDesc").textContent=p.desc;
-  const off=p.status==="soldout";
-  $("dTags").innerHTML=p.cats.map(c=>`<span class="tag">${esc(c)}</span>`).join("")+`<span class="tag ${off?"no":"ok"}">${off?"Hết hàng":"Còn hàng"}</span>`;
   $("dSpecs").innerHTML=(p.size.length?`<div class="spec">${icon("ruler")}<div><small>Kích thước</small>${esc(p.size.join(" × "))} cm</div></div>`:"")+`<div class="spec">${icon("leaf")}<div><small>Chất liệu</small>Hoa lụa / hoa khô</div></div>`;
-  $("dQty").textContent="1"; $("dMsg").value="";
-  $("dQtyRow").hidden=off;
-  $("dAdd").innerHTML=off?`${icon("chat")}Liên hệ đặt làm`:`${icon("bag")}Thêm vào giỏ`;
+  $("dMsg").value="";
+  syncDetailStatus(p);
   syncDetailFav();
   $("thumbs").innerHTML=p.media.length>1?p.media.map((m,i)=>`<button type="button" data-i="${i}" aria-label="${m.video?"Video":"Ảnh"} ${i+1} trên ${p.media.length}"><img alt="">${m.video?`<span class="play">${icon("play")}</span>`:""}</button>`).join(""):"";
   $("thumbs").querySelectorAll("button").forEach(b=>setImg(b.querySelector("img"),p.media[+b.dataset.i],160,p.art));
@@ -1747,6 +1753,16 @@ stageEl.addEventListener("touchcancel",()=>{ tx=pan=pinch=tapStart=null; });
 $("dMinus").addEventListener("click",()=>{ S.qty=Math.max(1,S.qty-1); $("dQty").textContent=S.qty; });
 $("dPlus").addEventListener("click",()=>{ const max=S.cur?maxQty(S.cur):99; if(S.qty>=max) return toast(`Tiệm chỉ còn ${max} bó mẫu này`); S.qty++; $("dQty").textContent=S.qty; });
 $("dFav").addEventListener("click",()=>S.cur&&toggleFav(S.cur.id));
+/* share the open bouquet: the phone's share sheet, or copy the link where that is not available */
+$("dShare").addEventListener("click",async()=>{
+  const p=S.cur; if(!p) return;
+  const url=`${location.origin==="null"?"file://":location.origin}${location.pathname}#hoa/${p.id}`;
+  if(navigator.share){
+    try{ await navigator.share({ title:`${p.name} · ${SHOP_NAME}`, text:`${p.full} – ${vnd(p.price)} tại tiệm hoa ${SHOP_NAME}`, url }); return; }
+    catch(e){ if(e.name==="AbortError") return; }              // closed the share sheet: nothing else to do
+  }
+  toast(await copy(url)?"Đã sao chép link mẫu hoa – dán vào đâu cũng được":`Link mẫu hoa: ${url}`);
+});
 $("dAdd").addEventListener("click",()=>{ if(!S.cur) return; if(S.cur.status==="soldout") return customOrder(S.cur.id); addToCart(S.cur.id,S.qty,$("dMsg").value.trim()); });
 
 $("tabCart").addEventListener("click",()=>{ S.tab="cart"; renderDrawer(); });
@@ -1986,25 +2002,58 @@ function startNewYear(date=newYearDay()){
 }
 
 /* ---------- Init ---------- */
+let shown=null;                      // the data currently on screen
+/* draws (or updates) only the parts whose data changed */
+function showData(d,src){
+  const changed=k=>!shown||JSON.stringify(shown[k])!==JSON.stringify(d[k]);
+  const products=changed("products"), banners=changed("banners"), feedback=changed("feedback"), first=!shown;
+  if(products){
+    S.all=d.products.map(toProduct).filter(p=>p.status!=="hidden");
+    const seen={}; S.all.forEach(p=>{ if(seen[p.id]) p.id+=`-${++seen[p.id]}`; else seen[p.id]=1; });
+    if(src==="sheet"){               // never empty the cart because of sample data shown after an error
+      S.cart=S.cart.filter(x=>byId(x.id)); S.fav=S.fav.filter(byId);
+      S.cart.forEach(x=>{ const p=byId(x.id); x.sel=!!x.sel&&p.status!=="soldout"; if(p.status!=="soldout") x.qty=Math.max(1,Math.min(x.qty,maxQty(p))); });
+      store.set("oomai_cart",S.cart); store.set("oomai_fav",S.fav);
+    }
+    if(S.cat!=="Tất cả"&&!S.all.some(p=>p.cats.includes(S.cat))) S.cat="Tất cả";
+    renderFeatured(); renderChips(); renderGrid(); syncBadges();
+    if(S.cur&&byId(S.cur.id)){ S.cur=byId(S.cur.id); syncDetailStatus(S.cur); }   // a detail view is open
+    if($("drawer").classList.contains("on")) renderDrawer();
+  }
+  if(products||banners){ B.list=buildBanners(d.banners||[]); renderBanners(); }
+  if(feedback&&!$("lightbox").classList.contains("on")){
+    $("masonry").innerHTML=""; M.list=toMoments(d.feedback||[]); M.shown=Math.min(M.list.length,MOMENTS_PAGE); M.shownRendered=0; renderMoments();
+  }
+  if(first){
+    const rows=d.banners||[], tet=tetSeason(rows);
+    if(tet) startTet(tet); else if(noelActive(rows)) startNoel(); else if(newYearActive(rows)) startNewYear();
+  }
+  shown=d;
+}
 (async()=>{
   renderContact();
   $("yr").textContent=new Date().getFullYear();
   syncBadges(); renderSkeleton();
-
-  const [{rows,src},fbRows,bnRows]=await Promise.all([load(),loadFeedback(),loadBanners()]);
-  S.all=rows.map(toProduct).filter(p=>p.status!=="hidden");
-  const seen={}; S.all.forEach(p=>{ if(seen[p.id]) p.id+=`-${++seen[p.id]}`; else seen[p.id]=1; });
-  S.cart=S.cart.filter(x=>byId(x.id)); S.fav=S.fav.filter(byId);
-  S.cart.forEach(x=>{ const p=byId(x.id); x.sel=!!x.sel&&p.status!=="soldout"; if(p.status!=="soldout") x.qty=Math.max(1,Math.min(x.qty,maxQty(p))); });
-  store.set("oomai_cart",S.cart); store.set("oomai_fav",S.fav);
-  if(src!=="sheet") $("banner").innerHTML=`<div class="banner" role="status">${icon("alert")}<span>${src==="error"?"Tạm thời chưa tải được danh sách hoa. Bạn thử tải lại trang, hoặc nhắn Zalo cho tiệm để xem mẫu nhé.":"Chưa cấu hình API_URL – đang hiển thị dữ liệu mẫu."}</span></div>`;
-  renderFeatured(); renderChips(); renderGrid(); syncBadges();
-  B.list=buildBanners(bnRows); renderBanners();
-  const tet=tetSeason(bnRows);
-  if(tet) startTet(tet); else if(noelActive(bnRows)) startNoel(); else if(newYearActive(bnRows)) startNewYear();
-  M.list=toMoments(fbRows); M.shown=Math.min(M.list.length,MOMENTS_PAGE); M.shownRendered=0; renderMoments();
-  if(location.hash==="#moments"&&M.list.length) $("moments").scrollIntoView();
-  route();
+  let jumped=false;
+  const openFromAddress=()=>{
+    if(!jumped&&location.hash==="#moments"&&M.list.length){ jumped=true; $("moments").scrollIntoView(); }
+    route();
+  };
+  const request=API_URL?fetchFresh():Promise.resolve(null);
+  const saved=API_URL&&cacheIsRecent()?readCache():null;
+  if(saved){
+    showData(saved,"sheet");
+    const wanted=location.hash.match(/^#hoa\/(.+)$/);
+    if(!wanted||byId(decodeURIComponent(wanted[1]))) openFromAddress();   // a brand new bouquet waits for fresh data
+  }
+  const fresh=await request;
+  if(fresh) showData(fresh,"sheet");
+  else if(!saved){
+    const old=readCache(), src=old?"sheet":API_URL?"error":"mock";
+    showData(old||{ products:MOCK, feedback:[], banners:[] },src);
+    if(src!=="sheet") $("banner").innerHTML=`<div class="banner" role="status">${icon("alert")}<span>${src==="error"?"Tạm thời chưa tải được danh sách hoa. Bạn thử tải lại trang, hoặc nhắn Zalo cho tiệm để xem mẫu nhé.":"Chưa cấu hình API_URL – đang hiển thị dữ liệu mẫu."}</span></div>`;
+  }
+  openFromAddress();
 })();
 </script>
 </body>
