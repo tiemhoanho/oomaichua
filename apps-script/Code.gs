@@ -56,3 +56,109 @@ function plain(text) { // bỏ dấu, chữ thường: "Có" -> "co"
 /* Chạy thử trong trình soạn Apps Script (chọn hàm kiemTra → ▶ Chạy) khi web không hiện sản phẩm:
    xem tên các tab, tên tab trong code và số sản phẩm đọc được trong "Nhật ký thực thi". */
 
+/* =====================================================================
+   NHẬN ĐƠN HOA TỪ WEB → ghi vào tab "Don_Hang" + nhắn Telegram (và/hoặc email) cho tiệm.
+   Tab Don_Hang KHÔNG có trong TABS ở trên nên SĐT, địa chỉ của khách không bao giờ bị đưa ra web.
+
+   Cài đặt một lần (Apps Script → ⚙️ Cài đặt dự án → Thuộc tính tập lệnh → Thêm thuộc tính):
+     TELEGRAM_TOKEN    mã bot lấy từ @BotFather trên Telegram (không dán mã này vào code: repo đang công khai)
+     TELEGRAM_CHAT_ID  chạy hàm layTelegramChatId bên dưới để lấy (sau khi đã nhắn cho bot một câu bất kỳ)
+     THONG_BAO_EMAIL   (tuỳ chọn) email nhận thông báo đơn mới
+   Thử: chọn hàm thuGuiThongBao → ▶ Chạy. Có tin nhắn là xong.
+   ===================================================================== */
+var ORDER_TAB = 'Don_Hang';
+var ORDER_HEADERS = ['Thoi_Gian', 'Ma_Don', 'Trang_Thai', 'Mau_Hoa', 'Tam_Tinh', 'Hinh_Thuc', 'Ngay_Nhan', 'Khung_Gio',
+                     'Nguoi_Nhan', 'SDT', 'Dia_Chi', 'Giau_Ten', 'Loi_Nhan', 'Noi_Dung_Day_Du'];
+var ORDER_LIMIT = 20;            // tối đa 20 đơn mỗi 10 phút (chặn ai đó gửi đơn rác liên tục)
+
+function doPost(e) {
+  var out = function (o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); };
+  try {
+    var body = e && e.postData && e.postData.contents || '';
+    if (body.length > 8000) return out({ ok: false, error: 'too_big' });
+    var o = JSON.parse(body);
+    if (o.action !== 'order') return out({ ok: false, error: 'unknown_action' });
+    return out(saveOrder(o));
+  } catch (err) {
+    console.error(err);
+    return out({ ok: false, error: 'server' });
+  }
+}
+
+function saveOrder(o) {
+  var id = String(o.ma_don || '');
+  if (!/^OM-\d{6}-[A-Z0-9]{4}$/.test(id)) return { ok: false, error: 'bad_id' };
+  var cache = CacheService.getScriptCache();
+  if (cache.get('order_' + id)) return { ok: true, ma_don: id, duplicate: true };     // bấm gửi 2 lần → chỉ ghi 1 dòng
+  var count = Number(cache.get('order_count') || 0);
+  if (count >= ORDER_LIMIT) return { ok: false, error: 'busy' };
+
+  var s = o.ship || {}, items = Array.isArray(o.items) ? o.items.slice(0, 20) : [];
+  if (!items.length) return { ok: false, error: 'no_items' };
+  var giao = s.mode !== 'tiem';
+  var cut = function (v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, n); };
+  var phone = cut(s.phone, 20);
+  if (giao && (!cut(s.name, 60) || !/^(0\d{9}|\+84\d{9})$/.test(phone.replace(/[\s.\-()]/g, '')) || cut(s.addr, 200).length < 6)) return { ok: false, error: 'bad_ship' };
+
+  // giá tính lại theo Sheet (không tin số tiền trình duyệt gửi lên)
+  var prices = {};
+  readTab(TABS.products).forEach(function (p) { prices[slugify(p.ma || plainName(p.ten_mau))] = { name: p.ten_mau, price: parseInt(String(p.gia).replace(/\D/g, ''), 10) || 0 }; });
+  var total = 0, lines = items.map(function (x) {
+    var qty = Math.max(1, Math.min(99, parseInt(x.qty, 10) || 1)), p = prices[String(x.id)];
+    if (p) total += p.price * qty;
+    return '• ' + (p ? p.name : cut(x.name, 80) + ' (không khớp Sheet)') + ' × ' + qty + (p ? ' – ' + money(p.price * qty) : '') + (x.msg ? '\n  Thiệp: “' + cut(x.msg, 160) + '”' : '');
+  });
+
+  var row = [new Date(), id, 'Mới', lines.join('\n'), total, giao ? 'Giao tận nơi' : 'Nhận tại tiệm', vnDay(cut(s.day, 10)), cut(s.slot, 20),
+             giao ? cut(s.name, 60) : '', giao ? phone : '', giao ? cut(s.addr, 200) : '', s.anon ? 'Có' : '', cut(s.note, 300), cut(o.text, 3000)]
+    .map(function (v) { return typeof v === 'string' && /^[=+\-@]/.test(v) ? "'" + v : v; });   // không cho chạy công thức
+
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    var sh = orderSheet();
+    sh.appendRow(row);
+  } finally { lock.releaseLock(); }
+  cache.put('order_' + id, '1', 21600);
+  cache.put('order_count', String(count + 1), 600);
+
+  notify('🌸 ĐƠN MỚI ' + id + '\n' + lines.join('\n') + '\nTạm tính (theo Sheet): ' + money(total) +
+         '\n' + (giao ? '🚚 Giao: ' + cut(s.name, 60) + ' – ' + phone + '\n📍 ' + cut(s.addr, 200) : '🏠 Nhận tại tiệm') +
+         '\n📅 ' + vnDay(cut(s.day, 10)) + ' · ' + cut(s.slot, 20) + (s.anon ? '\n🎁 Giấu tên người tặng' : '') + (s.note ? '\n✏️ ' + cut(s.note, 300) : ''));
+  return { ok: true, ma_don: id };
+}
+
+function orderSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName(ORDER_TAB);
+  if (!sh) {
+    sh = ss.insertSheet(ORDER_TAB);
+    sh.appendRow(ORDER_HEADERS); sh.setFrozenRows(1); sh.getRange(1, 1, 1, ORDER_HEADERS.length).setFontWeight('bold');
+    sh.getRange('A:A').setNumberFormat('dd/MM/yyyy HH:mm'); sh.getRange('E:E').setNumberFormat('#,##0" ₫"');
+    var rule = SpreadsheetApp.newDataValidation().requireValueInList(['Mới', 'Đã xác nhận', 'Đã giao', 'Huỷ'], true).build();
+    sh.getRange('C2:C').setDataValidation(rule);
+  }
+  return sh;
+}
+
+function notify(text) {
+  var p = PropertiesService.getScriptProperties(), token = p.getProperty('TELEGRAM_TOKEN'), chat = p.getProperty('TELEGRAM_CHAT_ID'), mail = p.getProperty('THONG_BAO_EMAIL');
+  try {
+    if (token && chat) UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/sendMessage',
+      { method: 'post', contentType: 'application/json', payload: JSON.stringify({ chat_id: chat, text: text.slice(0, 4000) }), muteHttpExceptions: true });
+  } catch (err) { console.error('Telegram: ' + err); }
+  try { if (mail) MailApp.sendEmail(mail, text.split('\n')[0], text); } catch (err) { console.error('Email: ' + err); }
+}
+
+function slugify(s) { return plain(s).replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+function plainName(full) { var m = String(full || '').match(/^(.*?)\s*\(([^)]+)\)\s*$/); return m ? m[1] : full; }
+function vnDay(s) { var m = String(s).match(/^(\d{4})-(\d\d)-(\d\d)$/); return m ? m[3] + '/' + m[2] + '/' + m[1] : s; }   // 2026-11-28 → 28/11/2026
+function money(n) { return n > 0 ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' ₫' : 'Liên hệ'; }
+
+/* Chạy tay trong trình soạn Apps Script */
+function layTelegramChatId() {   // nhắn cho bot một câu trước, rồi chạy hàm này: chat id hiện trong Nhật ký thực thi
+  var token = PropertiesService.getScriptProperties().getProperty('TELEGRAM_TOKEN');
+  if (!token) { Logger.log('Chưa có TELEGRAM_TOKEN trong Thuộc tính tập lệnh'); return; }
+  var r = JSON.parse(UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/getUpdates').getContentText());
+  (r.result || []).forEach(function (u) { var c = (u.message || u.channel_post || {}).chat; if (c) Logger.log('TELEGRAM_CHAT_ID = ' + c.id + '   (' + (c.title || c.first_name || '') + ')'); });
+  if (!(r.result || []).length) Logger.log('Chưa thấy tin nhắn nào. Mở Telegram, nhắn cho bot một câu rồi chạy lại.');
+}
+function thuGuiThongBao() { notify('🌸 Thử thông báo từ web oomaichua – nếu bạn đọc được dòng này là đã cài xong!'); orderSheet(); Logger.log('Đã gửi thử và tạo tab ' + ORDER_TAB); }

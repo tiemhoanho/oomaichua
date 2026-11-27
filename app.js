@@ -77,6 +77,7 @@ const DELIVERY_NOTE = "Giao trong khu vực Hà Tĩnh · phí giao từ 20.000đ
 const PICKUP_NOTE   = `Tiệm mở cửa ${CONTACT.hours}. Tiệm sẽ nhắn bạn địa chỉ và giờ hẹn lấy hoa.`;
 const DELIVERY_SLOTS = [[8,11],[11,14],[14,18],[18,21]];   // khung giờ nhận hoa [từ giờ, đến giờ]
 const PREP_HOURS = 1;                // cần ít nhất 1 giờ trước khi hết khung giờ để kịp chuẩn bị
+const ORDER_LOG = true;              // ghi mỗi đơn vào tab Don_Hang (qua Apps Script) và báo Telegram cho tiệm
 
 /* ---------- Illustrated fallback image ---------- */
 function art(p){
@@ -714,7 +715,7 @@ function copyNotice(ok){
 }
 async function openSend(text,title){
   O.text=text; O.lastFocus=document.activeElement;
-  $("sendTitle").textContent=title; $("sendText").value=text; $("sendNote").textContent="";
+  $("sendTitle").textContent=title; $("sendText").value=text; $("sendNote").textContent=""; $("sendLog").textContent="";
   $("sendList").innerHTML=sendChannels().map(c=>`<a class="btn btn-outline" href="${esc(c.href)}" target="_blank" rel="noopener">${icon(c.icon)}${c.label}</a>`).join("");
   $("send").classList.add("on"); $("send").setAttribute("aria-hidden","false"); lockScroll(true);
   setTimeout(()=>$("sendClose").focus(),reduceMotion?0:60);
@@ -979,7 +980,7 @@ function shipErrors(){
 }
 function orderText(){
   const s=CO.ship, lines=selectedItems().map(x=>{ const p=byId(x.id); return `• ${p.full} × ${x.qty} – ${vnd(p.price*x.qty)}${p.size.length?` (${p.size.join("×")} cm)`:""}${x.msg?`\n  Thiệp: “${x.msg}”`:""}`; });
-  return [`ĐƠN HOA – ${SHOP_NAME}`,...lines,`Tạm tính: ${totalText()}`,"",
+  return [`ĐƠN HOA – ${SHOP_NAME}`,CO.orderId?`Mã đơn: ${CO.orderId}`:null,...lines,`Tạm tính: ${totalText()}`,"",
     s.mode==="giao"?"Hình thức: Giao tận nơi (tiệm báo phí giao)":"Hình thức: Nhận tại tiệm",
     `Ngày nhận: ${dayText(s.day)} · ${s.slot}`,
     s.mode==="giao"?`Người nhận: ${s.name.trim()} – ${s.phone.trim()}`:null,
@@ -1044,6 +1045,7 @@ function goStep(n){
   if(n===3){ CO.err=shipErrors(); const first=Object.keys(CO.err)[0];
     if(first){ rerenderShip(); const el=$("drawerBody").querySelector(`[aria-describedby="coErr-${first}"]`)||$("drawerBody").querySelector(`#coErr-${first}`);
       el?.scrollIntoView({block:"center",behavior:reduceMotion?"auto":"smooth"}); if(el?.focus) el.focus({preventScroll:true}); return; } }
+  if(n===3) CO.orderId=newOrderId();                                   // a new code for each review (sending twice keeps it)
   CO.step=n; if(n===2) $("drawerBody").innerHTML="";                   // build the form fresh when arriving
   renderDrawer(); $("drawerBody").scrollTop=0;
   (n===1?$("drawerBody").querySelector("#selAll"):$("drawerBody").querySelector(".co-h"))?.focus({preventScroll:true});
@@ -1052,7 +1054,25 @@ $("checkout").addEventListener("submit",e=>{
   e.preventDefault();
   if(CO.step<3) return goStep(CO.step+1);                            // Enter in a field also moves on
   openSend(orderText(),"Gửi đơn cho tiệm");
+  logOrder();
 });
+/* order code the shop sees both in the chat message and in the Don_Hang tab, e.g. OM-261127-4F2K */
+function newOrderId(){
+  const d=new Date(), abc="ABCDEFGHJKLMNPQRSTUVWXYZ23456789", r=crypto.getRandomValues(new Uint8Array(4));
+  return `OM-${String(d.getFullYear()).slice(2)}${pad2(d.getMonth()+1)}${pad2(d.getDate())}-${[...r].map(b=>abc[b%abc.length]).join("")}`;
+}
+/* the copy-and-paste into Zalo stays the main way; this only records the order and pings the shop.
+   It fails silently (e.g. Apps Script not updated yet): the customer still sends the message as before. */
+async function logOrder(){
+  if(!ORDER_LOG||!API_URL||!CO.orderId) return;
+  const id=CO.orderId, payload={ action:"order", ma_don:id, text:orderText(), ship:CO.ship,
+    items:selectedItems().map(x=>({ id:x.id, name:byId(x.id)?.full, qty:x.qty, msg:x.msg||"" })) };
+  try{
+    const r=await fetch(API_URL,{ method:"POST", body:JSON.stringify(payload), keepalive:true });   // text/plain: no CORS preflight
+    const d=await r.json();
+    if(d.ok&&d.ma_don===id&&$("send").classList.contains("on")) $("sendLog").textContent=`✓ Tiệm đã nhận đơn ${id} trên hệ thống. Bạn vẫn nhắn tiệm để được xác nhận nhé.`;
+  }catch(e){ console.warn("Chưa ghi được đơn vào Sheet:",e); }
+}
 $("coActions").addEventListener("click",e=>{ const b=e.target.closest("[data-go]"); if(b) goStep(+b.dataset.go); });
 $("drawerBody").addEventListener("click",e=>{
   const m=e.target.closest("[data-ship-mode]"), d=e.target.closest("[data-ship-day]"), t=e.target.closest("[data-ship-slot]"); if(!m&&!d&&!t) return;

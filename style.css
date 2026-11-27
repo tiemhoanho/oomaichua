@@ -427,6 +427,7 @@ footer b{font-family:var(--font-brand);font-size:2rem;color:var(--color-primary)
 .send.on{opacity:1;visibility:visible}
 .send-box{position:relative;width:100%;max-width:460px;max-height:92vh;overflow:auto;background:var(--color-bg);border-radius:var(--radius-l) var(--radius-l) 0 0;padding:var(--space-5) var(--space-4) calc(var(--space-5) + env(safe-area-inset-bottom));display:grid;gap:var(--space-3)}
 .send-box h2{font-family:var(--font-heading);font-size:1.5rem;font-weight:600;padding-right:48px;line-height:1.25}
+.send-box .send-log{color:var(--color-olive);font-weight:600}
 .send-box p{font-size:.92rem;color:var(--color-muted-fg)}
 .send-list{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2)}
 .send-box textarea{width:100%;border:1.5px solid var(--color-border);border-radius:var(--radius-s);background:var(--color-surface);padding:12px;font-size:.85rem;resize:vertical}
