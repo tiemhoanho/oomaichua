@@ -69,7 +69,7 @@ function plain(text) { // bỏ dấu, chữ thường: "Có" -> "co"
 var ORDER_TAB = 'Don_Hang';
 var ORDER_HEADERS = ['Thoi_Gian', 'Ma_Don', 'Trang_Thai', 'Mau_Hoa', 'Tam_Tinh', 'Hinh_Thuc', 'Ngay_Nhan', 'Khung_Gio',
                      'Nguoi_Nhan', 'SDT', 'Dia_Chi', 'Giau_Ten', 'Loi_Nhan', 'Noi_Dung_Day_Du',
-                     'Nguoi_Dat', 'SDT_Nguoi_Dat'];   // cột mới luôn thêm ở CUỐI để các đơn cũ không bị lệch cột
+                     'Nguoi_Dat', 'SDT_Nguoi_Dat', 'Lan_Sua'];   // cột mới luôn thêm ở CUỐI để các đơn cũ không bị lệch cột
 var ORDER_LIMIT = 20;            // tối đa 20 đơn mỗi 10 phút (chặn ai đó gửi đơn rác liên tục)
 
 function doPost(e) {
@@ -89,15 +89,16 @@ function doPost(e) {
 function saveOrder(o) {
   var id = String(o.ma_don || '');
   if (!/^OM-\d{6}-[A-Z0-9]{4}$/.test(id)) return { ok: false, error: 'bad_id' };
-  var cache = CacheService.getScriptCache();
-  if (cache.get('order_' + id)) return { ok: true, ma_don: id, duplicate: true };     // bấm gửi 2 lần → chỉ ghi 1 dòng
+  var cut = function (v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, n); };
+  var cache = CacheService.getScriptCache(), text = cut(o.text, 3000), seen = cache.get('order_' + id);
+  // bấm gửi 2 lần (cùng mã, cùng nội dung) → chỉ ghi 1 lần
+  if (seen && (!o.edit || seen === text)) return { ok: true, ma_don: id, duplicate: true };
   var count = Number(cache.get('order_count') || 0);
   if (count >= ORDER_LIMIT) return { ok: false, error: 'busy' };
 
   var s = o.ship || {}, items = Array.isArray(o.items) ? o.items.slice(0, 20) : [];
   if (!items.length) return { ok: false, error: 'no_items' };
   var giao = s.mode !== 'tiem';
-  var cut = function (v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, n); };
   var okPhone = function (v) { return /^(0\d{9}|\+84\d{9})$/.test(String(v).replace(/[\s.\-()]/g, '')); };
   // người đặt: bắt buộc với web mới (trang cũ còn trong bộ nhớ trình duyệt chưa gửi 2 ô này thì vẫn nhận)
   var buyer = cut(s.buyerName, 60), buyerPhone = cut(s.buyerPhone, 20);
@@ -115,25 +116,50 @@ function saveOrder(o) {
     if (p) total += p.price * qty;
     return '• ' + (p ? p.name : cut(x.name, 80) + ' (không khớp Sheet)') + ' × ' + qty + (p ? ' – ' + money(p.price * qty) : '') + (x.msg ? '\n  Thiệp: “' + cut(x.msg, 160) + '”' : '');
   });
+  var safe = function (v) { return typeof v === 'string' && /^[=+\-@]/.test(v) ? "'" + v : v; };   // không cho chạy công thức
+  // cột 4 → 16 (Mau_Hoa … SDT_Nguoi_Dat): phần được ghi đè khi khách sửa đơn
+  var details = [lines.join('\n'), total, giao ? 'Giao tận nơi' : 'Nhận tại tiệm', vnDay(cut(s.day, 10)), cut(s.slot, 20),
+                 giao ? name : '', giao ? phone : '', giao ? cut(s.addr, 200) : '', anon ? 'Có' : '', cut(s.note, 300), text,
+                 buyer, buyerPhone].map(safe);
 
-  var row = [new Date(), id, 'Mới', lines.join('\n'), total, giao ? 'Giao tận nơi' : 'Nhận tại tiệm', vnDay(cut(s.day, 10)), cut(s.slot, 20),
-             giao ? name : '', giao ? phone : '', giao ? cut(s.addr, 200) : '', anon ? 'Có' : '', cut(s.note, 300), cut(o.text, 3000),
-             buyer, buyerPhone]
-    .map(function (v) { return typeof v === 'string' && /^[=+\-@]/.test(v) ? "'" + v : v; });   // không cho chạy công thức
-
+  /* Khách gửi lại trong 30 phút (trang tự đánh dấu edit, cùng mã đơn): ghi đè dòng cũ – nhưng chỉ khi
+     đơn cũ còn "Mới" và cùng SĐT người đặt. Tiệm đã bắt đầu xử lý → ghi thành đơn mới, mã mới. */
+  var kind = 'new', oldId = '', oldStatus = '', edits = 0;
   var lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
-    var sh = orderSheet();
-    sh.appendRow(row);
+    var sh = orderSheet(), last = sh.getLastRow(), at = -1;
+    if (o.edit && last > 1) {
+      var ids = sh.getRange(2, 2, last - 1, 1).getValues();
+      for (var i = ids.length - 1; i >= 0; i--) if (String(ids[i][0]) === id) { at = i + 2; break; }
+    }
+    if (at > 0) {
+      var old = sh.getRange(at, 1, 1, ORDER_HEADERS.length).getValues()[0];
+      oldStatus = String(old[2]); edits = (parseInt(old[16], 10) || 1) + 1;
+      if (oldStatus === 'Mới' && digits(old[15]) === digits(buyerPhone)) {
+        sh.getRange(at, 4, 1, details.length).setValues([details]);
+        sh.getRange(at, 17).setValue(edits + ' lần · ' + Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'HH:mm dd/MM'));
+        kind = 'updated';
+      } else { kind = 'replaced'; oldId = id; id = newOrderId(); }
+    }
+    if (kind !== 'updated') sh.appendRow([new Date(), id, 'Mới'].concat(details, ['']));
   } finally { lock.releaseLock(); }
-  cache.put('order_' + id, '1', 21600);
+  cache.put('order_' + id, text, 21600);
   cache.put('order_count', String(count + 1), 600);
 
-  notify('🌸 ĐƠN MỚI ' + id + '\n' + lines.join('\n') + '\nTạm tính (theo Sheet): ' + money(total) +
+  var title = kind === 'updated' ? '✏️ ĐƠN SỬA ' + id + ' (lần ' + edits + ') – khách vừa sửa, thông tin dưới đây là bản mới nhất'
+            : kind === 'replaced' ? '✏️ ĐƠN SỬA ' + id + ' – thay cho đơn ' + oldId + ' (đơn cũ đang "' + oldStatus + '", kiểm tra lại nhé)'
+            : '🌸 ĐƠN MỚI ' + id;
+  notify(title + '\n' + lines.join('\n') + '\nTạm tính (theo Sheet): ' + money(total) +
          (buyer ? '\n👤 Người đặt: ' + buyer + ' – ' + buyerPhone : '') +
          '\n' + (giao ? '🚚 Giao: ' + (self ? 'chính người đặt' : name + ' – ' + phone) + '\n📍 ' + cut(s.addr, 200) : '🏠 Nhận tại tiệm') +
          '\n📅 ' + vnDay(cut(s.day, 10)) + ' · ' + cut(s.slot, 20) + (anon ? '\n🎁 Giấu tên người tặng' : '') + (s.note ? '\n✏️ ' + cut(s.note, 300) : ''));
-  return { ok: true, ma_don: id };
+  return { ok: true, ma_don: id, updated: kind === 'updated' };
+}
+function digits(v) { return String(v || '').replace(/\D/g, '').replace(/^84/, '0'); }
+function newOrderId() {
+  var abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = '';
+  for (var i = 0; i < 4; i++) r += abc.charAt(Math.floor(Math.random() * abc.length));
+  return 'OM-' + Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyMMdd') + '-' + r;
 }
 
 function orderSheet() {

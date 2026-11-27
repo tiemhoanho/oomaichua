@@ -988,7 +988,7 @@ const PHONE_ERR="Số điện thoại chưa đúng (10 số, ví dụ 0981 011 1
 const isGift=s=>s.mode==="giao"&&!s.self;                         // sent to someone else: the "giấu tên" option applies
 function orderText(){
   const s=CO.ship, lines=selectedItems().map(x=>{ const p=byId(x.id); return `• ${p.full} × ${x.qty} – ${vnd(p.price*x.qty)}${p.size.length?` (${p.size.join("×")} cm)`:""}${x.msg?`\n  Thiệp: “${x.msg}”`:""}`; });
-  return [`ĐƠN HOA – ${SHOP_NAME}`,CO.orderId?`Mã đơn: ${CO.orderId}`:null,...lines,`Tạm tính: ${totalText()}`,"",
+  return [`ĐƠN HOA – ${SHOP_NAME}`,CO.orderId?`Mã đơn: ${CO.orderId}${CO.isEdit?" (bản sửa – thay cho tin trước)":""}`:null,...lines,`Tạm tính: ${totalText()}`,"",
     s.mode==="giao"?"Hình thức: Giao tận nơi (tiệm báo phí giao)":"Hình thức: Nhận tại tiệm",
     `Ngày nhận: ${dayText(s.day)} · ${s.slot}`,
     `Người đặt: ${s.buyerName.trim()} – ${s.buyerPhone.trim()}`,
@@ -1059,7 +1059,7 @@ function goStep(n){
   if(n===3){ CO.err=shipErrors(); const first=Object.keys(CO.err)[0];
     if(first){ rerenderShip(); const el=$("drawerBody").querySelector(`[aria-describedby="coErr-${first}"]`)||$("drawerBody").querySelector(`#coErr-${first}`);
       el?.scrollIntoView({block:"center",behavior:reduceMotion?"auto":"smooth"}); if(el?.focus) el.focus({preventScroll:true}); return; } }
-  if(n===3) CO.orderId=newOrderId();                                   // a new code for each review (sending twice keeps it)
+  if(n===3) pickOrderId();
   CO.step=n; if(n===2) $("drawerBody").innerHTML="";                   // build the form fresh when arriving
   renderDrawer(); $("drawerBody").scrollTop=0;
   (n===1?$("drawerBody").querySelector("#selAll"):$("drawerBody").querySelector(".co-h"))?.focus({preventScroll:true});
@@ -1068,8 +1068,18 @@ $("checkout").addEventListener("submit",e=>{
   e.preventDefault();
   if(CO.step<3) return goStep(CO.step+1);                            // Enter in a field also moves on
   openSend(orderText(),"Gửi đơn cho tiệm");
+  store.set("oomai_last_order",{ id:CO.orderId, phone:digits(CO.ship.buyerPhone), at:Date.now() });   // a re-send soon after updates this order
   logOrder();
 });
+/* Sending again within EDIT_MINUTES (same browser, same phone of the person ordering) = the customer corrected
+   the order: it keeps its code and the shop's row is overwritten instead of a second order appearing. */
+const EDIT_MINUTES=30;
+const digits=v=>String(v||"").replace(/\D/g,"").replace(/^84/,"0");
+function pickOrderId(){
+  const last=store.get("oomai_last_order",null);
+  CO.isEdit=!!last&&Date.now()-last.at<EDIT_MINUTES*60e3&&last.phone===digits(CO.ship.buyerPhone)&&/^OM-\d{6}-[A-Z0-9]{4}$/.test(last.id);
+  CO.orderId=CO.isEdit?last.id:newOrderId();
+}
 /* order code the shop sees both in the chat message and in the Don_Hang tab, e.g. OM-261127-4F2K */
 function newOrderId(){
   const d=new Date(), abc="ABCDEFGHJKLMNPQRSTUVWXYZ23456789", r=crypto.getRandomValues(new Uint8Array(4));
@@ -1079,12 +1089,17 @@ function newOrderId(){
    It fails silently (e.g. Apps Script not updated yet): the customer still sends the message as before. */
 async function logOrder(){
   if(!ORDER_LOG||!API_URL||!CO.orderId) return;
-  const id=CO.orderId, payload={ action:"order", ma_don:id, text:orderText(), ship:CO.ship,
+  const id=CO.orderId, payload={ action:"order", ma_don:id, edit:!!CO.isEdit, text:orderText(), ship:CO.ship,
     items:selectedItems().map(x=>({ id:x.id, name:byId(x.id)?.full, qty:x.qty, msg:x.msg||"" })) };
   try{
     const r=await fetch(API_URL,{ method:"POST", body:JSON.stringify(payload), keepalive:true });   // text/plain: no CORS preflight
-    const d=await r.json();
-    if(d.ok&&d.ma_don===id&&$("send").classList.contains("on")) $("sendLog").textContent=`✓ Tiệm đã nhận đơn ${id} trên hệ thống. Bạn vẫn nhắn tiệm để được xác nhận nhé.`;
+    const d=await r.json(); if(!d.ok) return;
+    // the shop had already started on the old order: it was saved as a new order with its own code
+    if(d.ma_don!==id) store.set("oomai_last_order",{ id:d.ma_don, phone:digits(CO.ship.buyerPhone), at:Date.now() });
+    if($("send").classList.contains("on")) $("sendLog").textContent=d.ma_don!==id
+      ?`✓ Tiệm đã nhận bản sửa với mã mới ${d.ma_don} (đơn ${id} tiệm đã bắt đầu xử lý). Bạn nhắn tiệm để báo nhé.`
+      :d.updated?`✓ Đã cập nhật đơn ${id} trên hệ thống. Bạn vẫn nhắn tiệm để được xác nhận nhé.`
+      :`✓ Tiệm đã nhận đơn ${id} trên hệ thống. Bạn vẫn nhắn tiệm để được xác nhận nhé.`;
   }catch(e){ console.warn("Chưa ghi được đơn vào Sheet:",e); }
 }
 $("coActions").addEventListener("click",e=>{ const b=e.target.closest("[data-go]"); if(b) goStep(+b.dataset.go); });
