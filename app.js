@@ -516,7 +516,8 @@ function addToCart(id,qty=1,msg=""){
   const x=S.cart.find(y=>y.id===id), max=maxQty(p), have=x?x.qty:0;
   if(have>=max){ toast(`Tiệm chỉ còn ${max} bó “${p.name}”, giỏ của bạn đã đủ số này`); return; }
   const added=Math.min(qty,max-have);
-  if(x){ x.qty+=added; if(msg) x.msg=msg; } else S.cart.push({id,qty:added,msg,sel:false});
+  // a bouquet just added (or added again) is ticked for the order straight away: one less step before "Gửi đơn ngay"
+  if(x){ x.qty+=added; x.sel=true; if(msg) x.msg=msg; } else S.cart.push({id,qty:added,msg,sel:true});
   store.set("oomai_cart",S.cart); syncBadges();
   toast(added<qty?`Tiệm chỉ còn ${max} bó, đã thêm ${added} × “${p.name}”`:`Đã thêm ${added} × “${p.name}” vào giỏ`);
 }
