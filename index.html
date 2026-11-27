@@ -534,13 +534,9 @@ html.season-tet .sec-head h2::after{content:"";flex:none;width:42px;height:28px;
 html.season-newyear{--color-primary:#23376e;--color-primary-hover:#172852;--color-olive:#7d5800;--color-olive-soft:#f7ecca;--color-blush:#c9d4f0;--color-blush-soft:#e8eefb;--color-terracotta:#c99422;--color-ring:#23376e}
 html.season-newyear .brand b{background-image:linear-gradient(100deg,#172852 0%,#3a5fc0 50%,#b8861b 100%)}
 .ny-canvas{position:fixed;inset:0;z-index:34;pointer-events:none}
-.ny-streamers{position:absolute;left:0;right:0;top:calc(100% - 3px);pointer-events:none;overflow:hidden}
-.ny-swing{transform-box:fill-box;transform-origin:50% 0;animation:nySwing 3.4s ease-in-out infinite alternate}
-.ny-swing:nth-of-type(2n){animation-delay:-1.7s}
-@keyframes nySwing{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
 .brand .mark .ny-hat{position:absolute;left:-12px;top:-7px;width:32px;height:38px;transform:rotate(-24deg);pointer-events:none;transition:none}
 .brand:hover .mark .ny-hat{transform:rotate(-30deg)}
-.ny-ribbon{display:flex;margin:34px auto 0;width:calc(100% - 32px);max-width:1128px;border-radius:999px;background:linear-gradient(100deg,#172852,#2b4590 60%,#172852);color:#fff;padding:10px 20px;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 16px;font-weight:600;text-align:center}
+.ny-ribbon{display:flex;margin:var(--space-3) auto 0;width:calc(100% - 32px);max-width:1128px;border-radius:999px;background:linear-gradient(100deg,#172852,#2b4590 60%,#172852);color:#fff;padding:10px 20px;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 16px;font-weight:600;text-align:center}
 .ny-ribbon b{font-family:var(--font-heading);font-size:1.15rem;color:#ffd66b}
 .ny-ribbon span{font-variant-numeric:tabular-nums}
 .ny-cap{position:absolute;left:0;right:0;top:0;height:14px;z-index:3;pointer-events:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22120%22%20height%3D%2214%22%20viewBox%3D%220%200%20120%2014%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22%23e8b949%22%20d%3D%22M0%200H120V5Q105%2015%2090%205T60%205%2030%205%200%205Z%22/%3E%3Cpolygon%20points%3D%2215.0%2C4.0%2016.0%2C7.0%2019.0%2C8.0%2016.0%2C9.0%2015.0%2C12.0%2014.0%2C9.0%2011.0%2C8.0%2014.0%2C7.0%22%20fill%3D%22%23fff6d8%22/%3E%3Cpolygon%20points%3D%2275.0%2C4.0%2076.0%2C7.0%2079.0%2C8.0%2076.0%2C9.0%2075.0%2C12.0%2074.0%2C9.0%2071.0%2C8.0%2074.0%2C7.0%22%20fill%3D%22%23fff6d8%22/%3E%3C/svg%3E") top left/90px 100% repeat-x}
@@ -551,7 +547,6 @@ html.season-newyear .sec-head h2::after{content:"";flex:none;width:42px;height:2
 .ny-foot{height:84px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22240%22%20height%3D%2284%22%20viewBox%3D%220%200%20240%2084%22%20%3E%3Cg%20fill%3D%22%2323376e%22%3E%3Crect%20x%3D%220%22%20y%3D%2250%22%20width%3D%2226%22%20height%3D%2234%22/%3E%3Crect%20x%3D%2228%22%20y%3D%2232%22%20width%3D%2220%22%20height%3D%2252%22/%3E%3Crect%20x%3D%2250%22%20y%3D%2258%22%20width%3D%2230%22%20height%3D%2226%22/%3E%3Crect%20x%3D%2282%22%20y%3D%2224%22%20width%3D%2218%22%20height%3D%2260%22/%3E%3Crect%20x%3D%22102%22%20y%3D%2244%22%20width%3D%2228%22%20height%3D%2240%22/%3E%3Crect%20x%3D%22132%22%20y%3D%2254%22%20width%3D%2222%22%20height%3D%2230%22/%3E%3Crect%20x%3D%22156%22%20y%3D%2236%22%20width%3D%2224%22%20height%3D%2248%22/%3E%3Crect%20x%3D%22182%22%20y%3D%2262%22%20width%3D%2232%22%20height%3D%2222%22/%3E%3Crect%20x%3D%22216%22%20y%3D%2240%22%20width%3D%2224%22%20height%3D%2244%22/%3E%3C/g%3E%3Cg%20fill%3D%22%23ffd66b%22%3E%3Crect%20x%3D%226%22%20y%3D%2258%22%20width%3D%223%22%20height%3D%224%22/%3E%3Crect%20x%3D%2216%22%20y%3D%2266%22%20width%3D%223%22%20height%3D%224%22/%3E%3Crect%20x%3D%2233%22%20y%3D%2240%22%20width%3D%223%22%20height%3D%224%22/%3E%3Crect%20x%3D%2240%22%20y%3D%2252%22%20width%3D%223%22%20height%3D%224%22/%3E%3Crect%20x%3D%2260%22%20y%3D%2268%22%20width%3D%223%22%20height%3D%224%22/%3E%3Crect%20x%3D%2286%22%20y%3D%2232%22%20width%3D%223%22%20height%3D%224%22/%3E%3Crect%20x%3D%2292%22%20y%3D%2244%22%20width%3D%223%22%20height%3D%224%22/%3E%3Crect%20x%3D%2286%22%20y%3D%2260%22%20width%3D%223%22%20height%3D%224%22/%3E%3Crect%20x%3D%22110%22%20y%3D%2252%22%20width%3D%223%22%20height%3D%224%22/%3E%3Crect%20x%3D%22120%22%20y%3D%2266%22%20width%3D%223%22%20height%3D%224%22/%3E%3Crect%20x%3D%22140%22%20y%3D%2264%22%20width%3D%223%22%20height%3D%224%22/%3E%3Crect%20x%3D%22162%22%20y%3D%2244%22%20width%3D%223%22%20height%3D%224%22/%3E%3Crect%20x%3D%22170%22%20y%3D%2258%22%20width%3D%223%22%20height%3D%224%22/%3E%3Crect%20x%3D%22196%22%20y%3D%2270%22%20width%3D%223%22%20height%3D%224%22/%3E%3Crect%20x%3D%22222%22%20y%3D%2248%22%20width%3D%223%22%20height%3D%224%22/%3E%3Crect%20x%3D%22230%22%20y%3D%2262%22%20width%3D%223%22%20height%3D%224%22/%3E%3C/g%3E%3Cpolygon%20points%3D%2266.0%2C15.0%2068.3%2C21.7%2075.0%2C24.0%2068.3%2C26.3%2066.0%2C33.0%2063.7%2C26.3%2057.0%2C24.0%2063.7%2C21.7%22%20fill%3D%22%23e0a82e%22/%3E%3Cpolygon%20points%3D%22204.0%2C9.0%20205.8%2C14.2%20211.0%2C16.0%20205.8%2C17.8%20204.0%2C23.0%20202.2%2C17.8%20197.0%2C16.0%20202.2%2C14.2%22%20fill%3D%22%23e0486b%22/%3E%3Cpolygon%20points%3D%22146.0%2C15.0%20147.3%2C18.7%20151.0%2C20.0%20147.3%2C21.3%20146.0%2C25.0%20144.7%2C21.3%20141.0%2C20.0%20144.7%2C18.7%22%20fill%3D%22%233a6fd8%22/%3E%3C/svg%3E") bottom left repeat-x;margin-bottom:-1px}
 .ny-bit{position:fixed;z-index:90;pointer-events:none;width:18px;height:18px}
 @media (max-width:599px){.ny-foot{background-size:180px auto;height:63px}.ny-ribbon{border-radius:18px;font-size:.88rem}}
-@media (prefers-reduced-motion:reduce){.ny-swing{animation:none}}
 /* ---------- Christmas season (switched on by the date of the Christmas banner) ---------- */
 html.season-noel{--color-primary:#a4262c;--color-primary-hover:#861c22;--color-olive:#2f5d46;--color-olive-soft:#dcead9;--color-blush:#ecc1bd;--color-blush-soft:#f9e4e1;--color-terracotta:#c0443f;--color-ring:#a4262c}
 html.season-noel .brand b{background-image:linear-gradient(100deg,#8f1d24 0%,#c0262c 50%,#2f5d46 100%)}
@@ -1942,14 +1937,6 @@ function startNewYear(date=newYearDay()){
     const d=Math.floor(s/86400), h=Math.floor(s%86400/3600), m=Math.floor(s%3600/60); s%=60;
     out.textContent=`Còn ${d} ngày ${h} giờ ${m} phút ${s} giây đến giao thừa`; };
   count(); setInterval(count,1000);
-
-  /* curly foil streamers at both sides of the header */
-  const box=make('<div class="ny-streamers" aria-hidden="true"></div>'); document.querySelector(".top").appendChild(box);
-  const streamers=()=>{
-    const w=innerWidth, xs=w<600?[10,26,w-26,w-10]:[16,40,64,88,w-88,w-64,w-40,w-16], col=["#e8b949","#23376e","#e0486b","#3a8fd8"];
-    box.innerHTML=`<svg width="${w}" height="120" viewBox="0 0 ${w} 120">${xs.map((x,i)=>{ const len=[104,70,88,56][i%4]; let d=`M${x} 0`; for(let y=0,k=0;y<len;y+=18,k++) d+=` Q ${x+(k%2?-9:9)} ${y+9} ${x} ${y+18}`; return `<g class="ny-swing"><path d="${d}" fill="none" stroke="${col[i%4]}" stroke-width="4" stroke-linecap="round"/></g>`; }).join("")}</svg>`;
-  };
-  streamers(); addEventListener("resize",streamers);
 
   /* fireworks and falling confetti */
   const cv=make('<canvas class="ny-canvas" aria-hidden="true"></canvas>'); document.body.appendChild(cv);
