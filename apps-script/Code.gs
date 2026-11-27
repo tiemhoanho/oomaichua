@@ -114,7 +114,7 @@ function saveOrder(o) {
   var total = 0, lines = items.map(function (x) {
     var qty = Math.max(1, Math.min(99, parseInt(x.qty, 10) || 1)), p = prices[String(x.id)];
     if (p) total += p.price * qty;
-    return '• ' + (p ? p.name : cut(x.name, 80) + ' (không khớp Sheet)') + ' × ' + qty + (p ? ' – ' + money(p.price * qty) : '') + (x.msg ? '\n  Thiệp: “' + cut(x.msg, 160) + '”' : '');
+    return '• ' + (p ? p.name : cut(x.name, 80) + ' (không khớp Sheet)') + ' × ' + qty + (x.msg ? '\n  Thiệp: “' + cut(x.msg, 160) + '”' : '');
   });
   var safe = function (v) { return typeof v === 'string' && /^[=+\-@]/.test(v) ? "'" + v : v; };   // không cho chạy công thức
   // cột 4 → 16 (Mau_Hoa … SDT_Nguoi_Dat): phần được ghi đè khi khách sửa đơn

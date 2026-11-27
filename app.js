@@ -987,8 +987,8 @@ const okPhone=v=>/^(0\d{9}|\+84\d{9})$/.test(String(v||"").replace(/[\s.\-()]/g,
 const PHONE_ERR="Số điện thoại chưa đúng (10 số, ví dụ 0981 011 115)";
 const isGift=s=>s.mode==="giao"&&!s.self;                         // sent to someone else: the "giấu tên" option applies
 function orderText(){
-  const s=CO.ship, lines=selectedItems().map(x=>{ const p=byId(x.id); return `• ${p.full} × ${x.qty} – ${vnd(p.price*x.qty)}${p.size.length?` (${p.size.join("×")} cm)`:""}${x.msg?`\n  Thiệp: “${x.msg}”`:""}`; });
-  return [`ĐƠN HOA – ${SHOP_NAME}`,CO.orderId?`Mã đơn: ${CO.orderId}${CO.isEdit?" (bản sửa – thay cho tin trước)":""}`:null,...lines,`Tạm tính: ${totalText()}`,"",
+  const s=CO.ship, lines=selectedItems().map(x=>{ const p=byId(x.id); return `• ${p.full} × ${x.qty}${x.msg?`\n  Thiệp: “${x.msg}”`:""}`; });
+  return [`ĐƠN HOA – ${SHOP_NAME}`,CO.orderId?`Mã đơn: ${CO.orderId}`:null,...lines,`Tạm tính: ${totalText()}`,"",
     s.mode==="giao"?"Hình thức: Giao tận nơi (tiệm báo phí giao)":"Hình thức: Nhận tại tiệm",
     `Ngày nhận: ${dayText(s.day)} · ${s.slot}`,
     `Người đặt: ${s.buyerName.trim()} – ${s.buyerPhone.trim()}`,
