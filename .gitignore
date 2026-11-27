@@ -2,6 +2,10 @@
 *
 !.gitignore
 !index.html
+!style.css
+!app.js
+!seasons.css
+!seasons.js
 !favicon.svg
 !favicon-32.png
 !apple-touch-icon.png
