@@ -262,6 +262,51 @@ function meaning(c,pos,t){
   return adv+(c.rev?" Lá ngược nhắc bạn đi từng bước nhỏ, không vội.":"");
 }
 function essence(c){ return c.major?MAJOR_ESS[c.i]:`${RANK_ESS[c.r]} ${SUIT_AREA[c.s]}`; }
+
+/* ---------- "Lời của tiệm": one flowing paragraph, the way a reader talks to you (mình – bạn):
+   overall feeling → what you are going through (Tình huống) → what lies underneath (Thử thách)
+   → a flower image → what to do (Lời khuyên). Each step has several wordings. ---------- */
+const MAJOR_TONE=[1,1,0,1,0,0,1,1,1,0,1,0,-1,-1,1,-1,-1,1,-1,1,1,1];      // 1 bright · 0 calm · -1 heavy
+const HEAVY_RANKS=[[4,6,8,9],[3,4,7],[2,3,4,6,7,8,9],[4]];                 // Gậy 5,7,9,10 · Cốc 4,5,8 · Kiếm 3,4,5,7–10 · Tiền 5
+const tone=c=>c.rev?0:c.major?MAJOR_TONE[c.i]:HEAVY_RANKS[c.s].includes(c.r)?-1:1;   // a reversed card is "in between"
+const TOPIC_WORD=["chuyện tình cảm","công việc","chuyện gia đình","sức khoẻ"];
+const OPEN={
+  bright:[w=>`Nhìn ba lá bài này, mình thấy ${w} của bạn đang có nhiều tín hiệu tích cực lắm.`,w=>`Mình cảm nhận được một nguồn năng lượng khá sáng sủa quanh ${w} của bạn.`,w=>`Tin vui là ${w} của bạn đang đi đúng hướng, mình thấy vậy.`],
+  mixed:[w=>`Mình thấy ${w} của bạn đang ở giai đoạn vừa có điều vui, vừa có chút trăn trở.`,w=>`Ba lá bài cho mình cảm giác ${w} của bạn đang đứng trước một ngã rẽ nhỏ.`,w=>`Với ${w}, mình thấy mọi thứ không quá tệ, nhưng cũng chưa thật sự nhẹ nhõm.`],
+  heavy:[w=>`Mình thấy dạo này ${w} khiến bạn khá mệt mỏi và nặng lòng.`,w=>`Nhìn ba lá bài, mình đoán bạn đang đi qua một giai đoạn không mấy dễ dàng với ${w}.`,w=>`Mình cảm nhận được khá nhiều áp lực đang đè lên bạn trong ${w}.`] };
+const EMP=["Mình cảm nhận rằng","Có vẻ như","Mình đoán là"];
+const ROOT_MAJOR=["Thực chất thì điều khó nhất lúc này là","Mình nghĩ điều khó nhất với bạn lúc này là","Nói cho cùng, thử thách thật sự của bạn là"];
+const ADV=["Thế nên","Chính vì vậy","Vì thế"];
+const META=[
+  "Giống như một bó hoa cắm quá chặt, bông nào cũng thiếu chỗ để nở.",
+  "Như cành hoa cần được tỉa bớt lá để bông được nuôi dưỡng tốt hơn.",
+  "Như một bông hoa khép cánh qua đêm – không phải héo, chỉ là đang nghỉ để mai lại nở.",
+  "Giống như cây non cần thời gian bén rễ, điều tốt đẹp nào cũng cần được chờ đợi.",
+  "Như hoa khô vẫn giữ vẻ đẹp theo một cách khác, điều đã qua không mất đi mà chỉ đổi hình dạng.",
+  "Như một bình hoa thiếu nước, cảm xúc của bạn cũng cần được chăm sóc mỗi ngày.",
+  "Giống như hướng dương luôn tìm về phía mặt trời, bạn cũng có sẵn hướng đi của mình.",
+  "Như nụ hoa chưa nở, điều bạn mong đang lớn dần lên từng chút một."];
+const META_BY_MOOD={ heavy:[0,2,4,5], mixed:[1,3,7,5], bright:[6,7,3] };
+/* Ẩn chính lines are full sentences ("Bạn đang…"); Ẩn phụ lines are short phrases, so they get their own lead-ins */
+const EMP_MINOR=["Điều mình thấy rõ nhất lúc này là:","Hình ảnh hiện lên trong ba lá bài là:","Mình nhìn thấy ở bạn lúc này:"];
+const ROOT_MINOR=["Thứ đang níu chân bạn là:","Thực chất thì điều cần gỡ là:","Điều nằm sâu bên dưới là:"];
+const heavyMinor=c=>HEAVY_RANKS[c.s].includes(c.r);
+function empathy(c,t){
+  if(c.major) return `${one(EMP)} ${lower(MAJOR[c.i][c.rev?7:6][t])}`;
+  return `${one(EMP_MINOR)} ${lower(SUITS[c.s].cards[c.r][c.rev?1:0])}`;
+}
+/* always the difficult side of the card: for heavy cards that is the upright meaning (their reversed meaning is recovery) */
+function underneath(c){
+  if(c.major) return `${one(ROOT_MAJOR)} ${MAJOR[c.i][8].replace(/^Thử thách là /,"")}`;
+  const [up,rev]=SUITS[c.s].cards[c.r];
+  return `${one(ROOT_MINOR)} ${lower(heavyMinor(c)?up:rev)}`;
+}
+function advice(c){ return c.major?MAJOR[c.i][9]:SUITS[c.s].cards[c.r][2]; }
+function shopWords(cards,t,q){
+  const sum=cards.reduce((s,c)=>s+tone(c),0), mood=sum>=2?"bright":sum<=-1?"heavy":"mixed";
+  let open=one(OPEN[mood])(TOPIC_WORD[t]); if(q) open=`Với điều bạn đang hỏi, ${lower(open)}`;
+  return [open, empathy(cards[0],t), underneath(cards[1]), META[one(META_BY_MOOD[mood])], `${one(ADV)}, ${lower(advice(cards[2]))}`].join(" ");
+}
 function summary(cards,t){
   const [a,b,c]=cards.map(x=>({ n:cardName(x), e:essence(x), f:lower(cardFlower(x)) }));
   const majors=cards.filter(x=>x.major), revs=cards.filter(x=>x.rev).length;
@@ -294,18 +339,55 @@ function bigFlower(color,petals){
   for(let k=0;k<petals;k++) p+=`<ellipse cx="${cx}" cy="${cy-24}" rx="${petals>10?8:12}" ry="24" transform="rotate(${(k*360/petals).toFixed(1)} ${cx} ${cy})"/>`;
   return `<circle cx="${cx}" cy="${cy}" r="44" fill="${color}" opacity=".14"/><g fill="${color}" stroke="rgba(91,62,40,.25)" stroke-width=".8">${p}</g><circle cx="${cx}" cy="${cy}" r="10" fill="#e9a43a"/><circle cx="${cx}" cy="${cy}" r="4.5" fill="#b85400"/>`;
 }
+/* "Vintage botanical" card face: aged paper, dark frame with gold inner line and corner curls,
+   numeral plaque on top, a small scene (sky, ground, sun / moon / stars) behind the flower,
+   and the card name on a ribbon at the bottom. Scenes follow the card's meaning. */
+const MAJOR_SCENE=[   // [sky top, sky bottom, ground, sky object]
+  ["#bfe0f2","#f6e7c8","#a9c38a","sun"],["#e3d3f0","#f8ecd8","#c9b28a","star"],["#2b3a63","#6b5d8f","#3c3357","moon"],
+  ["#f6d6c8","#fbefdc","#b9c98a","sun"],["#e9b77a","#f6e2c2","#b48a5c",""],["#d9d2c3","#f3ece0","#a89a7c",""],
+  ["#f7c9c4","#fbe9dc","#c3cf95","sun"],["#9fb9d9","#e9ecef","#8a9a6a",""],["#f4c27a","#fae6c4","#c2a26a","sun"],
+  ["#3a3f5c","#7a7896","#4b4a5e","star"],["#c6d8f0","#f2efe6","#a7b8c9",""],["#e4dbef","#f6f1e7","#b7aa8f",""],
+  ["#cfe6e0","#f1efe4","#9fb79a",""],["#6b5a54","#d8c3a5","#5b4b3c","sun"],["#cfe3ef","#f7efe0","#a9c3a3","sun"],
+  ["#3a1f24","#7a3a3a","#2c1a1c",""],["#4a3a5a","#e08a4a","#3d3040","star"],["#1f2d55","#4a5f93","#33445f","star"],
+  ["#1d2a4a","#4b5a86","#2f3a55","moon"],["#ffd76a","#fff1c9","#e8c06a","sun"],["#bcd3ef","#f6f0e3","#c9c2ad","sun"],
+  ["#bfe3d4","#f4efe2","#9cc7a4",""]];
+const SUIT_SCENE=[["#f3b98a","#fbe6cc","#c99a6a","sun"],["#a9d3d6","#eaf3ef","#7fb3b0","moon"],["#b8c3d6","#eef0f3","#9aa5b5","wind"],["#f2d27a","#fbf0cf","#c9b06a","sun"]];
+let svgSeq=0;
+function skyObject(kind,dark){
+  if(kind==="sun") return `<circle cx="90" cy="44" r="9" fill="#fff6d6" opacity=".95"/><circle cx="90" cy="44" r="14" fill="#fff6d6" opacity=".25"/>`;
+  if(kind==="moon") return `<circle cx="88" cy="44" r="8" fill="#f4ecd2"/><circle cx="92" cy="41" r="7" fill="${dark}"/>`;
+  if(kind==="star") return [[86,40,2.2],[96,52,1.4],[78,50,1.2],[30,44,1.6],[38,36,1]].map(([x,y,r])=>`<path d="M${x} ${y-r*2}L${x+r*.6} ${y-r*.6}L${x+r*2} ${y}L${x+r*.6} ${y+r*.6}L${x} ${y+r*2}L${x-r*.6} ${y+r*.6}L${x-r*2} ${y}L${x-r*.6} ${y-r*.6}Z" fill="#fff4cf"/>`).join("");
+  if(kind==="wind") return `<g fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.2" stroke-linecap="round"><path d="M20 46q14-6 28 0t26 0"/><path d="M58 58q12-5 24 0t20 0"/></g>`;
+  return "";
+}
+const CORNER=`<path d="M6 22C6 12 12 6 22 6M10 18c0-5 3-8 8-8M14 14l-3-3" fill="none" stroke="#b8894a" stroke-width="1.1" stroke-linecap="round"/>`;
 function cardSVG(c){
-  let art, top;
-  if(c.major){ const m=MAJOR[c.i]; top=ROMAN[c.i];
-    art=bigFlower(m[4],m[5])+`<circle cx="60" cy="166" r="13" fill="#9a4f33"/><text x="60" y="171" text-anchor="middle" font-size="15" fill="#fff" font-family="Segoe UI Symbol,Apple Symbols,Noto Sans Symbols 2,sans-serif">${m[3]}︎</text>`; }
-  else { const st=SUITS[c.s]; top=RANKS[c.r];
+  const id=`tc${++svgSeq}`, [top,bot,ground,obj]=c.major?MAJOR_SCENE[c.i]:SUIT_SCENE[c.s];
+  const name=cardName(c), fs=name.length>15?7.2:name.length>12?8:8.8;
+  let art, label;
+  if(c.major){ const m=MAJOR[c.i]; label=ROMAN[c.i];
+    art=bigFlower(m[4],m[5])+`<circle cx="60" cy="40" r="9" fill="#6b3f2a" stroke="#b8894a"/><text x="60" y="44" text-anchor="middle" font-size="11" fill="#f6ead2" font-family="Segoe UI Symbol,Apple Symbols,Noto Sans Symbols 2,sans-serif">${m[3]}︎</text>`; }
+  else { const st=SUITS[c.s]; label=c.r>=10?["Thị Đồng","Hiệp Sĩ","Hoàng Hậu","Vua"][c.r-10]:RANKS[c.r];
     if(c.r>=10){ const g=["✿","♞","♛","♚"][c.r-10];
-      art=`<circle cx="60" cy="96" r="44" fill="${st.color}" opacity=".14"/>`+place(c.s,st.color,60,96,66)+`<circle cx="60" cy="166" r="13" fill="#9a4f33"/><text x="60" y="171.5" text-anchor="middle" font-size="16" fill="#fff" font-family="Segoe UI Symbol,Apple Symbols,Noto Sans Symbols 2,sans-serif">${g}︎</text>`; }
-    else { const n=c.r+1, size=n===1?92:n<=3?34:n<=6?28:22;
-      art=LAYOUT[n].map(([x,y])=>place(c.s,st.color,24+x*72,40+y*118,size)).join(""); } }
-  return `<svg viewBox="0 0 120 200" aria-hidden="true"><rect x="1.5" y="1.5" width="117" height="197" rx="10" fill="#fffaf2" stroke="#9a4f33" stroke-width="2"/>
-    <rect x="7" y="7" width="106" height="186" rx="7" fill="none" stroke="#e9c4c0" stroke-width="1.2"/>
-    <text x="60" y="25" text-anchor="middle" font-size="13" font-weight="700" fill="#9a4f33" font-family="Lora,Georgia,serif">${top}</text>${art}</svg>`;
+      art=`<circle cx="60" cy="100" r="40" fill="#fffaf0" opacity=".55"/>`+place(c.s,st.color,60,100,64)+`<circle cx="60" cy="40" r="9" fill="#6b3f2a" stroke="#b8894a"/><text x="60" y="44.5" text-anchor="middle" font-size="11" fill="#f6ead2" font-family="Segoe UI Symbol,Apple Symbols,Noto Sans Symbols 2,sans-serif">${g}︎</text>`; }
+    else { const n=c.r+1, size=n===1?84:n<=3?32:n<=6?26:21;
+      art=LAYOUT[n].map(([x,y])=>place(c.s,st.color,26+x*68,42+y*112,size)).join(""); } }
+  const plaqueW=label.length>7?58:label.length>4?48:28;
+  return `<svg viewBox="0 0 120 200" aria-hidden="true"><defs>
+      <linearGradient id="${id}p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8f0e0"/><stop offset="1" stop-color="#ecdfc4"/></linearGradient>
+      <linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bot}"/></linearGradient>
+      <clipPath id="${id}c"><rect x="12" y="26" width="96" height="142" rx="4"/></clipPath></defs>
+    <rect x="1.5" y="1.5" width="117" height="197" rx="9" fill="url(#${id}p)" stroke="#6b3f2a" stroke-width="2.4"/>
+    <rect x="6" y="6" width="108" height="188" rx="6" fill="none" stroke="#b8894a" stroke-width=".9"/>
+    ${CORNER}<g transform="translate(120 0) scale(-1 1)">${CORNER}</g><g transform="translate(0 200) scale(1 -1)">${CORNER}</g><g transform="translate(120 200) scale(-1 -1)">${CORNER}</g>
+    <g clip-path="url(#${id}c)"><rect x="12" y="26" width="96" height="142" fill="url(#${id}s)"/>${skyObject(obj,top)}
+      <path d="M12 150C34 138 52 146 68 140S98 136 108 142V168H12Z" fill="${ground}" opacity=".85"/>
+      <path d="M12 158C40 150 70 158 108 152V168H12Z" fill="${ground}"/>${art}</g>
+    <rect x="12" y="26" width="96" height="142" rx="4" fill="none" stroke="#6b3f2a" stroke-width="1"/>
+    <rect x="${60-plaqueW/2}" y="10" width="${plaqueW}" height="13" rx="6.5" fill="#6b3f2a"/>
+    <text x="60" y="19.6" text-anchor="middle" font-size="8.4" font-weight="700" fill="#f6ead2" font-family="Lora,Georgia,serif" letter-spacing=".4">${label}</text>
+    <path d="M10 172H110L104 181L110 190H10L16 181Z" fill="#6b3f2a"/><path d="M16 174.5H104" stroke="#b8894a" stroke-width=".6"/><path d="M16 187.5H104" stroke="#b8894a" stroke-width=".6"/>
+    <text x="60" y="184" text-anchor="middle" font-size="${fs}" font-style="italic" fill="#f6ead2" font-family="Lora,Georgia,serif">${esc(name)}</text></svg>`;
 }
 
 /* ---------- styles (only loaded with this file) ---------- */
@@ -324,8 +406,8 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .tr-stage:empty{display:none}
 .tr-hint{font-weight:600;text-align:center}
 .tr-hint small{display:block;font-weight:500;color:var(--color-muted-fg);font-size:.82rem}
-.tr-back{position:absolute;inset:0;border-radius:9px;border:3px solid rgba(255,255,255,.5);background:radial-gradient(circle,rgba(255,255,255,.2) 1.4px,transparent 1.8px) 0 0/12px 12px,linear-gradient(160deg,#6d4c8f,#4a3366);box-shadow:var(--shadow-soft);display:grid;place-items:center}
-.tr-back::after{content:"✿";color:#f3dcf5;font-size:1.3rem;opacity:.9}
+.tr-back{position:absolute;inset:0;border-radius:9px;border:2px solid #b8894a;outline:1px solid #6b3f2a;outline-offset:-5px;background:radial-gradient(circle at 50% 50%,rgba(232,196,120,.18) 0 18%,transparent 19%),radial-gradient(circle,rgba(232,196,120,.22) 1.2px,transparent 1.6px) 0 0/11px 11px,linear-gradient(160deg,#5a2f4a,#3a1d33);box-shadow:var(--shadow-soft);display:grid;place-items:center}
+.tr-back::after{content:"✿";color:#e8c478;font-size:1.35rem;opacity:.95}
 .tr-deck{position:relative;width:96px;height:160px}
 .tr-deck span{position:absolute;inset:0}
 .tr-deck.shuffling span:nth-child(odd){animation:trRiffle .45s ease-in-out 3 alternate}
@@ -361,6 +443,15 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .tr-sum{background:var(--color-surface);border:1.5px solid var(--color-blush);border-radius:var(--radius-m);padding:var(--space-4);display:grid;gap:var(--space-2)}
 .tr-sum p{font-size:.95rem;line-height:1.6}
 .tr-sum p:last-child{font-family:var(--font-heading);font-style:italic;color:var(--color-primary)}
+.tr-words{position:relative;background:#fffaf2;border:1.5px solid var(--color-blush);border-radius:var(--radius-m);padding:var(--space-5) var(--space-4) var(--space-4);box-shadow:var(--shadow-soft);display:grid;gap:var(--space-2)}
+.tr-words>b{font-size:.78rem;letter-spacing:1.2px;text-transform:uppercase;color:var(--color-primary)}
+.tr-words p{font-family:var(--font-heading);font-size:1.06rem;line-height:1.75;color:var(--color-fg);text-align:justify}
+.tr-words small{justify-self:end;font-style:italic;color:var(--color-muted-fg)}
+.tr-detail{display:grid;gap:var(--space-3)}
+.tr-detail summary{cursor:pointer;justify-self:center;list-style:none;min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:0 var(--space-4);border-radius:999px;border:1.5px solid var(--color-border);background:var(--color-surface);font-weight:600;font-size:.9rem}
+.tr-detail summary::-webkit-details-marker{display:none}
+.tr-detail summary::after{content:"▾";font-size:.8rem}
+.tr-detail[open] summary::after{content:"▴"}
 .tr-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2)}
 .tr-actions .btn{min-height:44px;font-size:.9rem}
 @media (min-width:600px){ .tr-box{padding:var(--space-7) var(--space-6)} .tr-spread{grid-template-columns:repeat(6,minmax(0,1fr));max-width:640px} .tr-name{font-size:1.02rem} }
@@ -428,19 +519,22 @@ function bouquet(cards){
   return pool[seed%pool.length];
 }
 function result(cards){
-  const t=T.topic, p=bouquet(cards), sum=summary(cards,t);
+  const t=T.topic, p=bouquet(cards), sum=summary(cards,t).slice(1), words=shopWords(cards,t,T.q);   // the story itself is told by "Lời của tiệm"
   const box=document.createElement("div"); box.className="tr-reading";
   box.innerHTML=`<h4 tabindex="-1" id="trTitle">Giải mã 3 lá bài · ${TOPICS[t][1]} ${TOPICS[t][2]}</h4>
     ${T.q?`<p class="tr-q-shown">“${esc(T.q)}”</p>`:""}
-    ${cards.map((c,n)=>`<div class="tr-part"><b>${POS[n][0]} · ${esc(cardName(c))}${c.rev?" (ngược)":""}</b><span>${esc(meaning(c,n,t))}</span><small>Hoa của lá: ${esc(cardFlower(c))}</small></div>`).join("")}
-    <div class="tr-sum"><b class="zd-eyebrow" style="justify-self:start">Tổng kết</b>${sum.map(s=>`<p>${esc(s)}</p>`).join("")}</div>
+    <div class="tr-words"><b>Lời của tiệm</b><p>${esc(words)}</p><small>– oomaichua đọc bài cho bạn 🌸</small></div>
+    <details class="tr-detail"><summary>Xem ý nghĩa từng lá</summary>
+      ${cards.map((c,n)=>`<div class="tr-part"><b>${POS[n][0]} · ${esc(cardName(c))}${c.rev?" (ngược)":""}</b><span>${esc(meaning(c,n,t))}</span><small>Hoa của lá: ${esc(cardFlower(c))}</small></div>`).join("")}
+    </details>
+    <div class="tr-sum"><b class="zd-eyebrow" style="justify-self:start">Ván bài của bạn</b>${sum.map(s=>`<p>${esc(s)}</p>`).join("")}</div>
     ${p?`<div class="zd-bouquet"><a href="#hoa/${esc(p.id)}" class="zd-bq-pic" aria-label="Xem ${esc(p.name)}"><img alt="" data-tr-bq></a>
       <div><small>Bó hoa cho thông điệp của bạn</small><b>${esc(p.name)}</b><span class="price">${vnd(p.price)}</span>
         <div class="zd-bq-act"><a class="btn btn-outline" href="#hoa/${esc(p.id)}">Xem chi tiết</a><button type="button" class="btn btn-primary" data-add="${esc(p.id)}">${icon("bag")}Thêm vào giỏ</button></div></div></div>`:""}
     <div class="tr-actions"><button type="button" class="btn btn-primary" id="trAgain">Bốc lại câu này</button><button type="button" class="btn btn-outline" id="trNew">Hỏi chuyện khác</button><button type="button" class="btn btn-outline" id="trShare">${icon("share")}Chia sẻ</button></div>`;
   $("trStage").appendChild(box);
   const img=box.querySelector("img[data-tr-bq]"); if(img) cover(img,p,0,400);
-  T.last={ cards, sum };
+  T.last={ cards, sum, words };
   $("trTitle").focus({preventScroll:true}); box.scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"start"});
 }
 function onClick(e){
@@ -456,11 +550,11 @@ function onClick(e){
     $("trIntro").scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"nearest"}); root.querySelector("[data-tr-topic]").focus({preventScroll:true}); return; }
   if(e.target.closest("#trShare")&&T.last){
     const names=T.last.cards.map((c,n)=>`${POS[n][0]}: ${cardName(c)}${c.rev?" (ngược)":""}`).join(" · ");
-    const text=`Tarot Hoa – ${TOPICS[T.topic][2]}\n${names}\n“${T.last.sum[0]}”\nBốc bài tại tiệm hoa ${SHOP_NAME}`;
+    const text=`Tarot Hoa – ${TOPICS[T.topic][2]}\n${names}\n“${T.last.words.length>260?T.last.words.slice(0,T.last.words.lastIndexOf(" ",257))+"…":T.last.words}”\nBốc bài tại tiệm hoa ${SHOP_NAME}`;
     const url=/^https?:$/.test(location.protocol)?new URL("#tarot",document.baseURI).href:location.href;
     if(navigator.share) navigator.share({ title:`Tarot Hoa · ${SHOP_NAME}`, text, url }).catch(()=>{});
     else copy(`${text}\n${url}`).then(ok=>toast(ok?"Đã sao chép kết quả – dán vào đâu cũng được":"Chưa sao chép được"));
   }
 }
-window.TarotHoa={ mount, deckSize:DECK.length, _test:{ DECK, cardSVG, meaning, summary, cardName } };   // _test: read-only, used by the checks
+window.TarotHoa={ mount, deckSize:DECK.length, _test:{ DECK, cardSVG, meaning, summary, cardName, shopWords } };   // _test: read-only, used by the checks
 })();
