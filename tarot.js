@@ -355,7 +355,32 @@ const VERDICT_BY={
     yesbut:["Có, nhưng hướng này cũng mang theo không ít áp lực – giữ sức và nghỉ ngơi đúng lúc nhé.","Có thể, nếu bạn sẵn sàng kiên nhẫn thêm một thời gian."],
     notyet:["Chưa hẳn. Bạn nên tìm hiểu thêm trước khi đặt hết tâm sức vào đây.","Lúc này còn hơi sớm để chắc chắn – cứ đi từng bước nhỏ đã."],
     no:["Không hẳn, bạn ạ. Có lẽ đã đến lúc tìm một hướng khác khiến bạn hài lòng hơn.","Không. Đừng cố theo một con đường đang khiến mình mệt mỏi."] } };
+// is it approved / accepted (a request, a proposal, an application)
+QTYPE.unshift(["approve",/duyệt|thông qua|chấp thuận|bị từ chối|hồ sơ|đơn (xin|của)|đề xuất|ký được|chốt được/]);
+VERDICT_BY.approve={ yes:["Có. Nó sẽ không bị từ chối – bạn có khá nhiều sự ủng hộ quanh mình.","Có – mọi thứ đang được xem xét theo hướng có lợi cho bạn."],
+  yesbut:["Có khả năng, nhưng sẽ cần bàn bạc thêm để đôi bên cùng thấy ổn.","Nó đang được xem xét, và có thể được thông qua sớm thôi – chỉ cần kiên nhẫn chút nữa."],
+  notyet:["Vẫn có thể, nhưng có vài trở ngại nhỏ khiến mọi việc chậm lại.","Chưa đâu – có lẽ cần chỉnh sửa thêm vài chỗ trước khi được gật đầu."],
+  no:["Lần này có lẽ chưa được, nhưng bạn sẽ nhận được những góp ý quý để làm tốt hơn.","Không, bạn ạ – sẽ không có nhiều yếu tố ủng hộ bạn ở thời điểm này."] };
+// one more answer for each kind of question
+[["miss",["Có – người ấy vẫn nhớ những buổi hẹn, những niềm vui hai người từng có.","Có, và người ấy đang tìm một cái cớ để nói chuyện lại với bạn.","Chưa rõ lắm – đôi khi người ấy nghĩ đến bạn, nhưng rồi lại thôi.","Không – có lẽ người ấy đang rất bận với cuộc sống mới của mình."]],
+ ["back",["Có. Người ấy đã nghĩ về chuyện hai người khá lâu, và muốn được bắt đầu lại.","Có thể – người ấy muốn tiến tới, chỉ là còn ngại vì những tổn thương cũ.","Chưa đâu – cuộc gặp có thể đến bất ngờ, nhưng cả hai vẫn còn phòng thủ.","Không. Người ấy đã quyết định khép lại để mỗi người được nhẹ lòng hơn."]],
+ ["like",["Có. Trong mắt người ấy, bạn là người khá cuốn hút.","Có, nhưng người ấy chưa chắc mình muốn nghiêm túc đến đâu.","Lúc này người ấy chỉ xem bạn như một người bạn dễ chịu.","Không, bạn ạ – đừng để những lời ngọt ngào khiến mình hiểu lầm."]],
+ ["pass",["Câu trả lời là có. Bạn đang sắp chạm vạch đích rồi.","Có, nhưng có thể không theo đúng cách bạn hình dung.","Chưa chắc – những gì bạn đang làm cần thêm thời gian mới cho kết quả.","Không lần này – nhưng đây chỉ là bước đệm cho một hành trình lớn hơn."]],
+ ["fit",["Câu trả lời là có. Bạn sẽ có người thân và người đi trước đồng hành trên con đường này.","Có, chỉ là con đường này lúc đầu sẽ hơi vất vả – rồi bạn sẽ quen thôi.","Chưa hẳn – hướng đi hiện tại vẫn ổn định, nhưng bạn chưa biết bước tiếp theo là gì.","Câu trả lời là không. Hướng này mang rủi ro khá lớn – đổi hướng sớm sẽ đỡ thiệt hơn."]]
+].forEach(([k,[a,b,c,d]])=>{ VERDICT_BY[k].yes.push(a); VERDICT_BY[k].yesbut.push(b); VERDICT_BY[k].notyet.push(c); VERDICT_BY[k].no.push(d); });
 const qType=q=>(QTYPE.find(([,re])=>re.test(q))||[])[0];
+/* Sự nghiệp readings name the situations people usually face at work */
+const SN_SEG={
+  bright:["Có thể sắp có tin vui về tăng lương, thăng chức, hoặc bạn được giao phụ trách một dự án quan trọng.","Khối lượng công việc sẽ nhẹ hơn, và bạn sẽ có thêm cảm hứng nhờ những đồng nghiệp hợp ý."],
+  mixed:["Công việc đang ổn định, nhưng bạn bắt đầu phân vân không biết bước tiếp theo nên là gì.","Một cơ hội hợp tác có thể mở ra, giúp bạn mở rộng mối quan hệ và học hỏi từ người giỏi hơn – chỉ cần bạn dám nắm lấy."],
+  heavy:["Nếu môi trường hiện tại có quá nhiều áp lực, thị phi hay ganh đua, việc cân nhắc đổi sang nơi phù hợp hơn cũng là điều dễ hiểu.","Có thể bạn đang ôm quá nhiều việc chỉ vì luôn là người được gọi tên – hãy học cách từ chối những phần không phải của mình."] };
+/* one strength to hold on to, from the suit that shows up first */
+const STRENGTH=[
+  ["Điểm mạnh của bạn là dám làm và truyền được năng lượng cho người xung quanh.","Bạn có khả năng biến những điều tưởng như không thể thành có thể – đừng quên điều đó."],
+  ["Điểm mạnh của bạn là biết khích lệ người khác và khiến họ tự tin hơn về chính mình.","Bạn có trực giác khá tốt về cảm xúc của người khác – đó là món quà quý."],
+  ["Điểm mạnh của bạn là cái đầu tỉnh táo và khả năng nhìn ra mấu chốt người khác dễ bỏ qua.","Bạn xử lý khủng hoảng khá tốt – khi bình tĩnh, bạn ra quyết định rất chuẩn."],
+  ["Điểm mạnh của bạn là sự độc lập và kiên trì – mọi người quanh bạn đều thấy điều đó, chỉ có bạn chưa tin thôi.","Bạn làm việc gì cũng chỉn chu đến cùng, ít khi để lại rủi ro."]];
+const strengthOf=cards=>{ const c=cards.find(x=>!x.major); return c?one(STRENGTH[c.s]):"Điểm mạnh của bạn là sự bền bỉ – bạn đã đi qua nhiều chuyện hơn mình nghĩ."; };
 function verdictOf(cards){ const s=cards.reduce((n,c)=>n+tone(c),0); return s>=2?"yes":s===1?"yesbut":s>=-1?"notyet":"no"; }
 function yesNoWords(cards,t,q){
   const v=verdictOf(cards), s=q.toLowerCase(), type=qType(s), them=ABOUT_THEM.test(s)||/^(miss|back|like)$/.test(type||"")?1:0;
@@ -366,7 +391,7 @@ function shopWords(cards,t,q){
   if(isYesNo(q)) return yesNoWords(cards,t,q);
   const sum=cards.reduce((s,c)=>s+tone(c),0), mood=sum>=2?"bright":sum<=-1?"heavy":"mixed";
   let open=one(OPEN[mood])(TOPIC_WORD[t]); if(q) open=`Với điều bạn đang hỏi, ${lower(open)}`;
-  return [open, empathy(cards[0],t), underneath(cards[1]), t===0?one(TC_SEG[mood]):"", META[one(META_BY_MOOD[mood])], `${one(ADV)}, ${lower(advice(cards[2]))}`].filter(Boolean).join(" ");
+  return [open, empathy(cards[0],t), underneath(cards[1]), t===0?one(TC_SEG[mood]):t===1?one(SN_SEG[mood]):"", mood!=="bright"?strengthOf(cards):"", META[one(META_BY_MOOD[mood])], `${one(ADV)}, ${lower(advice(cards[2]))}`].filter(Boolean).join(" ");
 }
 function summary(cards,t){
   const [a,b,c]=cards.map(x=>({ n:cardName(x), e:essence(x), f:lower(cardFlower(x)) }));
@@ -507,6 +532,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .tr-name{font-family:var(--font-heading);font-weight:600;font-size:.95rem;line-height:1.25}
 .tr-name small{display:block;font-family:var(--font-body);font-weight:500;font-size:.72rem;color:var(--color-muted-fg)}
 .tr-name em{font-style:normal;color:var(--color-error);font-size:.75rem;font-family:var(--font-body)}
+.tr-kw{display:block;margin-top:4px;font-family:var(--font-body);font-weight:500;font-size:.7rem;line-height:1.35;color:var(--color-primary)}
 .tr-reading{display:grid;gap:var(--space-3);width:100%;max-width:720px}
 .tr-reading h4{font-family:var(--font-heading);font-weight:600;font-size:1.2rem;text-align:center;outline:none}
 .tr-q-shown{text-align:center;font-style:italic;color:var(--color-muted-fg)}
@@ -576,7 +602,42 @@ function renderTopics(){
   if(done) $("trQ").value=p[T.topic].q||"";
 }
 const back=()=>`<span class="tr-back" aria-hidden="true"></span>`;
-const cardLabel=c=>`${esc(cardName(c))}${c.rev?' <em>(ngược)</em>':""}<small>${esc(cardSub(c))} · ${esc(cardFlower(c))}</small>`;
+/* Từ khoá của từng lá – [xuôi, ngược], ba chữ ngắn để đọc lướt khi vừa lật bài */
+const MAJOR_KW=[
+  ["khởi đầu · tự do · phiêu lưu","bồng bột · liều lĩnh · do dự"],["chủ động · tài năng · biến ý tưởng thành thật","phân tán · thiếu tự tin · chưa dùng hết sức"],
+  ["trực giác · bí mật · lắng nghe","phớt lờ cảm giác · che giấu · rối lòng"],["dồi dào · chăm sóc · sáng tạo","phụ thuộc · bỏ quên bản thân · trì trệ"],
+  ["kỷ luật · ổn định · dẫn dắt","cứng nhắc · áp đặt · mất kiểm soát"],["truyền thống · lời khuyên · niềm tin","phá lệ · gò bó · tự tìm lối riêng"],
+  ["tình yêu · lựa chọn · hoà hợp","lệch nhịp · phân vân · mất cân bằng"],["quyết tâm · tiến lên · chiến thắng","mất phương hướng · vội vàng · cản trở"],
+  ["dịu dàng · bản lĩnh · kiên nhẫn","nghi ngờ bản thân · nóng nảy · yếu lòng"],["chiêm nghiệm · khoảng lặng · tìm câu trả lời","cô lập · thu mình · cô đơn"],
+  ["vận may · bước ngoặt · chu kỳ mới","xáo trộn · ngoài dự tính · chống lại thay đổi"],["công bằng · rõ ràng · nhân quả","thiếu minh bạch · thiên lệch · né tránh trách nhiệm"],
+  ["chờ đợi · buông bỏ · góc nhìn mới","trì hoãn · bế tắc · hy sinh vô ích"],["kết thúc · chuyển mình · bắt đầu lại","níu kéo · sợ thay đổi · dậm chân"],
+  ["cân bằng · vừa phải · hài hoà","quá đà · thất thường · mất nhịp"],["ràng buộc · cám dỗ · ham muốn","thoát ra · tỉnh ngộ · giải phóng"],
+  ["biến động · sụp đổ · sự thật lộ ra","né tránh đổ vỡ · căng thẳng âm ỉ · sợ thay đổi"],["hy vọng · chữa lành · cảm hứng","mất niềm tin · chán nản · cạn năng lượng"],
+  ["mơ hồ · lo âu · ảo ảnh","sáng tỏ · gỡ hiểu lầm · bớt sợ hãi"],["niềm vui · thành công · rạng rỡ","niềm vui bị che · tạm chững · thiếu nhiệt"],
+  ["thức tỉnh · tái sinh · tiếng gọi bên trong","thiếu tự tin · chần chừ · tự trách"],["hoàn thành · trọn vẹn · thành tựu","dang dở · chưa khép lại · thiếu một bước"]];
+const SUIT_KW=[
+  [["cảm hứng · khởi đầu · tiềm năng","trì trệ · thiếu động lực · nản"],["kế hoạch · khám phá · quyết định","sợ hãi · thiếu kế hoạch · chần chừ"],["tầm nhìn xa · chuẩn bị · mở rộng","chậm trễ · thiếu tầm nhìn · trở ngại"],
+   ["ăn mừng · gia đình · hoà hợp","khắc khẩu · chuyển đổi · chưa ổn định"],["cạnh tranh · bất đồng · va chạm","tránh xung đột · tập trung mục tiêu · hạ nhiệt"],["chiến thắng · được công nhận · tự tin","mất uy tín · thiếu tự tin · kiêu ngạo"],
+   ["kiên trì · giữ vững · thách thức","quá tải · bỏ cuộc · phòng thủ quá mức"],["tốc độ · chuyển động · tin nhanh","chậm trễ · trì hoãn · thất vọng"],["bền bỉ · phục hồi · can đảm","bất an · phòng thủ · kiệt sức"],
+   ["gánh nặng · trách nhiệm · ôm đồm","buông bớt · trốn tránh · quá sức"],["nhiệt tình · khám phá · tin vui","bi quan · thiếu ý tưởng · lạc hướng"],["đam mê · hành động · phiêu lưu","hấp tấp · phân tán · bốc đồng"],
+   ["ấm áp · tự tin · cuốn hút","e dè · khắt khe · ghen tị"],["lãnh đạo · tầm nhìn · danh dự","độc đoán · vội vàng · kỳ vọng quá cao"]],
+  [["tình yêu mới · sáng tạo · cảm xúc dạt dào","kìm nén · khép lòng · cạn cảm xúc"],["kết nối · đồng điệu · hợp tác","lệch nhịp · rạn nứt · thiếu hoà hợp"],["ăn mừng · tình bạn · gặp gỡ","bất hoà · người thứ ba · tiệc tàn"],
+   ["chiêm nghiệm · thờ ơ · tái đánh giá","bỏ lỡ cơ hội · khép kín · chán nản"],["mất mát · tiếc nuối · nhìn về quá khứ","chấp nhận · tha thứ · bước tiếp"],["kỷ niệm · sum họp · hồn nhiên","mắc kẹt quá khứ · thiếu thực tế · níu giữ"],
+   ["lựa chọn · mơ mộng · tưởng tượng","ảo tưởng · cám dỗ · rõ dần"],["rời đi · tìm điều sâu sắc hơn · buông","lưỡng lự · sợ rời đi · vô vọng"],["mãn nguyện · ước mong thành thật · hài lòng","bất mãn · tham lam · hụt hẫng"],
+   ["hạnh phúc · gia đình · gắn bó","lệch giá trị · rạn nứt · xa cách"],["thông điệp · rung động · sáng tạo","non nớt · tủi thân · tắc cảm hứng"],["lãng mạn · lời mời · quyến rũ","thiếu thực tế · thất thường · ủ rũ"],
+   ["thấu cảm · bình yên · trực giác","bất an · phụ thuộc · quá nhạy cảm"],["điềm tĩnh · bao dung · chín chắn","thao túng cảm xúc · cả tin · thất thường"]],
+  [["lý trí · đột phá · rõ ràng","lẫn lộn · rối bời · thiếu rõ ràng"],["lưỡng lự · ngừng chiến · né tránh","quá tải thông tin · băn khoăn · phải chọn"],["tổn thương · chia ly · đau lòng","giải toả · tha thứ · lành dần"],
+   ["nghỉ ngơi · hồi phục · tĩnh tâm","kiệt sức · không ngừng nghỉ · trì trệ"],["xung đột · thắng thua · căng thẳng","hạ nhiệt · xin lỗi · cởi mở thay đổi"],["rời xa · chuyển tiếp · bình yên hơn","mắc kẹt · gánh nặng · chưa rời đi được"],
+   ["lén lút · mưu mẹo · cẩn thận","bị phát hiện · thú nhận · đổi chiến thuật"],["mắc kẹt · tự giới hạn · bất lực","mở lòng · góc nhìn mới · giải thoát"],["lo âu · mất ngủ · suy nghĩ nhiều","nỗi sợ nặng nề · dằn vặt · cần chia sẻ"],
+   ["đổ vỡ · chạm đáy · kết thúc","hồi phục · đứng dậy · khép lại"],["tò mò · nhanh nhạy · tin tức","nói suông · vội vàng · hứa chưa làm"],["quyết đoán · nhanh · thẳng thắn","phân tán · nóng vội · coi nhẹ hậu quả"],
+   ["sắc sảo · độc lập · rõ ràng","lạnh lùng · cay nghiệt · cáu kỉnh"],["tư duy rõ · công tâm · sự thật","thao túng · chuyên quyền · lạm dụng"]],
+  [["cơ hội · tiền mới · thịnh vượng","mất cơ hội · thiếu kế hoạch · chần chừ"],["cân bằng · linh hoạt · xoay xở","hỗn loạn · quá tải · tài chính rối"],["làm việc nhóm · học hỏi · tay nghề","thiếu ăn ý · thiếu kỹ năng · làm qua loa"],
+   ["giữ gìn · ổn định · tiết kiệm","bám chặt · keo kiệt · sợ mất"],["thiếu thốn · cô đơn · khó khăn","phục hồi · được giúp đỡ · ấm dần"],["cho đi · sẻ chia · hào phóng","nợ nần · một chiều · cho không đúng chỗ"],
+   ["kiên nhẫn · đầu tư · chờ thu hoạch","sốt ruột · thiếu tầm nhìn · thành quả nhỏ"],["chăm chỉ · rèn nghề · chất lượng","cầu toàn · thiếu tập trung · làm cho xong"],["tự chủ · đủ đầy · tận hưởng","phụ thuộc · chi tiêu quá tay · bấp bênh"],
+   ["sung túc · gia đình · bền vững","thất thoát · bất hoà gia đình · cô đơn"],["học hỏi · cơ hội mới · thực tế","trì hoãn · thiếu kế hoạch · ngắn hạn"],["đều đặn · đáng tin · có phương pháp","trì trệ · lười biếng · mắc kẹt"],
+   ["chu đáo · thực tế · vun vén","mất cân bằng · lo toan quá mức · bỏ quên mình"],["vững vàng · kỷ luật · phong phú","độc đoán · ham vật chất · cứng nhắc"]]];
+const cardKw=c=>c.major?MAJOR_KW[c.i][c.rev?1:0]:SUIT_KW[c.s][c.r][c.rev?1:0];
+const cardLabel=c=>`${esc(cardName(c))}${c.rev?' <em>(ngược)</em>':""}<small>${esc(cardSub(c))} · ${esc(cardFlower(c))}</small><span class="tr-kw">✦ ${esc(cardKw(c))}</span>`;
 function shuffle(){
   T.deck=shuffled(); T.spread=T.deck.slice(0,12); T.picks=[];
   const st=$("trStage");
@@ -953,5 +1014,5 @@ function onFateClick(e){
     else copy(`${text}\n${url}`).then(ok=>toast(ok?"Đã sao chép – dán vào đâu cũng được":"Chưa sao chép được"));
   }
 }
-window.TarotHoa={ mount, mountFate, deckSize:DECK.length, _test:{ fateOf, fateImage, isYesNo, verdictOf, qType, DECK, cardSVG, meaning, summary, cardName, shopWords, readingImage } };   // _test: read-only, used by the checks
+window.TarotHoa={ mount, mountFate, deckSize:DECK.length, _test:{ fateOf, fateImage, isYesNo, verdictOf, qType, cardLabel, DECK, cardSVG, meaning, summary, cardName, shopWords, readingImage } };   // _test: read-only, used by the checks
 })();
