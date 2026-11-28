@@ -869,7 +869,6 @@ function download(blob,name,msg){ const a=Object.assign(document.createElement("
    which is also the only way that works inside the Zalo / Facebook / Messenger browsers. ---------- */
 const PV={ el:null, make:null, name:null, cache:{}, fmt:"post", back:null, url:"" };
 const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-const inApp=/FBAN|FBAV|FB_IAB|Instagram|Zalo|Line\/|MicroMessenger|TikTok/i.test(navigator.userAgent);
 function pvEl(){
   if(PV.el) return PV.el;
   document.head.insertAdjacentHTML("beforeend",`<style>
@@ -884,7 +883,6 @@ function pvEl(){
 .tr-pv-pic{display:grid;place-items:center;min-height:200px;height:52vh;height:52dvh;border-radius:var(--radius-m,12px);background:var(--color-sand-soft)}
 .tr-pv-pic img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;box-shadow:0 6px 20px rgba(91,62,40,.25);-webkit-touch-callout:default;user-select:auto}
 .tr-pv-pic span{font-size:.9rem;color:var(--color-muted-fg)}
-.tr-pv-hint{font-size:.85rem;color:var(--color-muted-fg);text-align:center;line-height:1.5}
 .tr-pv-box .btn{min-height:48px}
 @media (min-width:600px){.tr-pv{align-items:center;padding:var(--space-4)}.tr-pv-box{border-radius:var(--radius-l)}}
 </style>`);
@@ -897,7 +895,6 @@ function pvEl(){
       <button type="button" data-pv-fmt="post" aria-pressed="true">Bài đăng 4:5<small>Facebook · Instagram</small></button>
       <button type="button" data-pv-fmt="story" aria-pressed="false">Story 9:16<small>đăng story điện thoại</small></button></div>
     <div class="tr-pv-pic" aria-live="polite"><span>Đang tạo ảnh…</span></div>
-    <p class="tr-pv-hint"></p>
     <button type="button" class="btn btn-primary" data-pv-dl>⤓ Tải ảnh về máy</button></div>`;
   el.addEventListener("click",e=>{
     if(e.target===el||e.target.closest("[data-pv-close]")) return pvClose();
@@ -926,10 +923,6 @@ async function pvShow(fmt){
 }
 function pvOpen(make,name,back){
   const el=pvEl(); Object.assign(PV,{ make, name, back, cache:{} });
-  el.querySelector(".tr-pv-hint").textContent=inApp
-    ?"Bạn đang mở trong ứng dụng (Zalo, Facebook…): chạm giữ vào ảnh rồi chọn “Lưu ảnh” để lưu về máy."
-    :isIOS?"iPhone: chạm giữ vào ảnh → “Lưu vào Ảnh” để ảnh vào thẳng thư viện. Nút bên dưới sẽ lưu vào ứng dụng Tệp."
-    :"Ảnh sẽ nằm trong mục Tải xuống / Thư viện ảnh. Hoặc chạm giữ vào ảnh để lưu.";
   el.hidden=false; document.body.style.overflow="hidden";
   pvShow("post"); setTimeout(()=>el.querySelector("[data-pv-close]").focus(),reduceMotion?0:60);
 }
