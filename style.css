@@ -567,9 +567,20 @@ footer b{font-family:var(--font-brand);font-size:2rem;color:var(--color-primary)
 /* ---------- Mini game: thông điệp tuần theo cung hoàng đạo (zodiac.js) ---------- */
 .corner{padding-bottom:var(--space-8)}
 .corner-head{margin-bottom:var(--space-3)}
-.corner-tabs{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-bottom:var(--space-4)}
-.corner-tabs button{flex:none;min-height:44px;padding:0 var(--space-5);border-radius:999px;border:1.5px solid var(--color-border);background:var(--color-surface);font-weight:700;font-size:.92rem}
-.corner-tabs button[aria-selected="true"]{background:var(--color-fg);border-color:var(--color-fg);color:var(--color-bg)}
+.corner-tabs{display:flex;justify-content:center;gap:clamp(16px,6vw,40px);margin:var(--space-2) 0 var(--space-5)}
+.corner-tabs button{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:76px;padding:4px 0;border:0;background:none;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ct-ico{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:1.65rem;line-height:1;border:2px solid transparent;box-shadow:0 2px 6px rgba(91,62,40,.08);transition:transform var(--dur-base) var(--ease-out),box-shadow var(--dur-base),border-color var(--dur-base)}
+.ct-lab{font-size:.8rem;font-weight:600;color:var(--color-muted-fg);transition:color var(--dur-base)}
+#tabZodiac .ct-ico,.ct-z{background:#f6e7c8;color:#9a4f33}
+#tabTarot .ct-ico,.ct-t{background:#f7dbe2;color:#b24d68}
+#tabFate .ct-ico,.ct-f{background:#e4e3f4;color:#5b4b8a}
+.ct-g{display:inline-grid;place-items:center;width:1.45em;height:1.45em;border-radius:50%;font-size:.9em;line-height:1;vertical-align:-.15em}
+.corner-tabs button:hover .ct-ico{transform:translateY(-2px)}
+.corner-tabs button[aria-selected="true"] .ct-ico{border-color:var(--color-fg);transform:scale(1.08);box-shadow:0 8px 18px rgba(91,62,40,.2)}
+.corner-tabs button[aria-selected="true"] .ct-lab{color:var(--color-fg);font-weight:700}
+.corner-tabs button:focus-visible{outline:none}
+.corner-tabs button:focus-visible .ct-ico{outline:2px solid var(--color-primary);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.ct-ico{transition:none}.corner-tabs button[aria-selected="true"] .ct-ico,.corner-tabs button:hover .ct-ico{transform:none}}
 .corner-loading{text-align:center;padding:var(--space-7) var(--space-4);color:var(--color-muted-fg);font-weight:600}
 .zd-box{position:relative;overflow:hidden;border-radius:var(--radius-l);border:1px solid var(--color-blush);background:radial-gradient(circle at 12% 0%,rgba(255,255,255,.75),transparent 55%),linear-gradient(135deg,var(--color-blush-soft),var(--color-olive-soft));padding:var(--space-6) var(--space-4);display:grid;gap:var(--space-5)}
 .zd-intro{display:grid;gap:var(--space-2);justify-items:center;text-align:center;max-width:600px;margin:0 auto}

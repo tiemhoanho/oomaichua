@@ -416,11 +416,11 @@ function luckyBouquet(sign){
 /* ---------- "Góc nhỏ cho bạn": two tabs – Thông điệp tuần (this file) and Tarot Hoa (tarot.js, loaded when opened) ---------- */
 const sec=document.createElement("section");
 sec.className="wrap corner"; sec.id="goc-nho"; sec.setAttribute("aria-labelledby","cornerTitle");
-sec.innerHTML=`<div class="sec-head corner-head"><div><h2 id="cornerTitle">Góc nhỏ cho bạn</h2><p>Thư giãn một chút: thông điệp tuần theo cung hoàng đạo, một ván Tarot Hoa, hay xem tuần này của cung bạn qua ba lá bài.</p></div></div>
+sec.innerHTML=`<div class="sec-head corner-head"><div><h2 id="cornerTitle">Góc nhỏ cho bạn</h2><p>Thư giãn một chút: <span class="ct-g ct-z">✦︎</span> thông điệp tuần theo cung hoàng đạo, <span class="ct-g ct-t">✿︎</span> một ván Tarot Hoa, hay <span class="ct-g ct-f">☾︎</span> xem tuần này của cung bạn qua ba lá bài.</p></div></div>
 <div class="corner-tabs" role="tablist" aria-label="Góc nhỏ cho bạn">
-  <button type="button" role="tab" id="tabZodiac" aria-controls="zodiac" aria-selected="true">✦ Thông điệp tuần</button>
-  <button type="button" role="tab" id="tabTarot" aria-controls="tarot" aria-selected="false" tabindex="-1">✿ Tarot Hoa</button>
-  <button type="button" role="tab" id="tabFate" aria-controls="fate" aria-selected="false" tabindex="-1">☾ Hoa, bài và vận mệnh</button>
+  <button type="button" role="tab" id="tabZodiac" aria-controls="zodiac" aria-selected="true" aria-label="Thông điệp tuần"><span class="ct-ico" aria-hidden="true">✦︎</span><span class="ct-lab" aria-hidden="true">Thông điệp</span></button>
+  <button type="button" role="tab" id="tabTarot" aria-controls="tarot" aria-selected="false" tabindex="-1" aria-label="Tarot Hoa"><span class="ct-ico" aria-hidden="true">✿︎</span><span class="ct-lab" aria-hidden="true">Tarot</span></button>
+  <button type="button" role="tab" id="tabFate" aria-controls="fate" aria-selected="false" tabindex="-1" aria-label="Hoa, bài và vận mệnh"><span class="ct-ico" aria-hidden="true">☾︎</span><span class="ct-lab" aria-hidden="true">Vận mệnh</span></button>
 </div>
 <div class="zodiac" id="zodiac" role="tabpanel" aria-labelledby="tabZodiac"><div class="zd-box">
   <div class="zd-intro">
