@@ -294,6 +294,7 @@ function essence(c){ return c.major?MAJOR_ESS[c.i]:`${RANK_ESS[c.r]} ${SUIT_AREA
 const MAJOR_TONE=[1,1,0,1,0,0,1,1,1,0,1,0,-1,-1,1,-1,-1,1,-1,1,1,1];      // 1 bright · 0 calm · -1 heavy
 const HEAVY_RANKS=[[4,6,8,9],[3,4,7],[2,3,4,6,7,8,9],[4]];                 // Gậy 5,7,9,10 · Cốc 4,5,8 · Kiếm 3,4,5,7–10 · Tiền 5
 const tone=c=>c.rev?0:c.major?MAJOR_TONE[c.i]:HEAVY_RANKS[c.s].includes(c.r)?-1:1;   // a reversed card is "in between"
+const upToneOf=c=>c.major?MAJOR_TONE[c.i]:HEAVY_RANKS[c.s].includes(c.r)?-1:1, brightCard=c=>c.rev?upToneOf(c)<0:upToneOf(c)>0;   // a reversed heavy card reads as easing
 const TOPIC_WORD=["chuyện tình cảm","công việc","chuyện gia đình","chuyện sức khoẻ"];
 const OPEN={
   bright:[w=>`Nhìn ba lá bài này, mình thấy ${w} của bạn đang có nhiều tín hiệu tích cực lắm.`,w=>`Mình cảm nhận được một nguồn năng lượng khá sáng sủa quanh ${w} của bạn.`,w=>`Tin vui là ${w} của bạn đang đi đúng hướng, mình thấy vậy.`],
@@ -442,13 +443,65 @@ function verdictOf(cards){ const s=cards.reduce((n,c)=>n+tone(c),0); return s>=2
 function yesNoWords(cards,t,q){
   const v=verdictOf(cards), s=q.toLowerCase(), type=qType(s), them=ABOUT_THEM.test(s)||/^(miss|back|like)$/.test(type||"")?1:0;
   const seen=them?empathy(cards[0],t).replace(/(^|[\s:,–])bạn(?!\s?bè)/g,"$1người ấy"):empathy(cards[0],t);   // the card line then describes the other person
-  return [type?one(VERDICT_BY[type][v]):one(VERDICT[v][them]), seen, one(YN_TWIST[v]), underneath(cards[1]), META[one(META_BY_MOOD[YN_MOOD[v]])], `${one(ADV)}, ${lower(advice(cards[2]))}`].join(" ");
+  return [`${type?one(VERDICT_BY[type][v]):one(VERDICT[v][them])} ${seen}`,
+    [one(YN_TWIST[v]), underneath(cards[1]), META[one(META_BY_MOOD[YN_MOOD[v]])]].join(" "),
+    (lead=>`${lead} ${lead.endsWith(":")?lower(advice(cards[2])).replace(/^hãy /,""):lower(advice(cards[2]))}`)(one(YN_ADV[v]))].join("\n");   // "…bạn có thể: hãy …" reads twice, so drop the "hãy"
 }
+/* answers that wait or come with a condition, and more ways to turn from the answer to the reason */
+VERDICT.yesbut[0].push("Câu trả lời đang ở trạng thái nụ – nghiêng về có, chỉ là chưa đến lúc nở.","Nghiêng về có, nếu bạn là người chủ động bước trước.","Có khả năng, miễn là bạn đừng ép nó phải đến ngay.");
+VERDICT.yesbut[1].push("Nghiêng về có – người ấy có để ý, nhưng còn chờ một tín hiệu rõ hơn từ bạn.","Có, chỉ là người ấy cần thêm thời gian để chắc chắn với lòng mình.");
+VERDICT.notyet[0].push("Có, nhưng không phải tuần này – để mọi thứ chín thêm một chút sẽ ngọt hơn.","Cánh cửa đang khép hờ – đẩy nhẹ thì mở, đẩy mạnh có khi lại đóng.","Chưa rõ ràng lắm – ba lá bài muốn bạn hỏi lại chính mình: mình có thật sự muốn điều này không?");
+VERDICT.notyet[1].push("Chưa đâu – người ấy vẫn đang đứng giữa hai lựa chọn của riêng họ.","Lúc này chưa thể nói trước – lòng người ấy còn đang đổi theo từng ngày.");
+["Để hiểu vì sao, mình nhìn sâu thêm một chút nhé.","Nhưng ba lá bài còn muốn kể thêm đôi điều.","Điều quan trọng hơn câu trả lời nằm ở phía sau."].forEach(s=>Object.values(YN_TWIST).forEach(l=>l.push(s)));
+const YN_ADV={ yes:["Thế nên,","Vì vậy,","Để giữ nhịp thuận này,"],
+  yesbut:["Điều sẽ giúp câu trả lời nghiêng hẳn về “có”:","Chìa khoá nằm ở đây:","Điều kiện để mọi thứ thuận hơn:"],
+  notyet:["Trong lúc chờ, điều bạn có thể làm:","Để cánh cửa mở dần, hãy thử điều này:","Thay vì sốt ruột, bạn có thể:"],
+  no:["Thay vì cố thêm, điều nên làm lúc này:","Điều dịu dàng nhất bạn có thể làm cho mình:","Để bước tiếp nhẹ nhàng hơn:"] };
+/* Ẩn phụ meanings are shared by all four topics; this line gives the first card the colour of the chosen topic.
+   SUIT_TOPIC[suit][topic] = [easy lines, hard lines] – suit × topic × tone instead of 56 cards × 4 topics × 2 sides */
+const SUIT_TOPIC=[
+  [[["Trong tình cảm, sự chủ động của bạn đang là điểm cộng – một lời rủ rê đơn giản cũng đủ làm không khí ấm lên.","Chuyện tình cảm đang có lửa – một chút táo bạo lúc này sẽ được đón nhận."],
+    ["Trong tình cảm, nhiệt quá dễ thành nóng – thử nói chậm lại một nhịp trước khi phản ứng.","Có thể một trong hai người đang mệt vì luôn phải là người chủ động."]],
+   [["Với công việc, đây là lúc đứng ra nhận việc và cho mọi người thấy năng lực của bạn.","Một dự án đang cần người dẫn nhịp – và bạn có đủ năng lượng cho việc đó."],
+    ["Ở chỗ làm, bạn có thể đang ôm nhiều hơn sức mình – chọn việc quan trọng nhất để làm trước.","Cạnh tranh ở chỗ làm đang khiến bạn hao sức hơn chính công việc."]],
+   [["Trong nhà, bạn có thể là người khởi xướng một kế hoạch vui – một chuyến đi, một buổi dọn nhà cùng nhau.","Năng lượng của bạn đang giúp không khí gia đình rộn ràng hơn."],
+    ["Trong nhà, vài cuộc nói chuyện dễ nóng lên vì ai cũng muốn làm theo cách của mình.","Có thể bạn đang gánh phần việc nhà nhiều hơn người khác mà chưa nói ra."]],
+   [["Cơ thể đang muốn được vận động – một buổi đi bộ hay vài động tác giãn cơ sẽ giúp bạn khoẻ hẳn.","Năng lượng đang dồi dào, rất hợp để bắt đầu một thói quen tập luyện nhẹ."],
+    ["Bạn có thể đang chạy quá nhanh – cơ thể cần những khoảng nghỉ thật sự giữa các việc.","Dấu hiệu quá sức hay đến từ việc làm liên tục không ngơi – đừng đợi kiệt mới dừng."]]],
+  [[["Trong tình cảm, những rung động nhỏ đang được đáp lại – cứ để lòng mình mở.","Một tin nhắn quan tâm hay một buổi trò chuyện lâu có thể khiến hai người gần nhau hơn."],
+    ["Trong tình cảm, bạn có thể đang buồn vì điều mình mong chưa được đáp lại như ý.","Kỷ niệm cũ có thể quay về khiến lòng chùng xuống – cho mình thời gian, đừng vội trách."]],
+   [["Với công việc, cảm hứng đang tốt – những việc cần sự tinh tế hay sáng tạo sẽ trôi chảy.","Không khí với đồng nghiệp dễ chịu, một lời khen có thể khiến cả tuần nhẹ hơn."],
+    ["Ở chỗ làm, tâm trạng có thể đang kéo năng suất xuống – đừng tự trách, hãy nghỉ một chút.","Bạn có thể thấy chán việc đang làm và tự hỏi mình còn muốn ở đây không."]],
+   [["Trong nhà, những khoảnh khắc ấm áp – một bữa cơm, một câu chuyện cũ – đang chờ bạn.","Gia đình là nơi bạn được là chính mình – tuần này hãy về nhà nhiều hơn một chút."],
+    ["Trong nhà có thể có người đang buồn mà không nói – một câu hỏi han sẽ có ý nghĩa lớn.","Những tổn thương cũ trong gia đình có thể khẽ quay lại – nói nhẹ thôi, đừng khơi sâu."]],
+   [["Tinh thần nhẹ nhõm đang giúp cơ thể khoẻ theo – giữ lấy những điều khiến bạn vui.","Một buổi thư giãn, ngâm chân hay nghe nhạc sẽ là liều thuốc tốt cho bạn lúc này."],
+    ["Cảm xúc dồn nén có thể khiến bạn mệt hơn bình thường – hãy cho phép mình được buồn một chút.","Giấc ngủ có thể chập chờn vì nghĩ nhiều – thử viết ra điều làm bạn bận lòng trước khi ngủ."]]],
+  [[["Trong tình cảm, một cuộc nói chuyện thẳng thắn đang giúp hai người hiểu nhau rõ hơn.","Bạn đang tỉnh táo trong chuyện lòng – biết mình cần gì và không cần gì."],
+    ["Trong tình cảm, một câu nói vô tình có thể chạm đúng chỗ đau – hãy chọn lời thật dịu.","Hiểu lầm qua tin nhắn dễ xảy ra – nếu được, hãy nói chuyện trực tiếp."]],
+   [["Với công việc, đầu óc bạn đang rất sáng – hợp để lên kế hoạch, thương lượng hay xử lý giấy tờ.","Một quyết định khó ở chỗ làm có thể được chốt gọn gàng nhờ sự rõ ràng của bạn."],
+    ["Ở chỗ làm, căng thẳng có thể đến từ lời nói hơn là từ công việc – đừng để bụng quá lâu.","Bạn có thể đang nghĩ quá nhiều về một việc – viết ra từng bước sẽ thấy nhẹ hơn."]],
+   [["Trong nhà, một cuộc trò chuyện cởi mở có thể gỡ được điều vướng mắc lâu nay.","Bạn đang là người giữ cái đầu lạnh cho cả nhà – mọi người tin bạn hơn bạn nghĩ."],
+    ["Trong nhà, vài lời qua lại có thể khiến không khí căng – im lặng một nhịp trước khi đáp lại.","Có thể có chuyện cả nhà đang né không nói – nói ra nhẹ nhàng vẫn tốt hơn để trong lòng."]],
+   [["Đầu óc đang được nghỉ ngơi tốt hơn – đây là lúc hợp để xây lại nếp ngủ đều.","Bạn đang nhìn mọi chuyện tỉnh táo, nhờ vậy cũng ít lo vô cớ hơn."],
+    ["Lo nghĩ nhiều có thể đang lấy mất giấc ngủ của bạn – thử tắt màn hình sớm hơn một chút.","Căng thẳng tinh thần đang hiện ra ở cơ thể – vai gáy mỏi, đầu nặng – nghỉ ngơi lúc này là cần thiết."]]],
+  [[["Trong tình cảm, sự quan tâm qua việc làm cụ thể đang nói thay lời – một bữa ăn, một món quà nhỏ.","Mối quan hệ đang vững dần, đủ để cùng nghĩ về những kế hoạch xa hơn."],
+    ["Trong tình cảm, chuyện tiền bạc hay lo toan thường ngày có thể len vào giữa hai người.","Có thể một người đang thấy mình cho đi nhiều hơn nhận lại – nói ra sẽ dễ chịu hơn."]],
+   [["Với công việc, sự chăm chỉ đều đặn của bạn đang bắt đầu cho thấy kết quả.","Một cơ hội tăng thu nhập hay học thêm kỹ năng có thể xuất hiện – đáng để nắm lấy."],
+    ["Ở chỗ làm, kết quả có thể đến chậm hơn công sức bỏ ra – đừng vội nản.","Chi tiêu tuần này nên chặt hơn một chút, nhất là những khoản chưa thật cần."]],
+   [["Trong nhà, những chuyện thực tế – sửa sang, tiết kiệm, lo cho người thân – đang thuận.","Bạn có thể là chỗ dựa vững vàng cho gia đình, và mọi người đang ghi nhận điều đó."],
+    ["Trong nhà, lo toan tiền bạc có thể khiến mọi người dễ cáu hơn bình thường.","Có thể bạn đang lo cho cả nhà mà quên mất phần mình – nhớ chia sẻ bớt gánh nặng."]],
+   [["Nếp sinh hoạt đều đặn đang giúp cơ thể khoẻ dần – ăn đúng bữa, ngủ đúng giờ là đủ.","Đây là lúc hợp để đầu tư cho sức khoẻ – một đôi giày tập, một bữa ăn lành."],
+    ["Bận rộn có thể khiến bạn bỏ bữa hoặc thức khuya – cơ thể đang cần bạn để ý hơn.","Nếu mệt mỏi kéo dài, đừng ngại đi khám – chăm cho mình cũng là một khoản đầu tư."]]]];
+const topicTint=(c,t)=>c.major?"":one(SUIT_TOPIC[c.s][t][brightCard(c)?0:1]);
+/* "Lời của tiệm" is told in three beats, one per line: what is happening · what lies beneath · the advice */
 function shopWords(cards,t,q){
   if(isYesNo(q)) return yesNoWords(cards,t,q);
   const sum=cards.reduce((s,c)=>s+tone(c),0), mood=sum>=2?"bright":sum<=-1?"heavy":"mixed";
   let open=one(OPEN[mood])(TOPIC_WORD[t]); if(q) open=`Với điều bạn đang hỏi, ${lower(open)}`;
-  return [open, empathy(cards[0],t), underneath(cards[1]), one([TC_SEG,SN_SEG,GD_SEG,SK_SEG][t][mood]), mood!=="bright"?strengthOf(cards):"", META[one(META_BY_MOOD[mood])], `${one(ADV)}, ${lower(advice(cards[2]))}`].filter(Boolean).join(" ");
+  const beat=(...p)=>p.filter(Boolean).join(" ");
+  return [beat(open, empathy(cards[0],t), topicTint(cards[0],t)),
+    beat(underneath(cards[1]), one([TC_SEG,SN_SEG,GD_SEG,SK_SEG][t][mood]), mood!=="bright"?strengthOf(cards):"", META[one(META_BY_MOOD[mood])]),
+    `${one(ADV)}, ${lower(advice(cards[2]))}`].join("\n");
 }
 function summary(cards,t){
   const [a,b,c]=cards.map(x=>({ n:cardName(x), e:essence(x), f:lower(cardFlower(x)) }));
@@ -554,6 +607,18 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .fa-sec b{font-size:.8rem;letter-spacing:1px;text-transform:uppercase;color:var(--color-primary)}
 .fa-sec p{font-family:var(--font-heading);font-size:1.02rem;line-height:1.7;text-align:justify}
 .fa-sig{justify-self:end;font-style:italic;color:var(--color-muted-fg)}
+.fa-tip,.tr-tip{font-style:italic;color:var(--color-primary)!important;border-left:3px solid var(--color-blush);padding:2px 0 2px var(--space-3);text-align:left!important}
+.tr-tip::before{content:"❀ ";font-style:normal}
+.fa-next{justify-self:center;min-height:44px;padding:0 var(--space-5);border-radius:999px;border:1.5px dashed var(--color-primary);background:#fffaf2;color:var(--color-primary);font:inherit;font-weight:700;font-size:.92rem;cursor:pointer}
+.fa-next:hover{background:#fff}
+.tr-sum p{position:relative;padding-left:1.4em}
+.tr-sum p::before{content:"✦";position:absolute;left:0;top:.1em;font-size:.8em;color:var(--color-primary)}
+.tr-sum p:last-child::before{content:"❀";font-style:normal}
+@media (max-width:600px){
+  .tr-reading .tr-words p,.fa-read .fa-sec p{text-align:left;line-height:1.65}
+  .tr-reading .tr-words p{font-size:1.02rem}
+}
+@media (max-width:420px){ .tr-kw .kw3{display:none} }
 @keyframes faIn{from{opacity:0;transform:translateY(8px)}}
 .tr-q{width:min(100%,440px);height:46px;border-radius:999px;border:1.5px solid var(--color-border);background:var(--color-surface);padding:0 var(--space-4);font-size:16px;text-align:center;outline:none}
 .tr-q:focus{border-color:var(--color-primary)}
@@ -694,7 +759,7 @@ const SUIT_KW=[
    ["sung túc · gia đình · bền vững","thất thoát · bất hoà gia đình · cô đơn"],["học hỏi · cơ hội mới · thực tế","trì hoãn · thiếu kế hoạch · ngắn hạn"],["đều đặn · đáng tin · có phương pháp","trì trệ · lười biếng · mắc kẹt"],
    ["chu đáo · thực tế · vun vén","mất cân bằng · lo toan quá mức · bỏ quên mình"],["vững vàng · kỷ luật · phong phú","độc đoán · ham vật chất · cứng nhắc"]]];
 const cardKw=c=>c.major?MAJOR_KW[c.i][c.rev?1:0]:SUIT_KW[c.s][c.r][c.rev?1:0];
-const cardLabel=c=>`${esc(cardName(c))}${c.rev?' <em>(ngược)</em>':""}<small>${esc(cardSub(c))} · ${esc(cardFlower(c))}</small><span class="tr-kw">✦ ${esc(cardKw(c))}</span>`;
+const cardLabel=c=>`${esc(cardName(c))}${c.rev?' <em>(ngược)</em>':""}<small>${esc(cardSub(c))} · ${esc(cardFlower(c))}</small><span class="tr-kw">✦ ${cardKw(c).split(" · ").map((k,i)=>i<2?(i?" · ":"")+esc(k):`<span class="kw3"> · ${esc(k)}</span>`).join("")}</span>`;
 function shuffle(){
   T.deck=shuffled(); T.spread=T.deck.slice(0,12); T.picks=[];
   const st=$("trStage");
@@ -738,6 +803,9 @@ function bouquet(cards,topic=T.topic){
   const pool=love.length?love:list, seed=cards.reduce((s,c)=>s+(c.major?c.i:22+c.s*14+c.r),0);
   return pool[seed%pool.length];
 }
+/* a reading saved as "beat\nbeat\nbeat": short paragraphs, the last one (the advice) set apart; older one-line readings stay one paragraph */
+const beats=(text,tipClass)=>{ const p=String(text).split("\n").filter(Boolean);
+  return p.map((s,i)=>i===p.length-1&&p.length>1?`<p class="${tipClass}">${esc(s)}</p>`:`<p>${esc(s)}</p>`).join(""); };
 function result(cards,rec){
   const t=T.topic, p=bouquet(cards);
   const sum=rec?rec.sum:summary(cards,t).slice(1), words=rec?rec.words:shopWords(cards,t,T.q);   // the story itself is told by "Lời của tiệm"
@@ -745,7 +813,7 @@ function result(cards,rec){
   const box=document.createElement("div"); box.className="tr-reading";
   box.innerHTML=`<h4 tabindex="-1" id="trTitle">Giải mã 3 lá bài · ${TOPICS[t][1]} ${TOPICS[t][2]}</h4>
     ${T.q?`<p class="tr-q-shown">“${esc(T.q)}”</p>`:""}
-    <div class="tr-words"><b>Lời của tiệm</b><p>${esc(words)}</p><small>– oomaichua</small></div>
+    <div class="tr-words"><b>Lời của tiệm</b>${beats(words,"tr-tip")}<small>– oomaichua</small></div>
     <details class="tr-detail"><summary>Xem ý nghĩa từng lá</summary>
       ${cards.map((c,n)=>`<div class="tr-part"><b>${POS[n][0]} · ${esc(cardName(c))}${c.rev?" (ngược)":""}</b><span>${esc(meaning(c,n,t))}</span><small>Hoa của lá: ${esc(cardFlower(c))}</small></div>`).join("")}
     </details>
@@ -819,7 +887,7 @@ function onClick(e){
     $("trIntro").scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"nearest"}); root.querySelector("[data-tr-topic]").focus({preventScroll:true}); return; }
   if(e.target.closest("#trShare")&&T.last){
     const L=T.last, names=L.cards.map((c,n)=>`${POS[n][0]}: ${cardName(c)}${c.rev?" (ngược)":""}`).join(" · ");
-    const text=`Tarot Hoa – ${TOPICS[L.topic][2]}\n${names}\n“${L.words.length>260?L.words.slice(0,L.words.lastIndexOf(" ",257))+"…":L.words}”\nBốc bài tại tiệm hoa ${SHOP_NAME}`;
+    const text=`Tarot Hoa – ${TOPICS[L.topic][2]}\n${names}\n“${(w=>w.length>260?w.slice(0,w.lastIndexOf(" ",257))+"…":w)(L.words.replace(/\n/g," "))}”\nBốc bài tại tiệm hoa ${SHOP_NAME}`;
     const url=/^https?:$/.test(location.protocol)?new URL("#tarot",document.baseURI).href:location.href;
     if(navigator.share) navigator.share({ title:`Tarot Hoa · ${SHOP_NAME}`, text, url }).catch(()=>{});
     else copy(`${text}\n${url}`).then(ok=>toast(ok?"Đã sao chép kết quả – dán vào đâu cũng được":"Chưa sao chép được"));
@@ -901,7 +969,7 @@ function fateOf(sign){
     [lead(y,x,y.major?pickS(WORK_LEAD)(S):pickS(WORK_MINOR)(S,cardName(y)))+lower(line(y,1)), likely(y,0), fatePerson(y), pickS(WORK_SEG[mood(y)])(S), heavier===1?tip(y):""],
     [lead(z,y,z.major?pickS(LOVE_LEAD)(S):pickS(LOVE_MINOR)(S,cardName(z)))+lower(line(z,0)), likely(z,1), fatePerson(z), pickS(LOVE_SEG[mood(z)])(S), heavier===2?tip(z):""]
   ].map(p=>p.filter(Boolean).join(" "));
-  if(cards.every(bright)) parts[2]+=" "+pickS(ALL_CLEAR)(S);   // a week with nothing to warn about says so
+  if(cards.every(bright)) parts[2]+=" "+pickS(ALL_CLEAR_BY[clearShade(cards)])(S);   // a week with nothing to warn about says so, in its own shade
   return { sign, S, cards, parts, lucky };
 }
 /* Học từ cách viết tử vi tuần: mỗi đoạn nêu trạng thái, rồi gợi vài tình huống cụ thể ("Có thể là…, … hoặc …"),
@@ -991,6 +1059,19 @@ LOVE_MINOR.push((S,n)=>`Về tình cảm, lá ${n} cho biết: `,(S,n)=>`Trái t
 WEEKEND.good.push("Cuối tuần hợp để ra ngoài, gặp người mình quý và để lòng vui thêm chút nữa.","Cuối tuần có thể có một bất ngờ nho nhỏ – cứ mở lòng đón nhận.");
 WEEKEND.mid.push("Cuối tuần, một buổi sáng chậm rãi với ly cà phê sẽ giúp bạn nhìn mọi thứ rõ hơn.","Cuối tuần hợp để hoàn tất nốt những việc nhỏ còn dang dở.");
 WEEKEND.bad.push("Cuối tuần, hãy làm một điều nhỏ khiến mình dễ chịu – một bữa ngon, một bộ phim, một giấc ngủ dài.","Cuối tuần là lúc để buông điện thoại xuống và ở cạnh chính mình.");
+/* closing line for a week where all three cards read easy – its shade follows what the cards lean on:
+   Ngôi Sao / Mặt Trời / Thế Giới → mood · mostly Cốc → love · mostly Gậy or Tiền → work · otherwise → even */
+const clearShade=cards=>{
+  if(cards.some(c=>c.major&&[17,19,21].includes(c.i))) return "mood";
+  const n=s=>cards.filter(c=>!c.major&&c.s===s).length;
+  return n(1)>=2?"love":n(0)+n(3)>=2?"work":"even";
+};
+const ALL_CLEAR_BY={
+  even:[S=>`Một tuần như bình hoa vừa cắm xong – bông nào cũng đúng chỗ, ${S} cứ thong thả tận hưởng.`,S=>`Tuần này không có cơn gió ngược nào đáng lo, ${S} cứ đi theo nhịp của mình.`,S=>`Hiếm khi ba lá cùng mỉm cười như vậy – ${S} nhớ giữ lại cảm giác này nhé.`],
+  love:[S=>`Lòng ${S} tuần này như vườn sau mưa – mềm, tươi và dễ nở hoa.`,()=>"Một tuần hợp để thương và được thương – đừng ngại nói ra điều dễ chịu.",S=>`Những kết nối của ${S} tuần này đều ấm, cứ để chúng lớn lên tự nhiên.`],
+  work:[S=>`Việc gì ${S} gieo tuần này cũng dễ bén rễ – cứ bắt tay vào thôi.`,S=>`Một tuần làm đâu chắc đó – thành quả sẽ đến từ chính sự đều đặn của ${S}.`],
+  mood:[S=>`Tâm trí ${S} nhẹ như cánh hoa bay – một tuần để thở sâu và cười nhiều hơn.`,S=>`Không cần làm gì lớn lao, chỉ cần ${S} để mình vui với những điều nhỏ.`] };
+Object.values(ALL_CLEAR_BY).forEach(l=>l.push(...[S=>`Tuần này không có điều gì đáng lo, ${S} cứ thoải mái tận hưởng nhịp êm đềm này nhé.`]));
 const ALL_CLEAR=[S=>`Tuần này không có điều gì đáng lo, ${S} cứ thoải mái tận hưởng nhịp êm đềm này nhé.`,S=>`Một tuần hiếm hoi mọi thứ đều thuận – ${S} cứ vui và trân trọng nó.`,()=>"Không có năng lượng nặng nề nào cần dè chừng – cứ thả lỏng và tận hưởng thôi."];
 // court cards point to a person whose kind follows the suit: [Gậy, Cốc, Kiếm, Tiền][Thị Đồng, Hiệp Sĩ, Hoàng Hậu, Vua]
 const SUIT_PERSON=[
@@ -1056,8 +1137,11 @@ function flipFate(n){
   $(`faName${n}`).innerHTML=cardLabel(f.cards[n]);
   const done=F.open.every(Boolean);
   setTimeout(()=>{
-    $("faRead").innerHTML=f.parts.map((t,i)=>F.open[i]?`<div class="fa-sec"><b>☾ ${FATE_AREAS[i]}</b><p>${esc(t)}</p></div>`:"").join("")+(done?fateEnd(f):"");
+    const next=F.open.indexOf(false);
+    $("faRead").innerHTML=f.parts.map((t,i)=>F.open[i]?`<div class="fa-sec" data-i="${i}"><b>☾ ${FATE_AREAS[i]}</b>${fateText(t)}</div>`:"").join("")
+      +(done?fateEnd(f):`<button type="button" class="fa-next" data-fa-next aria-label="Lật lá tiếp: ${FATE_AREAS[next]}">Lật lá tiếp: ${["Tổng quan","Tiền bạc","Tình cảm"][next]} ›</button>`);
     if(done){ const img=$("faRead").querySelector("img[data-fa-bq]"); if(img) cover(img,bouquet(f.cards,1),0,400); $("faHint").textContent=`Tuần này của ${f.S}`; }
+    $("faRead").querySelector(`.fa-sec[data-i="${n}"]`)?.scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"nearest"});   // keep the part just opened in view
   },reduceMotion?0:450);
 }
 function fateEnd(f){
@@ -1107,7 +1191,10 @@ async function saveFate(){
   }catch(e){ console.warn(e); toast("Chưa tạo được ảnh, bạn thử lại nhé"); }
   finally{ btn.disabled=false; btn.textContent=label; }
 }
+/* a section's text, with "Lời nhắn cho …" (and whatever closes the week) set on its own line */
+function fateText(t){ const m=t.match(/^(.*?)\s(Lời nhắn cho .*)$/); return m?`<p>${esc(m[1])}</p><p class="fa-tip">${esc(m[2])}</p>`:`<p>${esc(t)}</p>`; }
 function onFateClick(e){
+  if(e.target.closest("[data-fa-next]")&&F.cur){ const n=F.open.indexOf(false); if(n>=0){ flipFate(n); $("faStage").querySelector(`[data-fa="${n}"]`)?.focus({preventScroll:true}); } return; }
   const c=e.target.closest("[data-fa]"); if(c){ flipFate(+c.dataset.fa); return; }
   if(e.target.closest("#faSave")){ saveFate(); return; }
   if(e.target.closest("#faChange")){ $("faStage").innerHTML=""; F.cur=null; $("faDay").focus(); return; }
