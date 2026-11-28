@@ -323,17 +323,50 @@ const YN_TWIST={ yes:["Dù vậy, vẫn có một điều nhỏ bạn nên để
   notyet:["Có một điều cần được gỡ trước đã.","Trước khi câu trả lời chuyển thành “có”, có một chuyện cần được nhìn lại."],
   no:["Không phải vì bạn chưa đủ tốt đâu.","Đây không phải là thất bại, chỉ là một lối rẽ."] };
 const YN_MOOD={ yes:"bright", yesbut:"mixed", notyet:"mixed", no:"heavy" };
+/* Tình cảm readings speak to both groups of readers, the way monthly love readings do */
+const TC_SEG={
+  bright:["Nếu bạn đang độc thân, có thể sẽ gặp một người khiến những cuộc trò chuyện trở nên dễ chịu lạ thường; còn nếu đang có đôi, đây là lúc đẹp để có thêm những buổi hẹn gần gũi.",
+    "Người độc thân có thể có những chuyến đi chơi, gặp gỡ người mới; người đang yêu thì hợp để cùng nhau đi đâu đó và tạo thêm kỷ niệm."],
+  mixed:["Nếu bạn đang độc thân, cứ vui vẻ tìm hiểu nhưng đừng vội tin hết những lời ngọt ngào; còn nếu đang có đôi, hai bạn nên cho nhau chút khoảng thở.",
+    "Người độc thân có nhiều lựa chọn quanh mình nhưng chưa thật sự vừa ý; người đang yêu thì thấy mọi thứ hơi bình lặng – không xấu, chỉ là cần thêm chút mới mẻ."],
+  heavy:["Nếu bạn đang độc thân, đây là lúc chữa lành những vết thương cũ trước khi bước vào một mối quan hệ mới; còn nếu đang có đôi, một cuộc nói chuyện thẳng thắn sẽ giúp gỡ bớt khúc mắc.",
+    "Người độc thân nên dành thời gian cho chính mình trước đã; người đang yêu thì đừng giữ im lặng quá lâu – khoảng cách sẽ lớn dần nếu không ai lên tiếng."] };
+/* the answer is phrased for what was asked: does someone miss me, will they come back, do they like me, is this path right, will I pass */
+const QTYPE=[["miss",/nhớ/],["back",/quay lại|quay về|hàn gắn|làm lành|tái hợp|nối lại/],["like",/thích|yêu|thật lòng|có tình cảm|để ý|rung động/],
+  ["pass",/đỗ|đậu|trúng tuyển|được nhận|thành công|thăng tiến|tăng lương|qua (vòng|phỏng vấn|kỳ)/],["fit",/phù hợp|hợp với|hợp không|đúng hướng|có nên|nên .* không/]];
+const VERDICT_BY={
+  miss:{ yes:["Có. Người ấy vẫn nghĩ về bạn nhiều hơn bạn tưởng, và còn mong có dịp gặp lại.","Có – nỗi nhớ ấy khá rõ, chỉ là họ chưa tìm được cách nói ra."],
+    yesbut:["Có, nhưng đó là nỗi nhớ thoáng qua hơn là day dứt – họ đang bận lo cho chuyện riêng của mình.","Có, dù ít, nhưng người ấy vẫn chưa thật sự quên."],
+    notyet:["Chưa hẳn. Người ấy đang dồn tâm trí cho công việc và những chuyện trước mắt.","Lúc này nỗi nhớ chưa đủ lớn để người ấy làm gì đó – họ vẫn đang tự sắp xếp lại mình."],
+    no:["Không nhiều đâu bạn ạ – người ấy đã bước sang một chặng khác của riêng họ.","Không. Có lẽ đã đến lúc bạn dành nỗi nhớ ấy cho chính mình."] },
+  back:{ yes:["Có. Người ấy muốn mối quan hệ được hàn gắn và đang tìm cách gửi tín hiệu đến bạn.","Có – người ấy đã thay đổi khá nhiều, và vẫn mong một cơ hội để bắt đầu lại."],
+    yesbut:["Có thể, nhưng cả hai còn khá dè dặt – ai cũng chờ người kia bước trước.","Có, nhưng cần thêm thời gian để những điều chưa nói được nói ra."],
+    notyet:["Chưa phải lúc. Người ấy còn lưỡng lự, và những chuyện cũ vẫn chưa được gỡ hết.","Chưa đâu – hai người vẫn còn né tránh nhau nhiều hơn là tìm về nhau."],
+    no:["Không, bạn ạ. Người ấy có lẽ đã khép lại câu chuyện này và đang hướng về điều mới.","Không. Câu chuyện này đã đi hết phần của nó – điều tốt hơn đang chờ bạn ở phía trước."] },
+  like:{ yes:["Có. Người ấy dành cho bạn nhiều suy nghĩ hơn bạn tưởng.","Có, và tình cảm ấy khá chân thành."],
+    yesbut:["Có, nhưng tình cảm ấy còn dè dặt – người ấy chưa sẵn sàng nói ra.","Có chút rung động, chỉ là người ấy còn nhiều điều phải cân nhắc."],
+    notyet:["Chưa rõ ràng lắm. Người ấy quý bạn, nhưng chưa nghĩ xa hơn.","Lúc này thì chưa – người ấy còn đang bận với những chuyện của riêng mình."],
+    no:["Không hẳn như bạn mong đâu – người ấy đang nhìn mối quan hệ này theo một cách khác.","Không, bạn ạ. Và bạn xứng đáng với một người nhìn thấy mình rõ ràng hơn."] },
+  pass:{ yes:["Có. Kết quả có thể tốt hơn bạn nghĩ – công sức của bạn sẽ được nhìn thấy.","Có – ba lá bài cho thấy một tin vui đang đến gần."],
+    yesbut:["Có, nhưng cần thêm một chút nỗ lực ở chặng cuối.","Có khả năng, chỉ là kết quả có thể đến chậm hơn bạn mong."],
+    notyet:["Lần này có thể chưa như ý, nhưng đó không phải dấu chấm hết.","Chưa chắc chắn – vẫn còn vài điều nằm ngoài tầm tay bạn."],
+    no:["Có lẽ lần này chưa phải của bạn – và điều đó không nói lên giá trị của bạn.","Không, bạn ạ. Nhưng một cánh cửa khác hợp với bạn hơn đang chờ được mở."] },
+  fit:{ yes:["Có. Đi theo hướng này, bạn sẽ được là phiên bản thật nhất của mình.","Có – hướng đi này hợp với bạn hơn bạn nghĩ."],
+    yesbut:["Có, nhưng hướng này cũng mang theo không ít áp lực – giữ sức và nghỉ ngơi đúng lúc nhé.","Có thể, nếu bạn sẵn sàng kiên nhẫn thêm một thời gian."],
+    notyet:["Chưa hẳn. Bạn nên tìm hiểu thêm trước khi đặt hết tâm sức vào đây.","Lúc này còn hơi sớm để chắc chắn – cứ đi từng bước nhỏ đã."],
+    no:["Không hẳn, bạn ạ. Có lẽ đã đến lúc tìm một hướng khác khiến bạn hài lòng hơn.","Không. Đừng cố theo một con đường đang khiến mình mệt mỏi."] } };
+const qType=q=>(QTYPE.find(([,re])=>re.test(q))||[])[0];
 function verdictOf(cards){ const s=cards.reduce((n,c)=>n+tone(c),0); return s>=2?"yes":s===1?"yesbut":s>=-1?"notyet":"no"; }
 function yesNoWords(cards,t,q){
-  const v=verdictOf(cards), them=ABOUT_THEM.test(q.toLowerCase())?1:0;
+  const v=verdictOf(cards), s=q.toLowerCase(), type=qType(s), them=ABOUT_THEM.test(s)||/^(miss|back|like)$/.test(type||"")?1:0;
   const seen=them?empathy(cards[0],t).replace(/(^|[\s:,–])bạn(?!\s?bè)/g,"$1người ấy"):empathy(cards[0],t);   // the card line then describes the other person
-  return [one(VERDICT[v][them]), seen, one(YN_TWIST[v]), underneath(cards[1]), META[one(META_BY_MOOD[YN_MOOD[v]])], `${one(ADV)}, ${lower(advice(cards[2]))}`].join(" ");
+  return [type?one(VERDICT_BY[type][v]):one(VERDICT[v][them]), seen, one(YN_TWIST[v]), underneath(cards[1]), META[one(META_BY_MOOD[YN_MOOD[v]])], `${one(ADV)}, ${lower(advice(cards[2]))}`].join(" ");
 }
 function shopWords(cards,t,q){
   if(isYesNo(q)) return yesNoWords(cards,t,q);
   const sum=cards.reduce((s,c)=>s+tone(c),0), mood=sum>=2?"bright":sum<=-1?"heavy":"mixed";
   let open=one(OPEN[mood])(TOPIC_WORD[t]); if(q) open=`Với điều bạn đang hỏi, ${lower(open)}`;
-  return [open, empathy(cards[0],t), underneath(cards[1]), META[one(META_BY_MOOD[mood])], `${one(ADV)}, ${lower(advice(cards[2]))}`].join(" ");
+  return [open, empathy(cards[0],t), underneath(cards[1]), t===0?one(TC_SEG[mood]):"", META[one(META_BY_MOOD[mood])], `${one(ADV)}, ${lower(advice(cards[2]))}`].filter(Boolean).join(" ");
 }
 function summary(cards,t){
   const [a,b,c]=cards.map(x=>({ n:cardName(x), e:essence(x), f:lower(cardFlower(x)) }));
@@ -710,15 +743,21 @@ const LOVE_LEAD=[()=>"Trong tình cảm và các mối quan hệ, ",S=>`Chuyện
 // Ẩn phụ meanings are short phrases, so these lead-ins name the card the way a reader would
 const WORK_MINOR=[(S,n)=>`Trong công việc, lá ${n} cho thấy: `,(S,n)=>`Về tiền bạc và công việc, lá ${n} mang đến hình ảnh: `,(S,n)=>`Với chuyện công việc của ${S}, lá ${n} nhắc đến: `];
 const LOVE_MINOR=[(S,n)=>`Trong tình cảm, lá ${n} cho thấy: `,(S,n)=>`Chuyện tình cảm của ${S} tuần này hiện lên qua lá ${n}: `,(S,n)=>`Với các mối quan hệ, lá ${n} nhắc đến: `];
-const WEEKEND={ good:["Cuối tuần là lúc đẹp để gặp gỡ bạn bè hoặc ăn mừng một niềm vui nhỏ.","Cuối tuần, một buổi hẹn hay một chuyến đi ngắn sẽ khiến tinh thần thêm phấn chấn."],
-  mid:["Cuối tuần, mọi chuyện sẽ dần sáng tỏ hơn.","Cuối tuần hợp để sắp xếp lại góc nhỏ của mình và nghỉ ngơi."],
-  bad:["Cuối tuần, hãy cho mình một khoảng nghỉ thật sự.","Cuối tuần nên rời xa ồn ào một chút để tâm trí được thả lỏng."] };
+const WEEKEND={ good:["Cuối tuần là lúc đẹp để gặp gỡ bạn bè hoặc ăn mừng một niềm vui nhỏ.","Cuối tuần, một buổi hẹn hay một chuyến đi ngắn sẽ khiến tinh thần thêm phấn chấn.","Cuối tuần có thể có một buổi tụ họp, ăn uống hay tin vui từ người thân quen.","Cuối tuần là dịp để tận hưởng thành quả và thưởng cho mình một món nhỏ."],
+  mid:["Cuối tuần, mọi chuyện sẽ dần sáng tỏ hơn.","Cuối tuần hợp để sắp xếp lại góc nhỏ của mình và nghỉ ngơi.","Cuối tuần là lúc hợp để nhìn lại cả tuần và chọn ra một việc thật sự quan trọng cho tuần sau.","Cuối tuần, một cuộc gọi hay một lời hỏi thăm có thể khiến tâm trạng nhẹ hơn hẳn."],
+  bad:["Cuối tuần, hãy cho mình một khoảng nghỉ thật sự.","Cuối tuần nên rời xa ồn ào một chút để tâm trí được thả lỏng.","Cuối tuần nên ưu tiên ngủ đủ và ăn uống tử tế – cơ thể đang cần được nạp lại năng lượng.","Cuối tuần, đừng ép mình phải tỏ ra ổn; chậm lại một chút cũng không sao."] };
 const WORK_SEG={ good:[S=>`Với những ${S} đang tìm cơ hội mới, đây là thời điểm khá thuận lợi để thử sức.`,S=>`Những ${S} làm kinh doanh có thể nhận được tín hiệu tốt từ khách hàng hoặc đối tác.`],
   mid:[S=>`Những ${S} đang phân vân về hướng đi nên ghi ra ưu và nhược điểm trước khi quyết định.`,S=>`Với những ${S} có kế hoạch chi tiêu lớn, nên cân nhắc thêm vài ngày.`],
-  bad:[S=>`Những ${S} đang chịu nhiều áp lực nên chia nhỏ công việc, đừng ôm hết một mình.`,()=>"Tiền bạc nên được giữ chặt hơn một chút – tạm hoãn những khoản chưa thật cần."] };
+  bad:[S=>`Những ${S} đang chịu nhiều áp lực nên chia nhỏ công việc, đừng ôm hết một mình.`,()=>"Tiền bạc nên được giữ chặt hơn một chút – tạm hoãn những khoản chưa thật cần.",
+    S=>`Những ${S} đang cho vay, góp tiền chung hay trả giúp ai đó nên nói rõ điều kiện ngay từ đầu.`,S=>`Trước khi từ chối một cơ hội, ${S} nên tự hỏi đó là vì nó không hợp, hay chỉ vì mình đang quá mệt.`] };
+WORK_SEG.good.push(S=>`Những ${S} đang muốn chuyển việc, kinh doanh nhỏ hoặc kiếm thêm thu nhập sẽ thấy tín hiệu khá rõ.`,S=>`Với những ${S} đang giữ vai trò dẫn dắt, cách nói chắc chắn nhưng mềm mỏng sẽ giúp mọi việc trôi hơn.`);
+WORK_SEG.mid.push(S=>`Nếu đang có quá nhiều ý tưởng cùng lúc, ${S} nên chọn ra một việc và làm cho xong trước.`,S=>`Những thoả thuận miệng tuần này nên được ghi lại cho rõ, tránh hiểu lầm về sau.`);
 const LOVE_SEG={ good:[S=>`Những ${S} đang độc thân có thể được ai đó để ý hơn bình thường.`,S=>`Với những ${S} đang có đôi, những việc nhỏ làm cùng nhau sẽ khiến hai người gần nhau hơn.`],
   mid:[S=>`Những ${S} đang trong một mối quan hệ nên dành thời gian lắng nghe nhau nhiều hơn.`,S=>`Một số ${S} có thể nhận được lời hỏi thăm từ người đã lâu không liên lạc.`],
-  bad:[S=>`Những ${S} đang có khúc mắc nên ngồi lại nói chuyện thẳng thắn thay vì im lặng.`,S=>`Những ${S} đang độc thân nên dành thời gian chăm sóc bản thân trước khi mở lòng.`] };
+  bad:[S=>`Những ${S} đang có khúc mắc nên ngồi lại nói chuyện thẳng thắn thay vì im lặng.`,S=>`Những ${S} đang độc thân nên dành thời gian chăm sóc bản thân trước khi mở lòng.`,
+    S=>`Nếu đang bực điều gì, ${S} nên nói ra nhẹ nhàng – mục đích là để hiểu nhau, không phải để thắng.`,S=>`Những ${S} đang chờ đối phương thay đổi nên tự hỏi giới hạn của mình nằm ở đâu.`] };
+LOVE_SEG.good.push(S=>`Với những ${S} đang yêu, đây là lúc hợp để làm hoà hoặc nói ra điều trước đây còn ngại.`,S=>`Người độc thân trong nhóm ${S} có thể quen ai đó qua bạn bè chung hoặc một buổi tụ họp.`);
+LOVE_SEG.mid.push(S=>`Những ${S} đang lưu luyến chuyện cũ nên nhìn rõ đâu là kỷ niệm, đâu là điều mình thật sự cần bây giờ.`,S=>`Một vài ${S} sẽ thấy ở một mình cũng ổn, không cần cố giữ những kết nối khiến mình thêm mệt.`);
 const FATE_COLORS=[["Hồng phấn","#f2b8c6"],["Xanh bạc hà","#a8d8c8"],["Vàng nắng","#f6d365"],["Trắng ngà","#f4efe3"],["Tím oải hương","#c3b1e1"],
   ["Cam đào","#f7b89a"],["Xanh lá non","#b5d99c"],["Đỏ rượu vang","#9b2c3b"],["Xanh da trời","#9cc7ea"],["Be cát","#e3cfae"]];
 const WEEK_END=new Date(NEXT); WEEK_END.setDate(NEXT.getDate()-1);
@@ -740,7 +779,7 @@ function fateOf(sign){
   const lead=(c,p,l)=>{ const t=turn(p,c); return t?t+lower(l):l; };
   const heavier=tone(y)<tone(z)?1:2, tip=c=>`Lời nhắn cho ${S}: ${advice(c)}`;   // one piece of advice, on the harder of the two cards
   const parts=[
-    [pickS(FATE_OPEN)(S,essence(x)), overview, fatePerson(x), pickS(WEEKEND[mood(x)])],
+    [pickS(FATE_OPEN)(S,essence(x)), overview, fatePerson(x), !x.major&&bright(x)?SUITED[x.s]:"", pickS(WEEKEND[mood(x)])],
     [lead(y,x,y.major?pickS(WORK_LEAD)(S):pickS(WORK_MINOR)(S,cardName(y)))+lower(line(y,1)), likely(y,0), fatePerson(y), pickS(WORK_SEG[mood(y)])(S), heavier===1?tip(y):""],
     [lead(z,y,z.major?pickS(LOVE_LEAD)(S):pickS(LOVE_MINOR)(S,cardName(z)))+lower(line(z,0)), likely(z,1), fatePerson(z), pickS(LOVE_SEG[mood(z)])(S), heavier===2?tip(z):""]
   ].map(p=>p.filter(Boolean).join(" "));
@@ -770,10 +809,38 @@ const FATE_LIKELY=[   // [công việc | tình cảm][Gậy, Cốc, Kiếm, Ti�
      ["Chuyện tiền bạc hoặc những lo toan thường ngày có thể len vào giữa hai người.","Có thể một bên thấy mình cho đi nhiều hơn nhận lại."]],
    [["Một điều tốt đẹp trong tình cảm có thể đến theo cách rất bất ngờ.","Những người quan trọng với bạn sẽ cho thấy họ luôn ở đó."],
      ["Vài khúc mắc cũ có thể quay lại và cần được nói ra.","Có thể cảm thấy mình chưa được thấu hiểu như mong muốn."]]]];
-const FATE_PERSON={ 10:"Một người trẻ hơn hoặc mới quen có thể mang đến tin vui nho nhỏ.", 11:"Một người năng nổ, hay chủ động có thể xuất hiện và khuấy động mọi thứ.",
-  12:"Một người phụ nữ tinh tế, biết lắng nghe có thể giúp bạn nhiều hơn bạn nghĩ.", 13:"Một người đàn ông có kinh nghiệm hoặc có tiếng nói có thể đóng vai trò quan trọng." };
 const MAJOR_PERSON={ 3:"Sự giúp đỡ từ một người nữ có thể khiến mọi việc nhẹ nhàng hơn.", 4:"Cấp trên hoặc người có tiếng nói trong gia đình có thể ảnh hưởng nhiều đến quyết định.", 5:"Lời khuyên của người đi trước sẽ có ích hơn bạn nghĩ." };
-const fatePerson=c=>c.rev?"":c.major?MAJOR_PERSON[c.i]||"":FATE_PERSON[c.r]||"";
+// more concrete situations, pushed into each [area][suit][easy|hard] pool
+[[[["Một số người có thể nghĩ đến chuyện đổi môi trường, làm với khách hàng mới hoặc thử một lĩnh vực chưa từng làm.","Đây là năng lượng hợp cho thi cử, đi công tác hoặc bắt tay vào một việc cần sự quyết tâm."],
+   ["Một ý tưởng từng rất hào hứng nay lại khó triển khai, hoặc kế hoạch cứ bị gián đoạn giữa chừng.","Có thể làm việc với một người hay đổi ý, khiến kế hoạch phải chỉnh đi chỉnh lại nhiều lần."]],
+  [["Một nhiệm vụ cần sự tỉ mỉ có thể chiếm nhiều thời gian, nhưng kết quả sẽ khiến bạn hài lòng.","Một người quen cũ có thể giới thiệu cơ hội hoặc giúp mọi việc trôi chảy hơn."],
+   ["Có thể làm việc theo kiểu cho xong, mất tập trung hoặc chán những việc lặp đi lặp lại.","Một số người dễ làm việc quá sức chỉ vì không muốn làm ai thất vọng."]],
+  [["Một vấn đề đau đầu bấy lâu có thể tìm ra hướng giải quyết sau một cuộc trao đổi thẳng thắn.","Đây là năng lượng tốt cho ký kết, học tập, bán hàng hoặc những việc cần phản hồi nhanh."],
+   ["Nên kiểm tra kỹ giấy tờ, lời hứa và những thoả thuận chỉ nói miệng.","Vài bất đồng nhỏ trong nhóm dễ bùng thành tranh cãi nếu ai cũng muốn giữ ý mình đến cùng."]],
+  [["Một khoản hỗ trợ đang chờ có thể được giải quyết, giúp nhẹ bớt áp lực chi tiêu.","Có thể tự mua cho mình một món đáng tiền, hoặc đơn giản là thấy tự chủ hơn về chuyện tiền bạc."],
+   ["Thói quen chi tiêu theo cảm hứng có thể khiến cuối tháng hơi chật vật – nên ghi lại từng khoản.","Cũng nên cẩn thận chuyện vay mượn, chia tiền hoặc nhận hỗ trợ khi điều kiện chưa rõ ràng."]],
+  [["Một quyết định từng bị trì hoãn có thể được đưa ra, mở đường cho bước tiếp theo.","Những gì không còn phù hợp sẽ tự rơi rụng, nhường chỗ cho một hướng đi rõ hơn."],
+   ["Có thể một kế hoạch tưởng đã ổn thoả bất ngờ trục trặc, buộc phải đổi lịch vào phút chót.","Sự chậm trễ từ phía người khác có thể khiến bạn sốt ruột – đó không hẳn là lỗi của bạn."]]],
+ [[["Nhịp tình cảm có thể tiến nhanh – một cuộc gặp khiến bạn hứng thú rõ rệt.","Người đang có đôi có thể cùng nhau thử một trải nghiệm mới, một chuyến đi ngắn chẳng hạn."],
+   ["Sự nóng vội dễ khiến lời nói trở nên sắc hơn mức cần thiết.","Một người có thể chủ động lúc đầu rồi dần giảm nhiệt, khiến bạn bắt đầu đặt câu hỏi."]],
+  [["Một người quen cũ có thể bất ngờ liên lạc, gợi lại những kỷ niệm đã lâu không nghĩ tới.","Có thể là một buổi gặp mặt bạn bè, một bữa ăn ấm cúng hoặc tin vui từ người thân."],
+   ["Có thể bạn đã kỳ vọng hơi nhiều vào một kết nối mới.","Những buổi tụ tập không còn mang lại cảm giác gắn kết như trước, khiến bạn thấy lạc lõng giữa đám đông quen thuộc."]],
+  [["Một lời xin lỗi hoặc một tin nhắn chân thành có thể gỡ được hiểu lầm giữa hai người.","Bạn biết rõ mình muốn gì và không muốn gì trong một mối quan hệ – điều đó giúp mọi thứ nhẹ hơn."],
+   ["Một lời nói thiếu suy nghĩ từ người quan trọng có thể chạm đúng chỗ bạn đang nhạy cảm.","Giữ im lặng để tự xử lý cảm xúc đôi khi lại khiến khoảng cách giữa hai người lớn thêm."]],
+  [["Một người có thể tìm đến bạn để tâm sự hoặc nhờ giúp, nhất là chuyện gia đình.","Sự quan tâm thực tế – đưa đón, nấu một bữa, nhớ một việc nhỏ – sẽ được trân trọng."],
+   ["Có thể bạn đang phụ thuộc khá nhiều vào phản ứng của đối phương – chỉ một tin nhắn cũng đủ làm tâm trạng thay đổi.","Chuyện ai trả, ai lo dễ thành điều khó nói giữa hai người."]],
+  [["Một mối quan hệ có thể bước sang giai đoạn gắn bó hơn, hoặc cùng nói chuyện về tương lai.","Một kết nối nhẹ nhàng, tò mò và chưa đặt nặng cam kết có thể xuất hiện."],
+   ["Những biểu hiện khác thường của một người quen dễ khiến bạn suy diễn quá nhiều.","Ký ức và thực tế hiện tại có thể không còn giống nhau – điều đó khiến bạn hơi bối rối."]]]
+].forEach((area,a)=>area.forEach((suit,s)=>suit.forEach((lines,k)=>FATE_LIKELY[a][s][k].push(...lines))));
+// court cards point to a person whose kind follows the suit: [Gậy, Cốc, Kiếm, Tiền][Thị Đồng, Hiệp Sĩ, Hoàng Hậu, Vua]
+const SUIT_PERSON=[
+  ["Một người trẻ, nhiều năng lượng có thể mang đến một ý tưởng thú vị.","Một người nhiệt tình, hay chủ động có thể kéo bạn vào một kế hoạch mới.","Một người phụ nữ mạnh mẽ, nhiệt tình có thể mở ra cơ hội đáng kể.","Một người đàn ông tự tin, có tầm nhìn có thể là người dẫn dắt bạn."],
+  ["Một người trẻ hơn có thể gửi đến bạn một lời mời hoặc một tin nhắn dễ thương.","Một người lãng mạn, nói chuyện dễ chịu có thể khiến bạn thấy rung động.","Một người phụ nữ tinh tế, biết lắng nghe có thể giúp bạn nhiều hơn bạn nghĩ.","Một người đàn ông điềm tĩnh, bao dung có thể là chỗ dựa khi bạn cần."],
+  ["Một người hay hỏi, nhanh nhạy có thể mang đến tin tức đáng chú ý.","Một người quyết đoán, nói thẳng có thể buộc bạn phải trả lời rõ ràng.","Một người phụ nữ sắc sảo, rõ ràng có thể cho bạn lời góp ý thẳng thắn mà đúng.","Một người đàn ông lý trí, có kinh nghiệm có thể giúp bạn nhìn vấn đề tỉnh táo hơn."],
+  ["Một người đang học hỏi có thể nhờ bạn chỉ dẫn, hoặc mang đến một cơ hội nhỏ.","Một người chăm chỉ, đáng tin có thể cùng bạn làm nốt việc còn dang dở.","Một người phụ nữ chu đáo, thực tế có thể hỗ trợ bạn rất đúng lúc.","Một người đàn ông có vị trí hoặc cấp trên có thể giúp cơ hội trở nên rõ ràng hơn."]];
+const fatePerson=c=>c.rev?"":c.major?MAJOR_PERSON[c.i]||"":c.r>=10?SUIT_PERSON[c.s][c.r-10]:"";
+// what this week is good for, said once in the overview when its card reads easy
+const SUITED=["Đây là năng lượng tốt để bắt đầu một việc mới, di chuyển hoặc thử sức ở điều chưa từng làm.","Đây là tuần hợp để hẹn hò, làm hoà, sáng tạo hoặc chăm chút cho chính mình.","Đây là tuần hợp để học tập, xử lý giấy tờ, ký kết hoặc nói rõ những điều còn lấn cấn.","Đây là tuần hợp để tiết kiệm, học thêm kỹ năng hoặc chăm sóc nhà cửa."];
 const F={ cur:null, open:[] };
 let fateRoot;
 function mountFate(el){
@@ -886,5 +953,5 @@ function onFateClick(e){
     else copy(`${text}\n${url}`).then(ok=>toast(ok?"Đã sao chép – dán vào đâu cũng được":"Chưa sao chép được"));
   }
 }
-window.TarotHoa={ mount, mountFate, deckSize:DECK.length, _test:{ fateOf, fateImage, isYesNo, verdictOf, DECK, cardSVG, meaning, summary, cardName, shopWords, readingImage } };   // _test: read-only, used by the checks
+window.TarotHoa={ mount, mountFate, deckSize:DECK.length, _test:{ fateOf, fateImage, isYesNo, verdictOf, qType, DECK, cardSVG, meaning, summary, cardName, shopWords, readingImage } };   // _test: read-only, used by the checks
 })();
