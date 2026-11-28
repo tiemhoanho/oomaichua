@@ -822,7 +822,7 @@ function result(cards,rec){
     <div class="tr-actions"><button type="button" class="btn btn-primary" id="trSave">⤓ Lưu ảnh ván bài</button><button type="button" class="btn btn-outline" id="trShare">${icon("share")}Chia sẻ</button><button type="button" class="btn btn-outline" id="trNew">Hỏi chuyện khác</button></div>`;
   $("trStage").appendChild(box);
   const img=box.querySelector("img[data-tr-bq]"); if(img) cover(img,p,0,400);
-  T.last={ cards, sum, words, q:T.q, topic:t }; prepImage(T,()=>readingImage(T.last));   // ready before "Chia sẻ" is tapped
+  T.last={ cards, sum, words, q:T.q, topic:t };
   $("trTitle").focus({preventScroll:true}); box.scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"start"});
 }
 
@@ -858,27 +858,6 @@ async function readingImage(L){
   g.fillStyle="#6d5d52"; g.font=`500 20px ${BODY}`; g.fillText(site,W/2,H-70);
   return new Promise(r=>cv.toBlob(r,"image/png"));
 }
-/* "Chia sẻ": send the 4:5 picture of the reading together with the text and the link.
-   The picture is drawn in the background as soon as the result shows (see prepImage), so the share sheet can open
-   straight from the tap – phones (Safari above all) refuse to open it if the tap was a few seconds ago.
-   Some apps keep only the picture when a picture is shared, so the link is also copied, and it is printed on the picture. */
-function prepImage(holder,make){ holder.img=null; holder.imgP=make().then(b=>holder.img=b).catch(e=>{ console.warn(e); holder.imgP=null; }); }
-async function shareResult({ holder, make, name, title, text, url }){
-  const msg=`${text}\n${url}`;
-  copy(msg).catch(()=>{});                                                        // a copy to paste in case the app drops the text
-  let blob=holder.img;
-  if(!blob){ toast("Đang chuẩn bị ảnh…"); blob=await (holder.imgP||make()).catch(()=>null); if(blob instanceof Blob) holder.img=blob; else blob=holder.img; }
-  const file=blob?new File([blob],name,{ type:"image/png" }):null;
-  if(file&&navigator.canShare?.({ files:[file], text:msg })){
-    try{ await navigator.share({ files:[file], title, text:msg }); }
-    catch(e){ if(e.name!=="AbortError"&&navigator.share) navigator.share({ title, text, url }).catch(()=>{}); }   // the picture was refused: share the text and link
-    return;
-  }
-  if(navigator.share&&!blob){ navigator.share({ title, text, url }).catch(()=>{}); return; }
-  // no share sheet that takes pictures (most computers): download the picture and keep the text + link on the clipboard
-  if(blob){ const a=Object.assign(document.createElement("a"),{ href:URL.createObjectURL(blob), download:name }); document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000); }
-  toast(blob?"Đã tải ảnh và sao chép link – đăng ảnh rồi dán link vào là xong":"Đã sao chép kết quả – dán vào đâu cũng được");
-}
 async function saveImage(){
   const L=T.last, btn=$("trSave"); if(!L||!btn) return;
   const label=btn.textContent; btn.disabled=true; btn.textContent="Đang tạo ảnh…";
@@ -905,11 +884,14 @@ function onClick(e){
   if(e.target.closest("#trNew")){ $("trStage").innerHTML=""; T.topic=null; $("trQ").value=""; renderTopics();
     $("trIntro").scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"nearest"}); root.querySelector("[data-tr-topic]").focus({preventScroll:true}); return; }
   if(e.target.closest("#trShare")&&T.last){
-    const L=T.last, names=L.cards.map((c,n)=>`${POS[n][0]}: ${cardName(c)}${c.rev?" (ngược)":""}`).join(" · ");
-    const text=`Tarot Hoa – ${TOPICS[L.topic][2]}\n${names}\n“${(w=>w.length>260?w.slice(0,w.lastIndexOf(" ",257))+"…":w)(L.words.replace(/\n/g," "))}”\nBốc bài tại tiệm hoa ${SHOP_NAME}`;
-    const url=/^https?:$/.test(location.protocol)?new URL("#tarot",document.baseURI).href:location.href, d=new Date();
-    shareResult({ holder:T, make:()=>readingImage(L), title:`Tarot Hoa · ${SHOP_NAME}`, text, url,
-      name:`tarot-hoa-oomaichua-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}.png` });
+    // share only the note: the advice beat of "Lời của tiệm" (older one-paragraph readings: their last sentence)
+    const L=T.last, beats=L.words.split("\n").filter(Boolean);
+    const note=beats.length>1?(s=>s.charAt(0).toUpperCase()+s.slice(1))(beats[beats.length-1].replace(/^[^,:]{1,45}[,:]\s+/,""))   // drop the "Cho nên," / "Chìa khoá nằm ở đây:" lead
+      :beats[0].split(/(?<=[.!?…])\s+/).pop();
+    const text=`✿ Tarot Hoa · ${TOPICS[L.topic][2]}\n“${note}”\n– lời nhắn từ tiệm hoa ${SHOP_NAME}`;
+    const url=/^https?:$/.test(location.protocol)?new URL("#tarot",document.baseURI).href:location.href;
+    if(navigator.share) navigator.share({ title:`Tarot Hoa · ${SHOP_NAME}`, text, url }).catch(()=>{});
+    else copy(`${text}\n${url}`).then(ok=>toast(ok?"Đã sao chép kết quả – dán vào đâu cũng được":"Chưa sao chép được"));
   }
 }
 /* =====================================================================
@@ -989,7 +971,7 @@ function fateOf(sign){
     [lead(z,y,z.major?pickS(LOVE_LEAD)(S):pickS(LOVE_MINOR)(S,cardName(z)))+lower(line(z,0)), likely(z,1), fatePerson(z), pickS(LOVE_SEG[mood(z)])(S), heavier===2?tip(z):""]
   ].map(p=>p.filter(Boolean).join(" "));
   if(cards.every(bright)) parts[2]+=" "+pickS(ALL_CLEAR_BY[clearShade(cards)])(S);   // a week with nothing to warn about says so, in its own shade
-  return { sign, S, cards, parts, lucky };
+  return { sign, S, cards, parts, lucky, note:advice(heavier===1?y:z) };   // note: the advice alone, for "Chia sẻ"
 }
 /* Học từ cách viết tử vi tuần: mỗi đoạn nêu trạng thái, rồi gợi vài tình huống cụ thể ("Có thể là…, … hoặc …"),
    nối các đoạn theo chiều năng lượng ("Tuy nhiên", "Bù lại"), lá hoàng gia gợi tới một người cụ thể, và khép bằng một lời nhắn. */
@@ -1157,7 +1139,7 @@ function flipFate(n){
   const done=F.open.every(Boolean);
   setTimeout(()=>{
     $("faRead").innerHTML=f.parts.map((t,i)=>F.open[i]?`<div class="fa-sec"><b>☾ ${FATE_AREAS[i]}</b>${fateText(t)}</div>`:"").join("")+(done?fateEnd(f):"");
-    if(done){ const img=$("faRead").querySelector("img[data-fa-bq]"); if(img) cover(img,bouquet(f.cards,1),0,400); $("faHint").textContent=`Tuần này của ${f.S}`; prepImage(F,()=>fateImage(f)); }
+    if(done){ const img=$("faRead").querySelector("img[data-fa-bq]"); if(img) cover(img,bouquet(f.cards,1),0,400); $("faHint").textContent=`Tuần này của ${f.S}`; }
   },reduceMotion?0:450);
 }
 function fateEnd(f){
@@ -1214,10 +1196,10 @@ function onFateClick(e){
   if(e.target.closest("#faSave")){ saveFate(); return; }
   if(e.target.closest("#faChange")){ $("faStage").innerHTML=""; F.cur=null; $("faDay").focus(); return; }
   if(e.target.closest("#faShare")&&F.cur){
-    const f=F.cur, text=`Hoa, bài và vận mệnh – ${f.S} tuần ${ddmm(WEEK)}\n${f.cards.map((c,n)=>`${FATE_AREAS[n]}: ${cardName(c)}${c.rev?" (ngược)":""}`).join(" · ")}\n“${f.parts[0]}”`;
+    const f=F.cur, text=`☾ Lời nhắn cho ${f.S} · tuần ${ddmm(WEEK)}\n“${f.note}”\n– tiệm hoa ${SHOP_NAME}`;
     const url=/^https?:$/.test(location.protocol)?new URL("#van-menh",document.baseURI).href:location.href;
-    shareResult({ holder:F, make:()=>fateImage(f), title:`Hoa, bài và vận mệnh · ${SHOP_NAME}`, text, url,
-      name:`hoa-bai-van-menh-${slugify(f.S)}-${ddmm(WEEK).replace("/","")}.png` });
+    if(navigator.share) navigator.share({ title:`Hoa, bài và vận mệnh · ${SHOP_NAME}`, text, url }).catch(()=>{});
+    else copy(`${text}\n${url}`).then(ok=>toast(ok?"Đã sao chép – dán vào đâu cũng được":"Chưa sao chép được"));
   }
 }
 window.TarotHoa={ mount, mountFate, deckSize:DECK.length, _test:{ fateOf, fateImage, isYesNo, verdictOf, qType, cardLabel, DECK, cardSVG, meaning, summary, cardName, shopWords, readingImage } };   // _test: read-only, used by the checks

@@ -532,7 +532,7 @@ $("zdPlay").addEventListener("click",e=>{
   if(e.target.closest("#zdChange")){ $("zdPlay").hidden=true; $("zdDay").focus(); return; }
   if(e.target.closest("#zdPeek")){ Z.peek=[0,1,2]; store.set("oomai_zodiac",Z); $("zdPlay").querySelectorAll(".zd-card").forEach(x=>x.classList.add("open")); e.target.closest("#zdPeek").remove(); return; }
   if(e.target.closest("#zdShare")){
-    const sign=signOf(Z.d,Z.m), r=reading(sign,Z.card), text=`Thông điệp tuần ${dm(WEEK)} – ${dm(WEEK_END)} cho ${SIGNS[sign][0]}: “${r.message}” – bốc bài tại tiệm hoa ${SHOP_NAME}`;
+    const sign=signOf(Z.d,Z.m), r=reading(sign,Z.card), text=`✦ Thông điệp tuần cho ${SIGNS[sign][0]} · ${dm(WEEK)}\n“${r.message}”\n– tiệm hoa ${SHOP_NAME}`;
     const url=/^https?:$/.test(location.protocol)?new URL("#zodiac",document.baseURI).href:location.href;
     if(navigator.share) navigator.share({ title:`Thông điệp tuần này · ${SHOP_NAME}`, text, url }).catch(()=>{});
     else copy(`${text}\n${url}`).then(ok=>toast(ok?"Đã sao chép thông điệp – dán vào đâu cũng được":"Chưa sao chép được"));
