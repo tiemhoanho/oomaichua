@@ -694,8 +694,8 @@ function result(cards,rec){
     </details>
     <div class="tr-sum"><b class="zd-eyebrow" style="justify-self:start">Ván bài của bạn</b>${sum.map(s=>`<p>${esc(s)}</p>`).join("")}</div>
     ${p?`<div class="zd-bouquet"><a href="#hoa/${esc(p.id)}" class="zd-bq-pic" aria-label="Xem ${esc(p.name)}"><img alt="" data-tr-bq></a>
-      <div><small>Bó hoa cho thông điệp của bạn</small><b>${esc(p.name)}</b><span class="price">${vnd(p.price)}</span>
-        <div class="zd-bq-act"><a class="btn btn-outline" href="#hoa/${esc(p.id)}">Xem chi tiết</a><button type="button" class="btn btn-primary" data-add="${esc(p.id)}">${icon("bag")}Thêm vào giỏ</button></div></div></div>`:""}
+      <div><small>Bó hoa cho thông điệp của bạn</small><b>${esc(p.name)}</b><span class="price">${vnd(p.price)}</span></div>
+        <div class="zd-bq-act"><a class="btn btn-outline" href="#hoa/${esc(p.id)}">Xem chi tiết</a><button type="button" class="btn btn-primary" data-add="${esc(p.id)}">${icon("bag")}Thêm vào giỏ</button></div></div>`:""}
     <div class="tr-actions"><button type="button" class="btn btn-primary" id="trSave">⤓ Lưu ảnh ván bài</button><button type="button" class="btn btn-outline" id="trShare">${icon("share")}Chia sẻ</button><button type="button" class="btn btn-outline" id="trNew">Hỏi chuyện khác</button></div>`;
   $("trStage").appendChild(box);
   const img=box.querySelector("img[data-tr-bq]"); if(img) cover(img,p,0,400);
@@ -844,6 +844,7 @@ function fateOf(sign){
     [lead(y,x,y.major?pickS(WORK_LEAD)(S):pickS(WORK_MINOR)(S,cardName(y)))+lower(line(y,1)), likely(y,0), fatePerson(y), pickS(WORK_SEG[mood(y)])(S), heavier===1?tip(y):""],
     [lead(z,y,z.major?pickS(LOVE_LEAD)(S):pickS(LOVE_MINOR)(S,cardName(z)))+lower(line(z,0)), likely(z,1), fatePerson(z), pickS(LOVE_SEG[mood(z)])(S), heavier===2?tip(z):""]
   ].map(p=>p.filter(Boolean).join(" "));
+  if(cards.every(bright)) parts[2]+=" "+pickS(ALL_CLEAR)(S);   // a week with nothing to warn about says so
   return { sign, S, cards, parts, lucky };
 }
 /* Học từ cách viết tử vi tuần: mỗi đoạn nêu trạng thái, rồi gợi vài tình huống cụ thể ("Có thể là…, … hoặc …"),
@@ -893,6 +894,33 @@ const MAJOR_PERSON={ 3:"Sự giúp đỡ từ một người nữ có thể khi�
   [["Một mối quan hệ có thể bước sang giai đoạn gắn bó hơn, hoặc cùng nói chuyện về tương lai.","Một kết nối nhẹ nhàng, tò mò và chưa đặt nặng cam kết có thể xuất hiện."],
    ["Những biểu hiện khác thường của một người quen dễ khiến bạn suy diễn quá nhiều.","Ký ức và thực tế hiện tại có thể không còn giống nhau – điều đó khiến bạn hơi bối rối."]]]
 ].forEach((area,a)=>area.forEach((suit,s)=>suit.forEach((lines,k)=>FATE_LIKELY[a][s][k].push(...lines))));
+// third round of situations (Zodiac screenshots, 28/11)
+[[[["Có thể được tin tưởng giao dẫn dắt một kế hoạch, hoặc có động lực rõ cho thi cử, deadline hay một cuộc cạnh tranh."],
+   ["Có thể bạn đang ôm thêm việc chỉ vì nghĩ “mình làm cho nhanh” – đến cuối tuần dễ mệt mà chẳng ai đỡ."]],
+  [["Một lời khen, một ý tưởng hay hoặc một dự án sáng tạo có thể khiến bạn thấy công việc có ý nghĩa hơn."],
+   ["Có thể bạn đang thấy mình đứng ngoài, công sức bỏ ra chưa được ghi nhận như mong đợi."]],
+  [["Một việc cần sự minh bạch – giấy tờ, hợp đồng, phân chia trách nhiệm – có thể được giải quyết gọn bằng cái đầu lạnh."],
+   ["Nếu có tranh cãi, nên dựa vào dữ kiện thay vì cố chứng minh mình đúng bằng cảm xúc."]],
+  [["Tiền bạc đến từ năng lực thật hơn là may mắn – ai đang học thêm hay luyện nghề sẽ thấy tiến bộ rõ."],
+   ["Có thể chi tiêu chỉ để giữ hình ảnh hoặc tỏ ra mình vẫn ổn – tuần này nên nhẹ tay hơn."]],
+  [["Một kết quả đang chờ – phản hồi, tuyển dụng, một lời mời quay lại – có thể đến đúng lúc."],
+   ["Có thể một lịch hẹn bị đổi hay kế hoạch chậm lại – đừng vội xem đó là thất bại."]]],
+ [[["Sức hút cá nhân tăng lên, người độc thân dễ có ai đó để ý, người có đôi chủ động hâm nóng không khí."],
+   ["Có người nhiệt tình lúc đầu rồi thay đổi thái độ, khiến bạn băn khoăn không biết họ nghiêm túc đến đâu."]],
+  [["Một tin nhắn, một lời xin lỗi hay một tương tác dễ thương có thể khiến lòng bạn nhẹ hẳn."],
+   ["Có thể bạn trao đi nhiều mà chưa thấy được đáp lại – nhớ thương mình trước đã."]],
+  [["Có những chuyện chỉ cần nói thật cảm xúc thay vì đoán ý nhau là đã gần nhau hơn."],
+   ["Không phải chuyện nào cũng cần phân thắng thua – có những chuyện chỉ cần ngừng làm tổn thương nhau là đủ."]],
+  [["Một mối quan hệ nghiêm túc có thể bước sang giai đoạn ổn định hơn, cùng tính chuyện nhà cửa hay tiết kiệm."],
+   ["Cho và nhận tuần này nên có giới hạn rõ ràng, kể cả với người thân."]],
+  [["Một vết thương cũ đang dần được chữa lành, và bạn sẵn sàng mở lòng hơn với điều mới."],
+   ["Có thể bạn vẫn quay lại kiểm tra một chuyện đã biết là nên buông – cứ cho mình thời gian."]]]
+].forEach((area,a)=>area.forEach((suit,s)=>suit.forEach((lines,k)=>FATE_LIKELY[a][s][k].push(...lines))));
+WORK_SEG.bad.push(S=>`Nếu một việc cứ bị nghẽn, có lẽ nó cần được sắp xếp lại chứ không phải tăng tốc – ${S} cứ bình tĩnh nhé.`,S=>`Những ${S} đang phải gồng gánh một mình nên học cách từ chối những việc không phải của mình.`);
+WORK_SEG.mid.push(S=>`Đừng vì một lần chậm trễ mà vội kết luận kế hoạch của ${S} thất bại.`,()=>"Trước khi quyết định điều gì lớn, nên kiểm tra lại thông tin từ nguồn đáng tin.");
+LOVE_SEG.bad.push(()=>"Phần lớn những điều đang khiến bạn lo lắng có lẽ sẽ không xảy ra như bạn tưởng tượng.",S=>`Những ${S} đang bực điều gì đó nên đợi lòng dịu lại rồi hãy nói – lời nói lúc nóng thường đi xa hơn mình muốn.`);
+LOVE_SEG.mid.push(S=>`Giữ chắc là tốt, nhưng nếu ${S} giữ đến mức không cho điều mới đi vào thì lại tự làm khó mình.`,()=>"Chọn hoà khí thay vì cố thắng sẽ giúp các mối quan hệ nhẹ nhàng hơn nhiều.");
+const ALL_CLEAR=[S=>`Tuần này không có điều gì đáng lo, ${S} cứ thoải mái tận hưởng nhịp êm đềm này nhé.`,S=>`Một tuần hiếm hoi mọi thứ đều thuận – ${S} cứ vui và trân trọng nó.`,()=>"Không có năng lượng nặng nề nào cần dè chừng – cứ thả lỏng và tận hưởng thôi."];
 // court cards point to a person whose kind follows the suit: [Gậy, Cốc, Kiếm, Tiền][Thị Đồng, Hiệp Sĩ, Hoàng Hậu, Vua]
 const SUIT_PERSON=[
   ["Một người trẻ, nhiều năng lượng có thể mang đến một ý tưởng thú vị.","Một người nhiệt tình, hay chủ động có thể kéo bạn vào một kế hoạch mới.","Một người phụ nữ mạnh mẽ, nhiệt tình có thể mở ra cơ hội đáng kể.","Một người đàn ông tự tin, có tầm nhìn có thể là người dẫn dắt bạn."],
@@ -963,8 +991,8 @@ function fateEnd(f){
       <li><small>Con số may mắn</small><span>${L.number}</span></li>
       <li><small>Hoa của tuần</small><span>${esc(L.flower)}</span></li></ul>
     ${p?`<div class="zd-bouquet"><a href="#hoa/${esc(p.id)}" class="zd-bq-pic" aria-label="Xem ${esc(p.name)}"><img alt="" data-fa-bq></a>
-      <div><small>Bó hoa cho tuần này của ${esc(f.S)}</small><b>${esc(p.name)}</b><span class="price">${vnd(p.price)}</span>
-        <div class="zd-bq-act"><a class="btn btn-outline" href="#hoa/${esc(p.id)}">Xem chi tiết</a><button type="button" class="btn btn-primary" data-add="${esc(p.id)}">${icon("bag")}Thêm vào giỏ</button></div></div></div>`:""}
+      <div><small>Bó hoa cho tuần này của ${esc(f.S)}</small><b>${esc(p.name)}</b><span class="price">${vnd(p.price)}</span></div>
+        <div class="zd-bq-act"><a class="btn btn-outline" href="#hoa/${esc(p.id)}">Xem chi tiết</a><button type="button" class="btn btn-primary" data-add="${esc(p.id)}">${icon("bag")}Thêm vào giỏ</button></div></div>`:""}
     <p class="fa-sig">– oomaichua</p>
     <div class="tr-actions"><button type="button" class="btn btn-primary" id="faSave">⤓ Lưu ảnh</button><button type="button" class="btn btn-outline" id="faShare">${icon("share")}Chia sẻ</button><button type="button" class="btn btn-outline" id="faChange">Đổi ngày sinh</button></div>`;
 }

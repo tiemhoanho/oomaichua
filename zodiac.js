@@ -505,8 +505,8 @@ function result(sign,card){
       <li><small>Loài hoa may mắn</small><span>${r.flower[0]}</span><em>${r.flower[1]}</em></li>
     </ul>
     ${p?`<div class="zd-bouquet"><a href="#hoa/${esc(p.id)}" class="zd-bq-pic" aria-label="Xem ${esc(p.name)}"><img alt="" data-zd></a>
-      <div><small>Bó hoa may mắn tuần này</small><b>${esc(p.name)}</b><span class="price">${vnd(p.price)}</span>
-        <div class="zd-bq-act"><a class="btn btn-outline" href="#hoa/${esc(p.id)}">Xem chi tiết</a><button type="button" class="btn btn-primary" data-add="${esc(p.id)}">${icon("bag")}Thêm vào giỏ</button></div></div></div>`:""}
+      <div><small>Bó hoa may mắn tuần này</small><b>${esc(p.name)}</b><span class="price">${vnd(p.price)}</span></div>
+        <div class="zd-bq-act"><a class="btn btn-outline" href="#hoa/${esc(p.id)}">Xem chi tiết</a><button type="button" class="btn btn-primary" data-add="${esc(p.id)}">${icon("bag")}Thêm vào giỏ</button></div></div>`:""}
     <div class="zd-more"><button type="button" class="btn btn-outline" id="zdPeek">Lật hai lá còn lại</button><button type="button" class="btn btn-outline" id="zdShare">${icon("share")}Chia sẻ</button></div>`;
 }
 

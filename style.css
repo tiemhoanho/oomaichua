@@ -617,8 +617,9 @@ footer b{font-family:var(--font-brand);font-size:2rem;color:var(--color-primary)
 .zd-bq-pic img{width:100%;height:100%;object-fit:cover}
 .zd-bouquet small{display:block;font-size:.74rem;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--color-olive)}
 .zd-bouquet b{display:block;font-family:var(--font-heading);font-size:1.08rem}
-.zd-bq-act{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-2)}
-.zd-bq-act .btn{min-height:40px;padding:0 var(--space-3);font-size:.86rem}
+.zd-bq-act{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-2)}
+.zd-bq-act .btn{min-height:40px;padding:0 6px;font-size:.82rem;white-space:nowrap;justify-content:center;gap:4px}
+.zd-bq-act .btn .icon{width:16px;height:16px;flex:none}
 .zd-more{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2)}
 .zd-more .btn{min-height:42px;font-size:.88rem}
 @media (min-width:600px){ .zd-box{padding:var(--space-7) var(--space-6)} .zd-front span{font-size:.86rem} .zd-front b{font-size:1.1rem} }
