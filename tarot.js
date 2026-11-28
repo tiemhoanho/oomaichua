@@ -238,6 +238,31 @@ const SUM_END=[
   ["Một bữa cơm, một lời hỏi han – những điều giản dị giữ cho tổ ấm luôn ấm. 🏡","Gia đình là nơi để trở về – hãy về thường xuyên hơn nhé. 🏡","Một cái ôm có thể nói thay những điều khó nói. 🏡","Lắng nghe nhau nhiều hơn một chút, nhà sẽ ấm hơn rất nhiều. 🏡","Những người thân yêu luôn cần bạn, như bạn cần họ. 🏡"],
   ["Cơ thể là ngôi nhà của bạn – hãy chăm sóc nó thật dịu dàng. 🌸","Ngủ đủ, ăn lành, vận động nhẹ – ba điều nhỏ cho sức khoẻ lớn. 🌸","Lắng nghe cơ thể: khi mệt, nghỉ ngơi là cách tự thương mình. 🌸","Tinh thần nhẹ nhàng là liều thuốc tốt nhất – hãy cười nhiều hơn nhé. 🌸","Chăm sóc bản thân không phải ích kỷ, đó là điều cần thiết. 🌸"] ];
 const one=list=>list[rand(list.length)];
+/* ---------- more ways to sum a reading up (28/11) ---------- */
+ARC.push(
+  (a,b,c)=>`${a.n} mở đầu bằng ${a.e}, ${b.n} chen vào với ${b.e}, và ${c.n} khép lại bằng ${c.e}.`,
+  (a,b,c)=>`Nếu ván bài là một bó hoa, ${a.f} là bông chính, ${b.f} là cành gai cần tỉa, còn ${c.f} là sợi ruy băng giữ mọi thứ lại với nhau.`,
+  (a,b,c)=>`Bạn đang đứng ở ${a.e}; phía trước có ${b.e}; và thứ giúp bạn đi tiếp chính là ${c.e}.`,
+  (a,b,c)=>`Ba lá bài kể một câu chuyện ngắn: có ${a.e}, có ${b.e}, và một lối ra mang tên ${c.e}.`,
+  (a,b,c)=>`Điều đang có là ${a.e}, điều đang làm khó là ${b.e}, còn điều nên giữ trong tim là ${c.e}.`,
+  (a,b,c)=>`Từ ${a.n} sang ${c.n}, ván bài như một lời nhắn: đi qua ${b.e} rồi bạn sẽ chạm tới ${c.e}.`);
+SUM_MAJOR[3].push("Ba lá Ẩn chính như ba cột mốc – những gì xảy ra lúc này sẽ còn được bạn nhớ rất lâu.","Khi cả ba lá đều là Ẩn chính, vũ trụ đang muốn bạn chú tâm hơn bình thường.");
+SUM_MAJOR[2].push("Hai lá Ẩn chính gợi ý rằng chuyện này lớn hơn bạn nghĩ – đáng để bạn dành thời gian suy ngẫm.","Với hai lá Ẩn chính, đây là chuyện của cả một giai đoạn chứ không chỉ một tuần.");
+SUM_MAJOR[1].push(n=>`Hãy đọc kỹ ${n} – lá bài lớn nhất trong ván này đang nói điều quan trọng nhất.`,n=>`Giữa những lá thường ngày, ${n} xuất hiện như một dấu nhấn cần bạn để ý.`);
+SUM_MAJOR[0].push("Toàn lá Ẩn phụ – chuyện này xoay quanh những thói quen và lựa chọn hằng ngày của bạn.","Không có lá Ẩn chính nào – tin vui là mọi thứ đều nằm trong tầm tay bạn điều chỉnh.");
+SUM_SUIT[0].push("Bộ Gậy nhiều như những ngọn lửa nhỏ – nhen đúng chỗ sẽ thành ánh sáng, để lan lung tung lại thành mệt.","Năng lượng Gậy đang thôi thúc bạn: chọn một việc và làm cho tới nơi.");
+SUM_SUIT[1].push("Nhiều lá Cốc – cảm xúc là la bàn, nhưng nhớ nhìn cả bản đồ thực tế nữa.","Bộ Cốc chiếm ưu thế: chuyện này cần được cảm nhận nhiều hơn là tính toán.");
+SUM_SUIT[2].push("Nhiều lá Kiếm – đầu óc bạn đang chạy rất nhanh; viết ra giấy sẽ giúp mọi thứ gọn hơn.","Bộ Kiếm nhắc rằng lời nói có sức nặng – chọn chữ thật kỹ, rồi nói thật lòng.");
+SUM_SUIT[3].push("Nhiều lá Tiền – những bước đều đặn, chậm mà chắc sẽ mang lại kết quả bạn cần.","Bộ Tiền chiếm ưu thế: hãy chăm cho những thứ hữu hình – giấc ngủ, ví tiền, ngôi nhà.");
+SUM_MIX.push("Ba bộ bài khác nhau như ba màu hoa trong một bình – mỗi mặt cuộc sống đều cần được chăm một chút.","Ván bài trải đều nhiều bộ: đừng dồn hết sức vào một chỗ, hãy chia đều sự quan tâm.","Mỗi lá một màu – chuyện này không đơn giản, nhưng cũng không có gì bạn không xoay xở được.");
+SUM_REV[0].push("Ba lá xuôi – như hoa đang hướng về phía mặt trời, cứ thế mà nở.","Không lá nào ngược – điều bạn đang làm đang đi đúng nhịp.");
+SUM_REV[1].push("Một lá ngược giống một cánh hoa hơi cong – chỉnh nhẹ là cả bông lại đẹp.","Một lá ngược nhắc bạn đừng bỏ qua một chi tiết nhỏ.");
+SUM_REV[2].push("Hai lá ngược – mọi thứ đang hơi lệch nhịp, hãy cho mình thêm chút thời gian.","Với hai lá ngược, bước chậm lúc này sẽ giúp bạn đi xa hơn sau này.");
+SUM_REV[3].push("Ba lá đều ngược – như hoa khép cánh khi trời trở gió, hãy để mình nghỉ ngơi một chút.","Toàn lá ngược – không phải điềm xấu, chỉ là lời nhắc hãy quay vào bên trong.");
+SUM_END[0].push("Dịu dàng với người mình thương, và dịu dàng với chính mình nữa. 💗","Có những điều chỉ cần nói ra là nhẹ lòng – đừng để dành quá lâu. 💗","Một bó hoa nhỏ đôi khi nói được nhiều hơn cả trăm tin nhắn. 💗");
+SUM_END[1].push("Làm hết sức, nghỉ hết mình – công việc nào cũng cần cả hai. 🌿","Thành quả lớn được dựng từ những ngày bình thường – cứ đều đặn là được. 🌿","Bạn không cần nhanh, chỉ cần đừng dừng lại quá lâu. 🌿");
+SUM_END[2].push("Nhà không cần hoàn hảo, chỉ cần có người chờ mình về. 🏡","Một cuộc gọi về nhà hôm nay sẽ khiến ai đó vui cả ngày. 🏡","Những điều nhỏ làm cùng nhau là thứ gắn kết lâu nhất. 🏡");
+SUM_END[3].push("Hôm nay nhớ uống đủ nước và ra ngoài hít thở một chút nhé. 🌸","Chăm sóc bản thân không phải ích kỷ – đó là cách để đi đường dài. 🌸","Một giấc ngủ ngon là món quà rẻ nhất mà quý nhất. 🌸");
 
 /* ---------- bộ bài ---------- */
 const DECK=[...MAJOR.map((_,i)=>({ major:true, i })), ...SUITS.flatMap((_,s)=>RANKS.map((_,r)=>({ major:false, s, r })))];   // 22 + 56 = 78
@@ -269,7 +294,7 @@ function essence(c){ return c.major?MAJOR_ESS[c.i]:`${RANK_ESS[c.r]} ${SUIT_AREA
 const MAJOR_TONE=[1,1,0,1,0,0,1,1,1,0,1,0,-1,-1,1,-1,-1,1,-1,1,1,1];      // 1 bright · 0 calm · -1 heavy
 const HEAVY_RANKS=[[4,6,8,9],[3,4,7],[2,3,4,6,7,8,9],[4]];                 // Gậy 5,7,9,10 · Cốc 4,5,8 · Kiếm 3,4,5,7–10 · Tiền 5
 const tone=c=>c.rev?0:c.major?MAJOR_TONE[c.i]:HEAVY_RANKS[c.s].includes(c.r)?-1:1;   // a reversed card is "in between"
-const TOPIC_WORD=["chuyện tình cảm","công việc","chuyện gia đình","sức khoẻ"];
+const TOPIC_WORD=["chuyện tình cảm","công việc","chuyện gia đình","chuyện sức khoẻ"];
 const OPEN={
   bright:[w=>`Nhìn ba lá bài này, mình thấy ${w} của bạn đang có nhiều tín hiệu tích cực lắm.`,w=>`Mình cảm nhận được một nguồn năng lượng khá sáng sủa quanh ${w} của bạn.`,w=>`Tin vui là ${w} của bạn đang đi đúng hướng, mình thấy vậy.`],
   mixed:[w=>`Mình thấy ${w} của bạn đang ở giai đoạn vừa có điều vui, vừa có chút trăn trở.`,w=>`Ba lá bài cho mình cảm giác ${w} của bạn đang đứng trước một ngã rẽ nhỏ.`,w=>`Với ${w}, mình thấy mọi thứ không quá tệ, nhưng cũng chưa thật sự nhẹ nhõm.`],
@@ -369,6 +394,38 @@ VERDICT_BY.approve={ yes:["Có. Nó sẽ không bị từ chối – bạn có k
  ["fit",["Câu trả lời là có. Bạn sẽ có người thân và người đi trước đồng hành trên con đường này.","Có, chỉ là con đường này lúc đầu sẽ hơi vất vả – rồi bạn sẽ quen thôi.","Chưa hẳn – hướng đi hiện tại vẫn ổn định, nhưng bạn chưa biết bước tiếp theo là gì.","Câu trả lời là không. Hướng này mang rủi ro khá lớn – đổi hướng sớm sẽ đỡ thiệt hơn."]]
 ].forEach(([k,[a,b,c,d]])=>{ VERDICT_BY[k].yes.push(a); VERDICT_BY[k].yesbut.push(b); VERDICT_BY[k].notyet.push(c); VERDICT_BY[k].no.push(d); });
 const qType=q=>(QTYPE.find(([,re])=>re.test(q))||[])[0];
+/* ---------- more variety for the lines every Tarot Hoa reading uses (28/11) ---------- */
+META.push(
+  "Như hoa lụa không cần tưới mà vẫn cần được lau bụi, điều gì bền lâu cũng cần một chút chăm chút.",
+  "Giống như cắm hoa, đôi khi bớt đi một cành lại khiến cả bình đẹp hơn.",
+  "Như mầm hoa dưới lớp đất mùa đông, nhiều điều đang lớn lên dù bạn chưa nhìn thấy.",
+  "Như bó hoa cần một sợi ruy băng để giữ dáng, bạn cũng cần một điểm tựa để không bị rối.",
+  "Giống như hoa nở theo mùa, chuyện gì cũng có thời điểm của nó.",
+  "Như cánh hoa ép trong trang sách, có những kỷ niệm nên giữ lại để nhớ chứ không phải để quay về.",
+  "Như một vườn hoa sau cơn mưa, mọi thứ rồi sẽ tươi lại sau khi được gột rửa.",
+  "Giống như người cắm hoa luôn chừa khoảng trống, lòng bạn cũng cần chỗ để thở.",
+  "Như hoa dại mọc ven đường, vẻ đẹp không cần ai cho phép mới được nở.",
+  "Như một nụ hồng còn gai, điều quý giá đôi khi đi kèm chút thử thách.",
+  "Giống như bó hoa được gói cẩn thận, sự chân thành luôn nằm ở những điều nhỏ.",
+  "Như hoa hướng về nơi có nắng, bạn cũng xứng đáng ở những nơi khiến mình ấm lòng.");
+META_BY_MOOD.heavy.push(10,13,14,17); META_BY_MOOD.mixed.push(8,9,11,15,17); META_BY_MOOD.bright.push(12,16,18,19);
+OPEN.bright.push(w=>`Ba lá bài này mang đến cho ${w} của bạn một làn gió khá dễ chịu.`,w=>`Mình mỉm cười khi nhìn ba lá bài này – ${w} của bạn đang có nhiều điều đáng mong chờ.`,w=>`Với ${w}, mọi thứ đang nghiêng về phía thuận lợi, bạn ạ.`);
+OPEN.mixed.push(w=>`Với ${w}, mình thấy có cả nắng lẫn mây – không xấu, chỉ là cần bước chậm một chút.`,w=>`Ba lá bài cho thấy ${w} của bạn đang ở khúc giao mùa.`,w=>`Mình đoán ${w} của bạn dạo này hơi lưng chừng, chưa rõ nên tiến hay nên dừng.`);
+OPEN.heavy.push(w=>`Mình biết ${w} đang khiến bạn nghĩ nhiều hơn mức bạn muốn.`,w=>`Ba lá bài này hơi trầm, và mình nghĩ ${w} đang làm bạn khá mệt.`,w=>`Nếu dạo này ${w} khiến bạn thấy nặng lòng, ba lá bài này hiểu bạn đấy.`);
+EMP.push("Mình thấy","Hình như","Có lẽ");
+EMP_MINOR.push("Lá đầu tiên kể về bạn thế này:","Điều đang hiện rõ quanh bạn là:","Mình bắt gặp ở bạn lúc này:");
+ROOT_MINOR.push("Điều khiến mọi thứ chậm lại là:","Gốc rễ của chuyện này có lẽ là:","Điều bạn chưa muốn nhìn thẳng là:");
+ROOT_MAJOR.push("Bài học lớn nhất của bạn lúc này là","Điều bạn cần vượt qua lúc này là","Nếu nhìn sâu hơn, điều khó nhất là");
+ADV.push("Vậy nên","Bởi vậy","Cho nên");
+/* Gia đình and Sức khoẻ readings get a line of their own too, like Tình cảm and Sự nghiệp */
+const GD_SEG={
+  bright:["Có thể sắp có một bữa cơm sum họp, một chuyến về quê hay tin vui từ người thân.","Đây là lúc hợp để cả nhà cùng bàn một kế hoạch chung – sửa nhà, đi chơi hay tiết kiệm."],
+  mixed:["Có thể cả nhà đang bận mỗi người một việc, ít thời gian ngồi lại cùng nhau – một cuộc gọi nhỏ cũng đủ ấm lòng.","Chuyện nhà có vài điều chưa thống nhất, nhưng không có gì không nói được với nhau."],
+  heavy:["Nếu trong nhà đang có điều khó nói, hãy chọn lúc mọi người bình tĩnh rồi hẵng mở lời.","Có thể bạn đang gánh phần lo cho cả nhà – nhớ rằng bạn cũng được phép mệt và nhờ người khác."] };
+const SK_SEG={
+  bright:["Cơ thể đang khá nhẹ nhõm – giữ nhịp ngủ, ăn uống đều đặn là đủ để năng lượng ở lại lâu.","Một thói quen tốt bắt đầu lúc này – đi bộ, ngủ sớm, uống đủ nước – sẽ dễ duy trì hơn bạn nghĩ."],
+  mixed:["Có thể bạn đang ngủ chưa đủ hoặc ăn uống thất thường vì bận – cơ thể sẽ cảm ơn nếu bạn chậm lại một chút.","Tinh thần ổn nhưng cơ thể hơi mỏi, nhất là vai gáy và mắt – nhớ đứng dậy vươn vai giữa giờ."],
+  heavy:["Nếu mệt mỏi kéo dài, đừng cố chịu một mình – nghỉ ngơi thật sự và gặp bác sĩ khi cần nhé.","Căng thẳng trong lòng thường hiện ra ở giấc ngủ – hãy cho mình những buổi tối không màn hình."] };
 /* Sự nghiệp readings name the situations people usually face at work */
 const SN_SEG={
   bright:["Có thể sắp có tin vui về tăng lương, thăng chức, hoặc bạn được giao phụ trách một dự án quan trọng.","Khối lượng công việc sẽ nhẹ hơn, và bạn sẽ có thêm cảm hứng nhờ những đồng nghiệp hợp ý."],
@@ -391,7 +448,7 @@ function shopWords(cards,t,q){
   if(isYesNo(q)) return yesNoWords(cards,t,q);
   const sum=cards.reduce((s,c)=>s+tone(c),0), mood=sum>=2?"bright":sum<=-1?"heavy":"mixed";
   let open=one(OPEN[mood])(TOPIC_WORD[t]); if(q) open=`Với điều bạn đang hỏi, ${lower(open)}`;
-  return [open, empathy(cards[0],t), underneath(cards[1]), t===0?one(TC_SEG[mood]):t===1?one(SN_SEG[mood]):"", mood!=="bright"?strengthOf(cards):"", META[one(META_BY_MOOD[mood])], `${one(ADV)}, ${lower(advice(cards[2]))}`].filter(Boolean).join(" ");
+  return [open, empathy(cards[0],t), underneath(cards[1]), one([TC_SEG,SN_SEG,GD_SEG,SK_SEG][t][mood]), mood!=="bright"?strengthOf(cards):"", META[one(META_BY_MOOD[mood])], `${one(ADV)}, ${lower(advice(cards[2]))}`].filter(Boolean).join(" ");
 }
 function summary(cards,t){
   const [a,b,c]=cards.map(x=>({ n:cardName(x), e:essence(x), f:lower(cardFlower(x)) }));
@@ -840,7 +897,7 @@ function fateOf(sign){
   const lead=(c,p,l)=>{ const t=turn(p,c); return t?t+lower(l):l; };
   const heavier=tone(y)<tone(z)?1:2, tip=c=>`Lời nhắn cho ${S}: ${advice(c)}`;   // one piece of advice, on the harder of the two cards
   const parts=[
-    [pickS(FATE_OPEN)(S,essence(x)), overview, fatePerson(x), !x.major&&bright(x)?SUITED[x.s]:"", pickS(WEEKEND[mood(x)])],
+    [pickS(FATE_OPEN)(S,essence(x)), overview, fatePerson(x), !x.major&&bright(x)?pickS(SUITED_ALL[x.s]):"", pickS(WEEKEND[mood(x)])],
     [lead(y,x,y.major?pickS(WORK_LEAD)(S):pickS(WORK_MINOR)(S,cardName(y)))+lower(line(y,1)), likely(y,0), fatePerson(y), pickS(WORK_SEG[mood(y)])(S), heavier===1?tip(y):""],
     [lead(z,y,z.major?pickS(LOVE_LEAD)(S):pickS(LOVE_MINOR)(S,cardName(z)))+lower(line(z,0)), likely(z,1), fatePerson(z), pickS(LOVE_SEG[mood(z)])(S), heavier===2?tip(z):""]
   ].map(p=>p.filter(Boolean).join(" "));
@@ -920,6 +977,20 @@ WORK_SEG.bad.push(S=>`Nếu một việc cứ bị nghẽn, có lẽ nó cần �
 WORK_SEG.mid.push(S=>`Đừng vì một lần chậm trễ mà vội kết luận kế hoạch của ${S} thất bại.`,()=>"Trước khi quyết định điều gì lớn, nên kiểm tra lại thông tin từ nguồn đáng tin.");
 LOVE_SEG.bad.push(()=>"Phần lớn những điều đang khiến bạn lo lắng có lẽ sẽ không xảy ra như bạn tưởng tượng.",S=>`Những ${S} đang bực điều gì đó nên đợi lòng dịu lại rồi hãy nói – lời nói lúc nóng thường đi xa hơn mình muốn.`);
 LOVE_SEG.mid.push(S=>`Giữ chắc là tốt, nhưng nếu ${S} giữ đến mức không cho điều mới đi vào thì lại tự làm khó mình.`,()=>"Chọn hoà khí thay vì cố thắng sẽ giúp các mối quan hệ nhẹ nhàng hơn nhiều.");
+/* more ways to open and lead each section of "Hoa, bài và vận mệnh" (28/11) */
+FATE_OPEN.push((S,e)=>`Tuần mới của ${S} được dẫn dắt bởi ${e}.`,(S,e)=>`Nếu phải gọi tên tuần này của ${S}, đó là ${e}.`,(S,e)=>`Ba lá bài mở ra cho ${S} một tuần với ${e}.`);
+WORK_LEAD.push(()=>"Ở khía cạnh tài chính và sự nghiệp, ",S=>`Còn chuyện tiền bạc của ${S} tuần này: `);
+LOVE_LEAD.push(()=>"Ở chuyện lòng, ",S=>`Còn các mối quan hệ của ${S}: `);
+WORK_MINOR.push((S,n)=>`Ở khía cạnh tài chính, lá ${n} gợi đến: `,(S,n)=>`Công việc của ${S} tuần này được lá ${n} nói rõ: `);
+LOVE_MINOR.push((S,n)=>`Ở chuyện lòng, lá ${n} gợi đến: `,(S,n)=>`Lá ${n} kể về các mối quan hệ của ${S} thế này: `);
+FATE_OPEN.push((S,e)=>`${S} có một tuần mang dấu ấn của ${e}.`,(S,e)=>`Điều nổi bật nhất trong tuần của ${S} là ${e}.`,(S,e)=>`Nhìn chung, tuần này ${S} đi cùng ${e}.`,(S,e)=>`Mở đầu tuần, ${S} cảm nhận rõ ${e}.`);
+WORK_LEAD.push(()=>"Về sự nghiệp, ",S=>`Với công việc và thu nhập của ${S}: `,()=>"Nhìn sang chuyện làm ăn, ",()=>"Ở chỗ làm, ");
+LOVE_LEAD.push(()=>"Về chuyện tình cảm, ",S=>`Trái tim của ${S} tuần này: `,()=>"Nhìn sang các mối quan hệ, ",()=>"Với những người thân thương, ");
+WORK_MINOR.push((S,n)=>`Ở chỗ làm, lá ${n} cho biết: `,(S,n)=>`Chuyện tiền bạc của ${S} hiện lên qua lá ${n}: `,(S,n)=>`Lá ${n} nói về công việc tuần này: `);
+LOVE_MINOR.push((S,n)=>`Về tình cảm, lá ${n} cho biết: `,(S,n)=>`Trái tim của ${S} được lá ${n} kể lại: `,(S,n)=>`Lá ${n} nói về chuyện lòng tuần này: `);
+WEEKEND.good.push("Cuối tuần hợp để ra ngoài, gặp người mình quý và để lòng vui thêm chút nữa.","Cuối tuần có thể có một bất ngờ nho nhỏ – cứ mở lòng đón nhận.");
+WEEKEND.mid.push("Cuối tuần, một buổi sáng chậm rãi với ly cà phê sẽ giúp bạn nhìn mọi thứ rõ hơn.","Cuối tuần hợp để hoàn tất nốt những việc nhỏ còn dang dở.");
+WEEKEND.bad.push("Cuối tuần, hãy làm một điều nhỏ khiến mình dễ chịu – một bữa ngon, một bộ phim, một giấc ngủ dài.","Cuối tuần là lúc để buông điện thoại xuống và ở cạnh chính mình.");
 const ALL_CLEAR=[S=>`Tuần này không có điều gì đáng lo, ${S} cứ thoải mái tận hưởng nhịp êm đềm này nhé.`,S=>`Một tuần hiếm hoi mọi thứ đều thuận – ${S} cứ vui và trân trọng nó.`,()=>"Không có năng lượng nặng nề nào cần dè chừng – cứ thả lỏng và tận hưởng thôi."];
 // court cards point to a person whose kind follows the suit: [Gậy, Cốc, Kiếm, Tiền][Thị Đồng, Hiệp Sĩ, Hoàng Hậu, Vua]
 const SUIT_PERSON=[
@@ -930,6 +1001,11 @@ const SUIT_PERSON=[
 const fatePerson=c=>c.rev?"":c.major?MAJOR_PERSON[c.i]||"":c.r>=10?SUIT_PERSON[c.s][c.r-10]:"";
 // what this week is good for, said once in the overview when its card reads easy
 const SUITED=["Đây là năng lượng tốt để bắt đầu một việc mới, di chuyển hoặc thử sức ở điều chưa từng làm.","Đây là tuần hợp để hẹn hò, làm hoà, sáng tạo hoặc chăm chút cho chính mình.","Đây là tuần hợp để học tập, xử lý giấy tờ, ký kết hoặc nói rõ những điều còn lấn cấn.","Đây là tuần hợp để tiết kiệm, học thêm kỹ năng hoặc chăm sóc nhà cửa."];
+const SUITED_ALL=SUITED.map((s,i)=>[s,...[
+  ["Tuần này hợp để nhận lời một lời mời, thử một lĩnh vực mới hoặc lên đường đi đâu đó.","Năng lượng này hợp với những việc cần quyết tâm: thi cử, thuyết trình, bắt đầu một kế hoạch."],
+  ["Tuần này hợp để gặp lại bạn cũ, viết ra điều mình nghĩ hoặc làm một điều nhỏ cho người thương.","Năng lượng này hợp với những việc cần sự mềm mại: chăm sóc, lắng nghe, sáng tạo."],
+  ["Tuần này hợp để sắp xếp lại suy nghĩ, chốt những việc còn dang dở và nói thẳng điều cần nói.","Năng lượng này hợp với những việc cần cái đầu lạnh: thương lượng, ký kết, ôn tập."],
+  ["Tuần này hợp để lập ngân sách, dọn dẹp nhà cửa hoặc đầu tư cho một kỹ năng.","Năng lượng này hợp với những việc cần sự đều đặn: tích luỹ, rèn nghề, xây thói quen."]][i]]);
 const F={ cur:null, open:[] };
 let fateRoot;
 function mountFate(el){
