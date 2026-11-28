@@ -830,18 +830,20 @@ function result(cards,rec){
 function textLines(g,text,max){ const out=[]; let cur=""; String(text).split(/\s+/).forEach(w=>{ const t=cur?`${cur} ${w}`:w; if(g.measureText(t).width>max&&cur){ out.push(cur); cur=w; } else cur=t; }); if(cur) out.push(cur); return out; }
 function svgImage(svg){ return new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=rej;
   im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg.replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" width="480" height="800" ')); }); }
-async function readingImage(L){
-  const W=1080, H=1350, cv=document.createElement("canvas"); cv.width=W; cv.height=H; const g=cv.getContext("2d");
+/* story=true: 1080×1920 (9:16) for phone stories – the content keeps clear of the top ~250px and bottom ~300px that the story UI covers */
+async function readingImage(L,story){
+  const W=1080, H=story?1920:1350, cv=document.createElement("canvas"); cv.width=W; cv.height=H; const g=cv.getContext("2d");
+  const top=story?300:108;
   if(document.fonts) await Promise.all(["500 30px Lora","italic 500 28px Lora","600 24px Lora","700 22px 'Be Vietnam Pro'","700 56px 'Dancing Script'"].map(f=>document.fonts.load(f).catch(()=>{})));
   const BODY="'Be Vietnam Pro',system-ui,sans-serif", SERIF="Lora,Georgia,serif";
   g.fillStyle="#f5efe4"; g.fillRect(0,0,W,H);
   g.strokeStyle="#9a4f33"; g.lineWidth=3; g.strokeRect(36,36,W-72,H-72);
   g.strokeStyle="#e2c9a8"; g.lineWidth=1.5; g.strokeRect(50,50,W-100,H-100);
   g.textAlign="center"; g.fillStyle="#9a4f33"; g.font=`700 22px ${BODY}`;
-  g.fillText(`TAROT HOA · ${TOPICS[L.topic][2].toUpperCase()} · TUẦN ${ddmm(WEEK)}`,W/2,108);
-  let y=130;
-  if(L.q){ g.font=`italic 500 28px ${SERIF}`; g.fillStyle="#6d5d52"; const ql=textLines(g,`“${L.q}”`,860); ql.forEach((l,i)=>g.fillText(l,W/2,158+i*38)); y=158+ql.length*38-10; }
-  const cw=230, ch=383, gap=36, x0=(W-(cw*3+gap*2))/2, cy=y+20;
+  g.fillText(`TAROT HOA · ${TOPICS[L.topic][2].toUpperCase()} · TUẦN ${ddmm(WEEK)}`,W/2,top);
+  let y=top+22;
+  if(L.q){ g.font=`italic 500 28px ${SERIF}`; g.fillStyle="#6d5d52"; const ql=textLines(g,`“${L.q}”`,860); ql.forEach((l,i)=>g.fillText(l,W/2,top+50+i*38)); y=top+50+ql.length*38-10; }
+  const cw=story?276:230, ch=story?460:383, gap=story?24:36, x0=(W-(cw*3+gap*2))/2, cy=y+(story?40:20);
   for(let n=0;n<3;n++){
     const c=L.cards[n], im=await svgImage(cardSVG(c)), x=x0+n*(cw+gap);
     g.save(); g.shadowColor="rgba(91,62,40,.28)"; g.shadowBlur=20; g.shadowOffsetY=8;
@@ -851,24 +853,100 @@ async function readingImage(L){
     g.fillStyle="#3b2f28"; g.font=`600 23px ${SERIF}`; g.fillText(cardName(c)+(c.rev?" (ngược)":""),x+cw/2,cy+ch+68);
   }
   const ty=cy+ch+122; g.fillStyle="#9a4f33"; g.font=`700 19px ${BODY}`; g.fillText("LỜI CỦA TIỆM",W/2,ty);
-  let fs=30, ls; for(;fs>=19;fs--){ g.font=`500 ${fs}px ${SERIF}`; ls=textLines(g,L.words,860); if(ty+24+ls.length*fs*1.5<=H-170) break; }   // shrink the text until it fits
+  const foot=story?H-300:H-108;
+  let fs=story?34:30, ls; for(;fs>=19;fs--){ g.font=`500 ${fs}px ${SERIF}`; ls=textLines(g,L.words,860); if(ty+24+ls.length*fs*1.5<=foot-62) break; }   // shrink the text until it fits
   g.fillStyle="#3b2f28"; g.textAlign="left"; ls.forEach((l,i)=>g.fillText(l,(W-860)/2,ty+20+fs*1.15+i*fs*1.5));
-  g.textAlign="center"; g.fillStyle="#9a4f33"; g.font="700 56px 'Dancing Script',cursive"; g.fillText("oomaichua",W/2,H-108);
-  const site=/^https?:$/.test(location.protocol)?new URL(".",document.baseURI).href.replace(/^https?:\/\//,"").replace(/\/$/,""):"tiemhoanho.github.io/oomaichua";
-  g.fillStyle="#6d5d52"; g.font=`500 20px ${BODY}`; g.fillText(site,W/2,H-70);
+  g.textAlign="center"; g.fillStyle="#9a4f33"; g.font="700 56px 'Dancing Script',cursive"; g.fillText("oomaichua",W/2,foot);
+  g.fillStyle="#6d5d52"; g.font=`500 20px ${BODY}`; g.fillText(siteName(),W/2,foot+38);
   return new Promise(r=>cv.toBlob(r,"image/png"));
 }
+const siteName=()=>/^https?:$/.test(location.protocol)?new URL(".",document.baseURI).href.replace(/^https?:\/\//,"").replace(/\/$/,""):"tiemhoanho.github.io/oomaichua";
+function download(blob,name,msg){ const a=Object.assign(document.createElement("a"),{ href:URL.createObjectURL(blob), download:name }); document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000); toast(msg); }
+
+/* ---------- phones: a preview sheet – pick "Bài đăng 4:5" or "Story 9:16", look at the picture, then download it.
+   (The old share-sheet route often saved to a place customers couldn't find, or just opened the share menu.)
+   iPhone/Safari puts a downloaded file in the Files app, not Photos, so the sheet also says "chạm giữ ảnh → Lưu vào Ảnh",
+   which is also the only way that works inside the Zalo / Facebook / Messenger browsers. ---------- */
+const PV={ el:null, make:null, name:null, cache:{}, fmt:"post", back:null, url:"" };
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const inApp=/FBAN|FBAV|FB_IAB|Instagram|Zalo|Line\/|MicroMessenger|TikTok/i.test(navigator.userAgent);
+function pvEl(){
+  if(PV.el) return PV.el;
+  document.head.insertAdjacentHTML("beforeend",`<style>
+.tr-pv{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(43,32,26,.6)}
+.tr-pv[hidden]{display:none}
+.tr-pv-box{position:relative;width:100%;max-width:460px;max-height:96vh;max-height:96dvh;overflow:auto;background:var(--color-bg);border-radius:var(--radius-l) var(--radius-l) 0 0;padding:var(--space-4) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));display:grid;gap:var(--space-3)}
+.tr-pv-box h3{font-family:var(--font-heading);font-size:1.3rem;font-weight:600;padding-right:48px;line-height:1.3}
+.tr-pv-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:999px;background:var(--color-sand-soft)}
+.tr-pv-seg button{min-height:44px;border:0;border-radius:999px;background:none;font-weight:600;font-size:.88rem;line-height:1.2;color:inherit}
+.tr-pv-seg button small{display:block;font-weight:500;font-size:.72rem;opacity:.75}
+.tr-pv-seg button[aria-pressed="true"]{background:var(--color-surface);color:var(--color-primary);box-shadow:var(--shadow-soft)}
+.tr-pv-pic{display:grid;place-items:center;min-height:200px;height:52vh;height:52dvh;border-radius:var(--radius-m,12px);background:var(--color-sand-soft)}
+.tr-pv-pic img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;box-shadow:0 6px 20px rgba(91,62,40,.25);-webkit-touch-callout:default;user-select:auto}
+.tr-pv-pic span{font-size:.9rem;color:var(--color-muted-fg)}
+.tr-pv-hint{font-size:.85rem;color:var(--color-muted-fg);text-align:center;line-height:1.5}
+.tr-pv-box .btn{min-height:48px}
+@media (min-width:600px){.tr-pv{align-items:center;padding:var(--space-4)}.tr-pv-box{border-radius:var(--radius-l)}}
+</style>`);
+  const el=document.createElement("div"); el.className="tr-pv"; el.hidden=true;
+  el.setAttribute("role","dialog"); el.setAttribute("aria-modal","true"); el.setAttribute("aria-labelledby","trPvT");
+  el.innerHTML=`<div class="tr-pv-box">
+    <button class="close" type="button" data-pv-close aria-label="Đóng">${icon("x")}</button>
+    <h3 id="trPvT">Xem trước ảnh</h3>
+    <div class="tr-pv-seg" role="group" aria-label="Kích cỡ ảnh">
+      <button type="button" data-pv-fmt="post" aria-pressed="true">Bài đăng 4:5<small>Facebook · Instagram</small></button>
+      <button type="button" data-pv-fmt="story" aria-pressed="false">Story 9:16<small>đăng story điện thoại</small></button></div>
+    <div class="tr-pv-pic" aria-live="polite"><span>Đang tạo ảnh…</span></div>
+    <p class="tr-pv-hint"></p>
+    <button type="button" class="btn btn-primary" data-pv-dl>⤓ Tải ảnh về máy</button></div>`;
+  el.addEventListener("click",e=>{
+    if(e.target===el||e.target.closest("[data-pv-close]")) return pvClose();
+    const f=e.target.closest("[data-pv-fmt]"); if(f) return pvShow(f.dataset.pvFmt);
+    if(e.target.closest("[data-pv-dl]")) pvDownload();
+  });
+  el.addEventListener("keydown",e=>{
+    if(e.key==="Escape") pvClose();
+    else if(e.key==="Tab"){ const f=[...el.querySelectorAll("button:not([disabled])")], a=f[0], z=f[f.length-1];
+      if(e.shiftKey&&document.activeElement===a){ e.preventDefault(); z.focus(); } else if(!e.shiftKey&&document.activeElement===z){ e.preventDefault(); a.focus(); } }
+  });
+  document.body.appendChild(el); return PV.el=el;
+}
+function pvBlob(fmt){ return PV.cache[fmt]||(PV.cache[fmt]=PV.make(fmt==="story").catch(e=>{ delete PV.cache[fmt]; throw e; })); }
+async function pvShow(fmt){
+  const el=pvEl(), pic=el.querySelector(".tr-pv-pic"), dl=el.querySelector("[data-pv-dl]"); PV.fmt=fmt;
+  el.querySelectorAll("[data-pv-fmt]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.pvFmt===fmt));
+  pic.innerHTML="<span>Đang tạo ảnh…</span>"; dl.disabled=true;
+  try{
+    const blob=await pvBlob(fmt); if(PV.fmt!==fmt||el.hidden) return;
+    // a data: URL (not blob:) so "chạm giữ → Lưu vào Ảnh" also works in in-app browsers
+    const src=await new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(blob); });
+    if(PV.fmt!==fmt||el.hidden) return;
+    pic.innerHTML=""; const im=new Image(); im.src=src; im.alt=`Ảnh xem trước, khổ ${fmt==="story"?"story 9:16":"bài đăng 4:5"}`; pic.appendChild(im); dl.disabled=false;
+  }catch(e){ console.warn(e); if(PV.fmt===fmt) pic.innerHTML="<span>Chưa tạo được ảnh, bạn thử lại nhé</span>"; }
+}
+function pvOpen(make,name,back){
+  const el=pvEl(); Object.assign(PV,{ make, name, back, cache:{} });
+  el.querySelector(".tr-pv-hint").textContent=inApp
+    ?"Bạn đang mở trong ứng dụng (Zalo, Facebook…): chạm giữ vào ảnh rồi chọn “Lưu ảnh” để lưu về máy."
+    :isIOS?"iPhone: chạm giữ vào ảnh → “Lưu vào Ảnh” để ảnh vào thẳng thư viện. Nút bên dưới sẽ lưu vào ứng dụng Tệp."
+    :"Ảnh sẽ nằm trong mục Tải xuống / Thư viện ảnh. Hoặc chạm giữ vào ảnh để lưu.";
+  el.hidden=false; document.body.style.overflow="hidden";
+  pvShow("post"); setTimeout(()=>el.querySelector("[data-pv-close]").focus(),reduceMotion?0:60);
+}
+function pvClose(){ if(!PV.el||PV.el.hidden) return; PV.el.hidden=true; PV.el.querySelector(".tr-pv-pic").innerHTML=""; PV.cache={};
+  if(!document.querySelector(".sheet.on,.drawer.on,.send.on")) document.body.style.overflow=""; PV.back?.focus?.(); }
+async function pvDownload(){
+  const fmt=PV.fmt; try{ download(await pvBlob(fmt),PV.name(fmt==="story"),isIOS?"Đang tải ảnh – xem trong ứng dụng Tệp":"Đang tải ảnh về máy"); }
+  catch(e){ console.warn(e); toast("Chưa tải được ảnh, bạn thử lại nhé"); }
+}
+const isPhone=()=>matchMedia("(pointer:coarse)").matches;
 async function saveImage(){
   const L=T.last, btn=$("trSave"); if(!L||!btn) return;
+  const d=new Date(), name=story=>`tarot-hoa-oomaichua-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}${story?"-story":""}.png`;
+  if(isPhone()) return pvOpen(story=>readingImage(L,story),name,btn);   // phones: preview + choose the size first
   const label=btn.textContent; btn.disabled=true; btn.textContent="Đang tạo ảnh…";
-  try{
-    const blob=await readingImage(L), d=new Date();
-    const name=`tarot-hoa-oomaichua-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}.png`;
-    const file=new File([blob],name,{ type:"image/png" });
-    // phones: the share sheet has "Lưu hình ảnh" (saves to the photo library); computers: a normal download
-    if(matchMedia("(pointer:coarse)").matches&&navigator.canShare?.({ files:[file] })){ await navigator.share({ files:[file], title:`Tarot Hoa · ${SHOP_NAME}` }).catch(()=>{}); }
-    else { const a=Object.assign(document.createElement("a"),{ href:URL.createObjectURL(blob), download:name }); document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000); toast("Đã tải ảnh ván bài về máy"); }
-  }catch(e){ console.warn(e); toast("Chưa tạo được ảnh, bạn thử lại nhé"); }
+  try{ download(await readingImage(L),name(false),"Đã tải ảnh ván bài về máy"); }   // computers: a normal download, as before
+  catch(e){ console.warn(e); toast("Chưa tạo được ảnh, bạn thử lại nhé"); }
   finally{ btn.disabled=false; btn.textContent=label; }
 }
 function onClick(e){
@@ -1154,39 +1232,38 @@ function fateEnd(f){
     <p class="fa-sig">– oomaichua</p>
     <div class="tr-actions"><button type="button" class="btn btn-primary" id="faSave">⤓ Lưu ảnh</button><button type="button" class="btn btn-outline" id="faShare">${icon("share")}Chia sẻ</button><button type="button" class="btn btn-outline" id="faChange">Đổi ngày sinh</button></div>`;
 }
-async function fateImage(f){
-  const W=1080, H=1350, cv=document.createElement("canvas"); cv.width=W; cv.height=H; const g=cv.getContext("2d");
+async function fateImage(f,story){
+  const W=1080, H=story?1920:1350, cv=document.createElement("canvas"); cv.width=W; cv.height=H; const g=cv.getContext("2d");
+  const oy=story?200:0, foot=story?H-300:H-100;   // story: keep clear of the story UI at the top and bottom
   if(document.fonts) await Promise.all(["500 26px Lora","600 46px Lora","700 22px 'Be Vietnam Pro'","700 56px 'Dancing Script'"].map(x=>document.fonts.load(x).catch(()=>{})));
   const BODY="'Be Vietnam Pro',system-ui,sans-serif", SERIF="Lora,Georgia,serif";
   g.fillStyle="#f5efe4"; g.fillRect(0,0,W,H);
   g.strokeStyle="#9a4f33"; g.lineWidth=3; g.strokeRect(36,36,W-72,H-72); g.strokeStyle="#e2c9a8"; g.lineWidth=1.5; g.strokeRect(50,50,W-100,H-100);
-  g.textAlign="center"; g.fillStyle="#9a4f33"; g.font=`700 22px ${BODY}`; g.fillText(`HOA, BÀI VÀ VẬN MỆNH · TUẦN ${ddmm(WEEK)} – ${ddmm(WEEK_END)}`,W/2,104);
-  g.fillStyle="#3b2f28"; g.font=`600 46px ${SERIF}`; g.fillText(`${window.ZodiacInfo.SIGNS[f.sign][1]}︎ ${f.S}`,W/2,162);
-  const cw=176, ch=293, gap=34, x0=(W-(cw*3+gap*2))/2, cy=190;
+  g.textAlign="center"; g.fillStyle="#9a4f33"; g.font=`700 22px ${BODY}`; g.fillText(`HOA, BÀI VÀ VẬN MỆNH · TUẦN ${ddmm(WEEK)} – ${ddmm(WEEK_END)}`,W/2,104+oy);
+  g.fillStyle="#3b2f28"; g.font=`600 46px ${SERIF}`; g.fillText(`${window.ZodiacInfo.SIGNS[f.sign][1]}︎ ${f.S}`,W/2,162+oy);
+  const cw=story?216:176, ch=story?360:293, gap=34, x0=(W-(cw*3+gap*2))/2, cy=190+oy+(story?16:0);
   for(let n=0;n<3;n++){ const c=f.cards[n], im=await svgImage(cardSVG(c)), x=x0+n*(cw+gap);
     g.save(); g.shadowColor="rgba(91,62,40,.28)"; g.shadowBlur=18; g.shadowOffsetY=7;
     if(c.rev){ g.translate(x+cw/2,cy+ch/2); g.rotate(Math.PI); g.drawImage(im,-cw/2,-ch/2,cw,ch); } else g.drawImage(im,x,cy,cw,ch);
     g.restore(); g.fillStyle="#3b2f28"; g.font=`600 20px ${SERIF}`; g.fillText(cardName(c)+(c.rev?" (ngược)":""),x+cw/2,cy+ch+32); }
-  const top=cy+ch+66, bottom=H-160, maxW=860, left=(W-maxW)/2;
-  let fs=26, blocks;
+  const top=cy+ch+66, bottom=foot-60, maxW=860, left=(W-maxW)/2;
+  let fs=story?30:26, blocks;
   for(;fs>=17;fs--){ g.font=`500 ${fs}px ${SERIF}`; blocks=f.parts.map(t=>textLines(g,t,maxW-28));
     const h=blocks.reduce((s,l)=>s+fs*1.5*(l.length)+fs*1.3+fs*1.4,0); if(top+h<=bottom) break; }
   let yy=top;
   blocks.forEach((ls,i)=>{ g.textAlign="left"; g.fillStyle="#9a4f33"; g.font=`700 ${Math.round(fs*.78)}px ${BODY}`; g.fillText(`☾  ${FATE_AREAS[i].toUpperCase()}`,left,yy+fs*.8);
     yy+=fs*1.3; g.fillStyle="#3b2f28"; g.font=`500 ${fs}px ${SERIF}`; ls.forEach(l=>{ yy+=fs*1.5; g.fillText(l,left+28,yy); }); yy+=fs*1.4; });   // room before the next heading
-  g.textAlign="center"; g.fillStyle="#9a4f33"; g.font="700 56px 'Dancing Script',cursive"; g.fillText("oomaichua",W/2,H-100);
-  const site=/^https?:$/.test(location.protocol)?new URL(".",document.baseURI).href.replace(/^https?:\/\//,"").replace(/\/$/,""):"tiemhoanho.github.io/oomaichua";
-  g.fillStyle="#6d5d52"; g.font=`500 20px ${BODY}`; g.fillText(site,W/2,H-64);
+  g.textAlign="center"; g.fillStyle="#9a4f33"; g.font="700 56px 'Dancing Script',cursive"; g.fillText("oomaichua",W/2,foot);
+  g.fillStyle="#6d5d52"; g.font=`500 20px ${BODY}`; g.fillText(siteName(),W/2,foot+36);
   return new Promise(r=>cv.toBlob(r,"image/png"));
 }
 async function saveFate(){
   const f=F.cur, btn=$("faSave"); if(!f||!btn) return;
+  const name=story=>`hoa-bai-van-menh-${slugify(f.S)}-${ddmm(WEEK).replace("/","")}${story?"-story":""}.png`;
+  if(isPhone()) return pvOpen(story=>fateImage(f,story),name,btn);   // phones: preview + choose the size first
   const label=btn.textContent; btn.disabled=true; btn.textContent="Đang tạo ảnh…";
-  try{
-    const blob=await fateImage(f), name=`hoa-bai-van-menh-${slugify(f.S)}-${ddmm(WEEK).replace("/","")}.png`, file=new File([blob],name,{ type:"image/png" });
-    if(matchMedia("(pointer:coarse)").matches&&navigator.canShare?.({ files:[file] })){ await navigator.share({ files:[file], title:`Hoa, bài và vận mệnh · ${SHOP_NAME}` }).catch(()=>{}); }
-    else { const a=Object.assign(document.createElement("a"),{ href:URL.createObjectURL(blob), download:name }); document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000); toast("Đã tải ảnh về máy"); }
-  }catch(e){ console.warn(e); toast("Chưa tạo được ảnh, bạn thử lại nhé"); }
+  try{ download(await fateImage(f),name(false),"Đã tải ảnh về máy"); }
+  catch(e){ console.warn(e); toast("Chưa tạo được ảnh, bạn thử lại nhé"); }
   finally{ btn.disabled=false; btn.textContent=label; }
 }
 /* a section's text, with "Lời nhắn cho …" (and whatever closes the week) set on its own line */
