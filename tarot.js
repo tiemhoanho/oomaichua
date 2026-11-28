@@ -609,8 +609,6 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .fa-sig{justify-self:end;font-style:italic;color:var(--color-muted-fg)}
 .fa-tip,.tr-tip{font-style:italic;color:var(--color-primary)!important;border-left:3px solid var(--color-blush);padding:2px 0 2px var(--space-3);text-align:left!important}
 .tr-tip::before{content:"❀ ";font-style:normal}
-.fa-next{justify-self:center;min-height:44px;padding:0 var(--space-5);border-radius:999px;border:1.5px dashed var(--color-primary);background:#fffaf2;color:var(--color-primary);font:inherit;font-weight:700;font-size:.92rem;cursor:pointer}
-.fa-next:hover{background:#fff}
 .tr-sum p{position:relative;padding-left:1.4em}
 .tr-sum p::before{content:"✦";position:absolute;left:0;top:.1em;font-size:.8em;color:var(--color-primary)}
 .tr-sum p:last-child::before{content:"❀";font-style:normal}
@@ -1137,11 +1135,8 @@ function flipFate(n){
   $(`faName${n}`).innerHTML=cardLabel(f.cards[n]);
   const done=F.open.every(Boolean);
   setTimeout(()=>{
-    const next=F.open.indexOf(false);
-    $("faRead").innerHTML=f.parts.map((t,i)=>F.open[i]?`<div class="fa-sec" data-i="${i}"><b>☾ ${FATE_AREAS[i]}</b>${fateText(t)}</div>`:"").join("")
-      +(done?fateEnd(f):`<button type="button" class="fa-next" data-fa-next aria-label="Lật lá tiếp: ${FATE_AREAS[next]}">Lật lá tiếp: ${["Tổng quan","Tiền bạc","Tình cảm"][next]} ›</button>`);
+    $("faRead").innerHTML=f.parts.map((t,i)=>F.open[i]?`<div class="fa-sec"><b>☾ ${FATE_AREAS[i]}</b>${fateText(t)}</div>`:"").join("")+(done?fateEnd(f):"");
     if(done){ const img=$("faRead").querySelector("img[data-fa-bq]"); if(img) cover(img,bouquet(f.cards,1),0,400); $("faHint").textContent=`Tuần này của ${f.S}`; }
-    $("faRead").querySelector(`.fa-sec[data-i="${n}"]`)?.scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"nearest"});   // keep the part just opened in view
   },reduceMotion?0:450);
 }
 function fateEnd(f){
@@ -1194,7 +1189,6 @@ async function saveFate(){
 /* a section's text, with "Lời nhắn cho …" (and whatever closes the week) set on its own line */
 function fateText(t){ const m=t.match(/^(.*?)\s(Lời nhắn cho .*)$/); return m?`<p>${esc(m[1])}</p><p class="fa-tip">${esc(m[2])}</p>`:`<p>${esc(t)}</p>`; }
 function onFateClick(e){
-  if(e.target.closest("[data-fa-next]")&&F.cur){ const n=F.open.indexOf(false); if(n>=0){ flipFate(n); $("faStage").querySelector(`[data-fa="${n}"]`)?.focus({preventScroll:true}); } return; }
   const c=e.target.closest("[data-fa]"); if(c){ flipFate(+c.dataset.fa); return; }
   if(e.target.closest("#faSave")){ saveFate(); return; }
   if(e.target.closest("#faChange")){ $("faStage").innerHTML=""; F.cur=null; $("faDay").focus(); return; }
