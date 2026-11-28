@@ -924,10 +924,13 @@ async function pvShow(fmt){
 }
 function pvOpen(make,name,back){
   const el=pvEl(); Object.assign(PV,{ make, name, back, cache:{} });
-  el.hidden=false; document.body.style.overflow="hidden";
+  el.hidden=false; document.body.style.overflow="hidden"; if(hasNav()&&topLayer()!=="preview") pushLayer("preview",pvHide);
   pvShow("post"); setTimeout(()=>el.querySelector("[data-pv-close]").focus(),reduceMotion?0:60);
 }
-function pvClose(){ if(!PV.el||PV.el.hidden) return; PV.el.hidden=true; PV.el.querySelector(".tr-pv-pic").innerHTML=""; PV.cache={};
+/* swipe-back / Back closes the preview (one history step, like the other overlays in app.js) instead of leaving the site */
+const hasNav=()=>typeof pushLayer==="function"&&typeof topLayer==="function";
+function pvClose(){ if(!PV.el||PV.el.hidden) return; if(hasNav()&&topLayer()==="preview") return history.back(); pvHide(); }
+function pvHide(){ if(!PV.el||PV.el.hidden) return; PV.el.hidden=true; PV.el.querySelector(".tr-pv-pic").innerHTML=""; PV.cache={};
   if(!document.querySelector(".sheet.on,.drawer.on,.send.on")) document.body.style.overflow=""; PV.back?.focus?.(); }
 async function pvDownload(){
   const fmt=PV.fmt; try{ download(await pvBlob(fmt),PV.name(fmt==="story"),isIOS?"Đang tải ảnh – xem trong ứng dụng Tệp":"Đang tải ảnh về máy"); }
