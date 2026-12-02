@@ -440,7 +440,8 @@ sec.innerHTML=`<div class="sec-head corner-head"><div><h2 id="cornerTitle">Góc 
 </div></div>
 <div id="tarot" role="tabpanel" aria-labelledby="tabTarot" hidden></div>
 <div id="fate" role="tabpanel" aria-labelledby="tabFate" hidden></div>`;
-const anchor=$("moments")||$("shop")?.nextElementSibling; anchor?anchor.before(sec):document.querySelector("main").appendChild(sec);
+/* after the customer moments: browse → trust → order comes first, the mini games after */
+const anchor=$("moments")||$("shop"); anchor?anchor.after(sec):document.querySelector("main").appendChild(sec);
 
 /* tabs: arrow keys move between them; tarot.js (Tarot Hoa + Hoa, bài và vận mệnh) is fetched the first time one of its tabs opens */
 const TABS=[["tabZodiac","zodiac"],["tabTarot","tarot"],["tabFate","fate"]];

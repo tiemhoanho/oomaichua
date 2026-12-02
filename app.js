@@ -450,6 +450,7 @@ function filtered(){
 function renderGrid(){
   const l=filtered(), g=$("grid");
   g.setAttribute("aria-busy","false");
+  delete g.dataset.n;
   $("result").textContent=`${l.length} mẫu hoa${S.cat!=="Tất cả"?` cho “${S.cat}”`:""}${S.q.trim()?` khớp “${S.q.trim()}”`:""}`;
   // changing the filter, search or sort goes back to page 1
   const key=[S.cat,S.q.trim(),S.sort].join("|"); if(key!==S.pageKey){ S.pageKey=key; S.page=1; }
@@ -461,7 +462,8 @@ function renderGrid(){
     $("resetFilters").onclick=()=>{ S.cat="Tất cả"; S.q=""; $("q").value=""; $("clearQ").classList.remove("show"); renderChips(); renderGrid(); };
     return;
   }
-  g.innerHTML=l.slice((S.page-1)*PRODUCTS_PER_PAGE,S.page*PRODUCTS_PER_PAGE).map(p=>{
+  const shown=l.slice((S.page-1)*PRODUCTS_PER_PAGE,S.page*PRODUCTS_PER_PAGE); g.dataset.n=shown.length;   // 5 → one row of 5 on wide screens
+  g.innerHTML=shown.map(p=>{
     const fav=S.fav.includes(p.id), off=p.status==="soldout";
     return `<article class="card">
       <a class="card-link" href="#hoa/${esc(p.id)}" aria-label="Xem chi tiết ${esc(p.full)}">
@@ -1329,3 +1331,23 @@ function showData(d,src){
   }
   openFromAddress();
 })();
+
+/* ---------- Reveal on scroll (style.css ".rv"): runs once the page's own scripts have added every section.
+   IntersectionObserver does the work; a light scroll check backs it up, so a section can never stay hidden. ---------- */
+function setupReveal(){
+  if(reduceMotion) return;
+  const waiting=new Set();
+  const show=sec=>{ if(!waiting.delete(sec)) return; io?.unobserve(sec); sec.classList.add("in");
+    setTimeout(()=>sec.classList.add("done"),1400); };       // later filters / "xem thêm" show cards at once
+  const io="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&show(e.target)),{ rootMargin:"0px 0px -8% 0px", threshold:.06 }):null;
+  let timer=0;
+  const check=()=>{ timer=0; waiting.forEach(sec=>{ const r=sec.getBoundingClientRect(); if(!sec.hidden&&r.top<innerHeight*.94&&r.bottom>0) show(sec); });
+    if(!waiting.size){ removeEventListener("scroll",later); removeEventListener("resize",later); } };
+  const later=()=>{ if(!timer) timer=setTimeout(check,120); };
+  document.querySelectorAll("main > section:not(#promo)").forEach(sec=>{
+    if(!sec.hidden&&sec.getBoundingClientRect().top<innerHeight*.9) return;   // already on the first screen: no flash
+    sec.classList.add("rv"); waiting.add(sec); io?.observe(sec);
+  });
+  if(waiting.size){ addEventListener("scroll",later,{passive:true}); addEventListener("resize",later); addEventListener("hashchange",()=>setTimeout(check,400)); }
+}
+document.addEventListener("DOMContentLoaded",setupReveal);

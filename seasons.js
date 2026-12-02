@@ -17,7 +17,7 @@ function startNoel(){
   }
   baubles(); addEventListener("resize",baubles);
   /* pine branches on the corners */
-  [["#bnView","l"],["#bnView","r"],["#featStage","l"]].forEach(([s,side])=>document.querySelector(s)?.appendChild(make(`<div class="noel-branch ${side}" aria-hidden="true"></div>`)));
+  [["#bnView","l"],["#bnView","r"]].forEach(([s,side])=>document.querySelector(s)?.appendChild(make(`<div class="noel-branch ${side}" aria-hidden="true"></div>`)));
 
   /* snow caps and trees */
   ["#bnView","#featStage"].forEach(s=>document.querySelector(s)?.appendChild(make('<div class="noel-cap" aria-hidden="true"></div>')));
@@ -28,7 +28,7 @@ function startNoel(){
   const g=cv.getContext("2d"); let flakes=[], raf=0, last=0, W=0, H=0;
   const newFlake=(anyY)=>({ x:Math.random()*W, y:anyY?Math.random()*H:-12, r:1.4+Math.random()*Math.random()*4.6, v:18+Math.random()*34, p:Math.random()*6.3, a:Math.random()*6.3 });
   function size(){ const d=Math.min(2,devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=W*d; cv.height=H*d; cv.style.width=W+"px"; cv.style.height=H+"px"; g.setTransform(d,0,0,d,0,0);
-    flakes=Array.from({length:Math.round(Math.min(110,Math.max(36,W/12)))},()=>newFlake(true)); }
+    flakes=Array.from({length:Math.round(Math.min(55,Math.max(18,W/24)))},()=>newFlake(true)); }
   function draw(dt){
     g.clearRect(0,0,W,H);
     g.shadowColor="rgba(90,130,185,.75)"; g.shadowBlur=3;
