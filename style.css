@@ -52,7 +52,7 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none !important}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;scrollbar-gutter:stable}   /* keep the scrollbar's space when an overlay locks scrolling, so the page does not jump sideways */
 body{font-family:var(--font-body);font-size:16px;line-height:1.6;color:var(--color-fg);background:var(--color-bg);-webkit-font-smoothing:antialiased;padding-bottom:calc(var(--bottom-nav-h) + env(safe-area-inset-bottom))}
 /* subtle paper grain */
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.35;mix-blend-mode:multiply;
