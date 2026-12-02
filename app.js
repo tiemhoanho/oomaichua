@@ -467,7 +467,7 @@ function renderGrid(){
   const shown=l.slice((S.page-1)*PRODUCTS_PER_PAGE,S.page*PRODUCTS_PER_PAGE); g.dataset.n=shown.length;   // 5 → one row of 5 on wide screens
   g.innerHTML=shown.map(p=>{
     const fav=S.fav.includes(p.id), off=p.status==="soldout";
-    // card in the "product list" style: photo, name, occasion tags, a line, then price · heart · bag
+    // card in the "product list" style: photo, name, a line, then price · heart · bag
     return `<article class="card">
       <a class="card-link" href="#hoa/${esc(p.id)}" aria-label="Xem chi tiết ${esc(p.full)}">
         <div class="ph">
@@ -478,7 +478,6 @@ function renderGrid(){
         </div>
       </a>
       <h3>${nameHTML(p)}</h3>
-      ${p.cats.length?`<ul class="card-tags" aria-label="Dịp tặng">${p.cats.slice(0,2).map(c=>`<li>${esc(c)}</li>`).join("")}</ul>`:""}
       <div class="row">
         <span class="price">${vnd(p.price)}</span>
         <button type="button" class="fav" data-fav="${esc(p.id)}" aria-pressed="${fav}" aria-label="${fav?"Bỏ yêu thích":"Yêu thích"} ${esc(p.name)}">${icon("heart")}</button>
