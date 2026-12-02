@@ -1365,4 +1365,23 @@ function setupReveal(){
   });
   if(waiting.size){ addEventListener("scroll",later,{passive:true}); addEventListener("resize",later); addEventListener("hashchange",()=>setTimeout(check,400)); }
 }
+/* ---------- The shop name is written by a pen when the page opens (style.css: .pen) ---------- */
+function writeBrand(){
+  const b=document.querySelector(".brand b");
+  if(!b||reduceMotion||!document.fonts) return;
+  b.classList.add("pen-on");                                  // ink hidden until the pen has passed
+  const start=()=>{
+    const probe=document.createElement("i");                  // where the letters sit, so the pen traces them exactly
+    probe.style.cssText="display:inline-block;width:0;height:0;vertical-align:baseline";
+    b.appendChild(probe); const base=probe.offsetTop; probe.remove();
+    const NS="http://www.w3.org/2000/svg", svg=document.createElementNS(NS,"svg"), t=document.createElementNS(NS,"text");
+    svg.setAttribute("class","pen"); svg.setAttribute("aria-hidden","true");
+    t.setAttribute("x",parseFloat(getComputedStyle(b).paddingLeft)||0); t.setAttribute("y",base);
+    t.textContent=b.textContent; svg.appendChild(t); b.appendChild(svg);
+    b.classList.add("pen-go");
+    setTimeout(()=>{ svg.remove(); b.classList.remove("pen-on","pen-go"); },3200);
+  };
+  Promise.race([document.fonts.load('700 1em "Dancing Script"',b.textContent),new Promise(r=>setTimeout(r,1500))]).then(start,start);
+}
+writeBrand();
 document.addEventListener("DOMContentLoaded",setupReveal);
