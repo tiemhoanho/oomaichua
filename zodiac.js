@@ -416,7 +416,7 @@ function luckyBouquet(sign){
 /* ---------- "Góc nhỏ cho bạn": two tabs – Thông điệp tuần (this file) and Tarot Hoa (tarot.js, loaded when opened) ---------- */
 const sec=document.createElement("section");
 sec.className="wrap corner"; sec.id="goc-nho"; sec.setAttribute("aria-labelledby","cornerTitle");
-sec.innerHTML=`<div class="sec-head corner-head"><div><h2 id="cornerTitle">Góc nhỏ cho bạn</h2><p>Thư giãn một chút: <span class="ct-g ct-z">✦︎</span> thông điệp tuần theo cung hoàng đạo, <span class="ct-g ct-t">✿︎</span> một ván Tarot Hoa, hay <span class="ct-g ct-f">☾︎</span> xem tuần này của cung bạn qua ba lá bài.</p></div></div>
+sec.innerHTML=`<div class="sec-head corner-head"><div><h2 id="cornerTitle">Góc nhỏ cho bạn</h2></div></div>
 <div class="corner-tabs" role="tablist" aria-label="Góc nhỏ cho bạn">
   <button type="button" role="tab" id="tabZodiac" aria-controls="zodiac" aria-selected="true" aria-label="Thông điệp tuần"><span class="ct-ico" aria-hidden="true">✦︎</span><span class="ct-lab" aria-hidden="true">Thông điệp</span></button>
   <button type="button" role="tab" id="tabTarot" aria-controls="tarot" aria-selected="false" tabindex="-1" aria-label="Tarot Hoa"><span class="ct-ico" aria-hidden="true">✿︎</span><span class="ct-lab" aria-hidden="true">Tarot</span></button>
@@ -426,7 +426,6 @@ sec.innerHTML=`<div class="sec-head corner-head"><div><h2 id="cornerTitle">Góc 
   <div class="zd-intro">
     <span class="zd-eyebrow">Mini game · Tuần ${dm(WEEK)} – ${dm(WEEK_END)}</span>
     <h3 id="zdTitle">Thông điệp tuần này cho cung của bạn</h3>
-    <p>Nhập ngày sinh, rồi bốc một lá bài để nhận lời nhắn nhỏ, màu may mắn và bó hoa hợp với bạn trong tuần.</p>
     <form class="zd-form" id="zdForm" novalidate>
       <label class="sr-only" for="zdDay">Ngày sinh</label>
       <select id="zdDay" required><option value="">Ngày</option>${Array.from({length:31},(_,i)=>`<option>${i+1}</option>`).join("")}</select>

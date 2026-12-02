@@ -770,11 +770,11 @@ function renderMoments(){
   $("momentsCount").querySelector(".icon").style.cssText="width:16px;height:16px";
   const html=M.list.slice(M.shownRendered||0,M.shown).map((x,k)=>{ const i=(M.shownRendered||0)+k; const cap=x.name||x.flower||x.comment; return `
     <button type="button" class="moment" data-moment="${i}" aria-label="Phóng to ${esc(momentAlt(x,i))}">
-      <div class="mimg"><img alt="${esc(momentAlt(x,i))}" loading="lazy" data-mi="${i}"><span class="zoom">${icon("expand")}</span></div>
+      <div class="mimg"><img class="mfg" alt="${esc(momentAlt(x,i))}" loading="lazy" data-mi="${i}"><span class="zoom">${icon("expand")}</span></div>
       ${cap?`<div class="cap">${x.comment?`<q>${esc(x.comment)}</q>`:""}${x.name?`<b>${esc(x.name)}</b>`:""}${x.flower?`<small>Mẫu ${esc(x.flower)}</small>`:""}</div>`:""}
     </button>`; }).join("");
   $("masonry").insertAdjacentHTML("beforeend",html);
-  $("masonry").querySelectorAll("img[data-mi]:not([src])").forEach(img=>{ setImg(img,M.list[+img.dataset.mi].m,800); img.addEventListener("load",()=>img.parentElement.style.minHeight="0",{once:true}); });
+  $("masonry").querySelectorAll("img[data-mi]:not([src])").forEach(img=>setImg(img,M.list[+img.dataset.mi].m,800));
   M.shownRendered=M.shown;
   $("momentsMore").hidden=M.shown>=M.list.length;
 }
@@ -792,7 +792,7 @@ function showMoment(i){
   $("lbPrev").hidden=$("lbNext").hidden=n<2;
   const p=productFor(x.flower);
   $("lbCap").innerHTML=[x.comment&&`<q>${esc(x.comment)}</q>`, x.name&&`<div>– ${esc(x.name)}</div>`,
-    x.flower&&(p?`<div>Mẫu đã đặt: <a href="#hoa/${esc(p.id)}" data-lb-product>${esc(x.flower)}</a></div>`:`<div>Mẫu đã đặt: ${esc(x.flower)}</div>`)].filter(Boolean).join("")||"Khoảnh khắc khách gửi tiệm oomaichua";
+    x.flower&&(p?`<div>Mẫu đã đặt: <a href="#hoa/${esc(p.id)}" data-lb-product>${esc(x.flower)}</a></div>`:`<div>Mẫu đã đặt: ${esc(x.flower)}</div>`)].filter(Boolean).join("");
   [M.idx-1,M.idx+1].forEach(k=>{ const pre=new Image(); setImg(pre,M.list[(k+n)%n].m,1600); });
 }
 function closeLightbox(){ topLayer()==="lightbox"?history.back():hideLightbox(); }

@@ -698,7 +698,6 @@ function mount(el){
     <div class="tr-intro" id="trIntro">
       <span class="zd-eyebrow">Tarot Hoa · 78 lá</span>
       <h3>Bạn đang băn khoăn điều gì?</h3>
-      <p>Chọn một chủ đề, xáo bài rồi bốc 3 lá theo cảm nhận: <b>Tình huống – Thử thách – Lời khuyên</b>. Mỗi chủ đề được bốc <b>1 lần mỗi tuần</b>, hãy nghĩ thật kỹ về điều bạn muốn hỏi nhé.</p>
       <div class="tr-topics" role="group" aria-label="Chủ đề">${TOPICS.map((_,i)=>`<button type="button" data-tr-topic="${i}" aria-pressed="false"></button>`).join("")}</div>
       <p class="tr-left" id="trLeft"></p>
       <label class="sr-only" for="trQ">Câu hỏi của bạn</label>
@@ -716,7 +715,7 @@ function renderTopics(){
   root.querySelectorAll("[data-tr-topic]").forEach(b=>{ const i=+b.dataset.trTopic, done=!!p[i];
     b.textContent=`${TOPICS[i][1]} ${TOPICS[i][2]}${done?" ✓":""}`; b.classList.toggle("done",done); b.setAttribute("aria-pressed",T.topic===i);
     b.title=done?"Đã bốc tuần này – bấm để xem lại":""; });
-  $("trLeft").textContent=left?`Tuần này bạn còn ${left} / 4 lượt · lượt mới mở vào thứ Hai ${ddmm(NEXT)}`:`Bạn đã dùng hết 4 lượt tuần này · hẹn bạn thứ Hai ${ddmm(NEXT)} nhé`;
+  $("trLeft").textContent=left?"":`Bạn đã dùng hết 4 lượt tuần này · hẹn bạn thứ Hai ${ddmm(NEXT)} nhé`;
   const done=T.topic!=null&&!!p[T.topic];
   $("trGo").textContent=done?"Xem lại ván bài":"Xáo bài"; $("trQ").disabled=done;
   if(done) $("trQ").value=p[T.topic].q||"";
@@ -791,7 +790,7 @@ function reveal(){
 /* this week's reading of a topic that was already drawn */
 function showSaved(t){
   const rec=plays()[t]; if(!rec) return; const cards=rec.cards.map(dec); T.q=rec.q||"";
-  $("trStage").innerHTML=`<p class="tr-hint" id="trHint">Ván bài ${TOPICS[t][2].toLowerCase()} tuần này của bạn<small>Mỗi chủ đề được bốc 1 lần mỗi tuần – lượt mới mở vào thứ Hai ${ddmm(NEXT)}</small></p>
+  $("trStage").innerHTML=`<p class="tr-hint" id="trHint">Ván bài ${TOPICS[t][2].toLowerCase()} tuần này của bạn</p>
     <div class="tr-slots">${cards.map((c,n)=>`<div class="tr-slot"><b>${POS[n][0]}</b><div class="tr-card open${c.rev?" rev":""}"><div class="tr-flip">${back()}<div class="tr-face">${cardSVG(c)}</div></div></div><div class="tr-name">${cardLabel(c)}</div></div>`).join("")}</div>`;
   result(cards,rec);
 }
@@ -1171,7 +1170,6 @@ function mountFate(el){
     <div class="tr-intro">
       <span class="zd-eyebrow">Mini game · Tuần ${ddmm(WEEK)} – ${ddmm(WEEK_END)}</span>
       <h3>Hoa, bài và vận mệnh</h3>
-      <p>Mỗi tuần, mỗi cung hoàng đạo có ba lá bài của riêng mình. Nhập ngày sinh rồi lật từng lá để xem tuần này của bạn: <b>tổng quan</b>, <b>tiền bạc &amp; công việc</b> và <b>tình cảm &amp; các mối quan hệ</b>.</p>
       <form class="zd-form" id="faForm" novalidate>
         <label class="sr-only" for="faDay">Ngày sinh</label>
         <select id="faDay" required><option value="">Ngày</option>${Array.from({length:31},(_,i)=>`<option>${i+1}</option>`).join("")}</select>
@@ -1200,7 +1198,7 @@ function showFate(sign){
   F.cur=f; F.open=[false,false,false];
   $("faStage").innerHTML=`<div class="zd-sign"><span class="zd-sym" aria-hidden="true">${sym}︎</span>
       <div><b>${f.S}</b><small>${p2(from[0])}/${p2(from[1])} – ${p2(to[0])}/${p2(to[1])} · nhóm ${elem}</small></div></div>
-    <p class="tr-hint" id="faHint">Ba lá bài của ${f.S} tuần này – lật lần lượt từng lá nhé</p>
+    <p class="tr-hint" id="faHint">Ba lá bài của ${f.S} tuần này</p>
     <div class="tr-slots">${f.cards.map((c,n)=>`<div class="tr-slot"><b>${FATE_AREAS[n]}</b>
       <button type="button" class="tr-card fa-card${c.rev?" rev":""}" data-fa="${n}" aria-label="Lật lá ${FATE_AREAS[n]}"><span class="tr-flip">${back()}<span class="tr-face">${cardSVG(c)}</span></span></button>
       <div class="tr-name" id="faName${n}"><small>Chạm để lật</small></div></div>`).join("")}</div>
