@@ -10,7 +10,8 @@
  * (KHÔNG chọn "Bản triển khai mới" – cách đó đổi link /exec và web sẽ không đọc được dữ liệu).
  */
 var TABS = {
-  products: { name: 'San_Pham',  columns: ['ma', 'ten_mau', 'gia', 'danh_muc', 'hinh_anh', 'mo_ta', 'trang_thai', 'noi_bat', 'kich_thuoc', 'so_luong'] },
+  // Tab hoa: nếu không có tab tên này (vd đang là "Trang tính1"), script tự tìm tab đầu tiên có cột Ten_Mau
+  products: { name: 'San_Pham',  key: 'ten_mau', columns: ['ma', 'ten_mau', 'gia', 'danh_muc', 'hinh_anh', 'mo_ta', 'trang_thai', 'noi_bat', 'kich_thuoc', 'so_luong'] },
   feedback: { name: 'Danh_Gia',  columns: ['hinh_anh', 'hien_thi', 'ten_khach', 'mau_hoa', 'nhan_xet'] },
   banners:  { name: 'Banner',    columns: ['hinh_anh', 'hinh_anh_mobile', 'nhan', 'tieu_de', 'mo_ta', 'lien_ket', 'ngay_le', 'tu_ngay', 'den_ngay', 'mau_chu', 'thu_tu', 'hien_thi'] },
   // Hỏi đáp: chỉ gửi ra web những dòng đã có câu trả lời và ghi Hien_Thi = "Có" (bản nháp được giữ riêng)
@@ -34,7 +35,11 @@ function doGet() {
 }
 
 function readTab(tab) {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(tab.name);
+  var book = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = book.getSheetByName(tab.name);
+  if (tab.key && !(sheet && hasColumn(sheet, tab.key))) {
+    sheet = book.getSheets().filter(function (s) { return hasColumn(s, tab.key); })[0];
+  }
   if (!sheet) return [];
   var values = sheet.getDataRange().getDisplayValues(); // lấy đúng chữ đang hiển thị trong Sheet
   if (values.length < 2) return [];
@@ -49,6 +54,13 @@ function readTab(tab) {
       return item;
     })
     .filter(function (item) { return !tab.publish || tab.publish(item); });
+}
+
+function hasColumn(sheet, column) { // dòng đầu của tab có cột này không
+  var width = sheet.getLastColumn();
+  if (!width) return false;
+  return sheet.getRange(1, 1, 1, width).getDisplayValues()[0]
+    .some(function (h) { return String(h).trim().toLowerCase() === column; });
 }
 
 function plain(text) { // bỏ dấu, chữ thường: "Có" -> "co"

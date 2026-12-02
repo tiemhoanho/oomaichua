@@ -1357,7 +1357,7 @@ function setupReveal(){
   if(reduceMotion) return;
   const waiting=new Set();
   const show=sec=>{ if(!waiting.delete(sec)) return; io?.unobserve(sec); sec.classList.add("in");
-    setTimeout(()=>sec.classList.add("done"),1400); };       // later filters / "xem thêm" show cards at once
+    setTimeout(()=>sec.classList.add("done"),2000); };       // later filters / "xem thêm" show cards at once
   const io="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&show(e.target)),{ rootMargin:"0px 0px -8% 0px", threshold:.06 }):null;
   let timer=0;
   const check=()=>{ timer=0; waiting.forEach(sec=>{ const r=sec.getBoundingClientRect(); if(!sec.hidden&&r.top<innerHeight*.94&&r.bottom>0) show(sec); });

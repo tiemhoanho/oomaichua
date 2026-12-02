@@ -1,4 +1,6 @@
 /* oomaichua – seasonal effects (Christmas, Lunar New Year, New Year).
+   Kept light on purpose: decoration sits on the top banner only, the page keeps its own colours,
+   and a few flakes / petals fall slowly. The countdown ribbon stays (it is information, not decoration).
    Loaded by app.js only while a season is on (see loadSeason); uses the helpers defined in app.js. */
 function startNoel(){
   const root=document.documentElement, still=reduceMotion;
@@ -7,28 +9,19 @@ function startNoel(){
   const make=html=>{ const t=document.createElement("template"); t.innerHTML=html.trim(); return t.content.firstElementChild; };
 
   /* santa hat */
-  document.querySelector(".brand .mark").appendChild(make(`<svg class="noel-hat" viewBox="0 0 48 40" aria-hidden="true"><path d="M7 31C9 16 18 5 29 5c8 0 12 5 13 13l-5-3c2 5 3 10 3 16Z" fill="#c0262c"/><path d="M12 28c2-10 8-17 15-19" stroke="#e5595c" stroke-width="2.5" fill="none" stroke-linecap="round"/><rect x="4" y="28" width="39" height="9" rx="4.5" fill="#fff" stroke="#e3dcd0"/><circle cx="42" cy="19" r="5" fill="#fff" stroke="#e3dcd0"/></svg>`));
 
-  /* baubles hanging at both sides of the header */
-  const header=document.querySelector(".top"), box=make('<div class="noel-baubles" aria-hidden="true"></div>'); header.appendChild(box);
-  function baubles(){
-    const w=innerWidth, xs=w<600?[18,w-18]:[26,66,w-66,w-26], col=["#c0262c","#2f6b45","#d99a1e","#c0262c"];
-    box.innerHTML=`<svg width="${w}" height="82" viewBox="0 0 ${w} 82">${xs.map((x,i)=>{ const y=i%2?34:16; return `<g class="noel-swing"><path d="M${x} 0V${y}" stroke="#8a6a1e" stroke-width="1.4"/><rect x="${x-6}" y="${y}" width="12" height="7" rx="2" fill="#e0a82e"/><circle cx="${x}" cy="${y+22}" r="16" fill="${col[i%4]}"/><path d="M${x-15} ${y+18}q15 9 30 0M${x-15} ${y+27}q15 9 30 0" fill="none" stroke="#ffe3a3" stroke-width="1.6" opacity=".9"/><ellipse cx="${x-6}" cy="${y+15}" rx="4" ry="6" fill="#fff" opacity=".55" transform="rotate(35 ${x-6} ${y+15})"/></g>`; }).join("")}</svg>`;
-  }
-  baubles(); addEventListener("resize",baubles);
   /* pine branches on the corners */
   [["#bnView","l"],["#bnView","r"]].forEach(([s,side])=>document.querySelector(s)?.appendChild(make(`<div class="noel-branch ${side}" aria-hidden="true"></div>`)));
 
   /* snow caps and trees */
-  ["#bnView","#featStage"].forEach(s=>document.querySelector(s)?.appendChild(make('<div class="noel-cap" aria-hidden="true"></div>')));
-  const footer=document.querySelector("footer"); footer.parentNode.insertBefore(make('<div class="noel-trees" aria-hidden="true"></div>'),footer);
+  ["#bnView"].forEach(s=>document.querySelector(s)?.appendChild(make('<div class="noel-cap" aria-hidden="true"></div>')));
 
   /* falling snow */
   const cv=make('<canvas class="noel-snow" aria-hidden="true"></canvas>'); document.body.appendChild(cv);
   const g=cv.getContext("2d"); let flakes=[], raf=0, last=0, W=0, H=0;
-  const newFlake=(anyY)=>({ x:Math.random()*W, y:anyY?Math.random()*H:-12, r:1.4+Math.random()*Math.random()*4.6, v:18+Math.random()*34, p:Math.random()*6.3, a:Math.random()*6.3 });
+  const newFlake=(anyY)=>({ x:Math.random()*W, y:anyY?Math.random()*H:-12, r:1.1+Math.random()*Math.random()*2.4, v:12+Math.random()*20, p:Math.random()*6.3, a:Math.random()*6.3 });
   function size(){ const d=Math.min(2,devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=W*d; cv.height=H*d; cv.style.width=W+"px"; cv.style.height=H+"px"; g.setTransform(d,0,0,d,0,0);
-    flakes=Array.from({length:Math.round(Math.min(55,Math.max(18,W/24)))},()=>newFlake(true)); }
+    flakes=Array.from({length:Math.round(Math.min(22,Math.max(8,W/64)))},()=>newFlake(true)); }
   function draw(dt){
     g.clearRect(0,0,W,H);
     g.shadowColor="rgba(90,130,185,.75)"; g.shadowBlur=3;
@@ -36,7 +29,7 @@ function startNoel(){
       f.y+=f.v*dt; f.p+=dt; f.x+=Math.sin(f.p)*14*dt; f.a+=dt*.6;
       if(f.y>H+12) flakes[i]=newFlake(false);
       if(f.r>4){ g.save(); g.translate(f.x,f.y); g.rotate(f.a); g.strokeStyle="#cfe3f7"; g.lineWidth=1.3; g.beginPath(); for(let k=0;k<3;k++){ g.moveTo(-f.r,0); g.lineTo(f.r,0); g.rotate(Math.PI/3); } g.stroke(); g.restore(); }
-      else { g.fillStyle="rgba(255,255,255,.95)"; g.beginPath(); g.arc(f.x,f.y,f.r,0,6.3); g.fill(); }
+      else { g.fillStyle="rgba(255,255,255,.85)"; g.beginPath(); g.arc(f.x,f.y,f.r,0,6.3); g.fill(); }
     });
   }
   function tick(t){ const dt=Math.min(.05,(t-last)/1000||.016); last=t; draw(dt); raf=requestAnimationFrame(tick); }
@@ -92,12 +85,10 @@ function startTet({date}){
   const rnd=(a,b)=>a+Math.random()*(b-a), pickOne=a=>a[Math.floor(Math.random()*a.length)];
 
   /* "Xuân" charm on the logo, red trims, blossom branches, golden clouds */
-  document.querySelector(".brand .mark").appendChild(make(`<svg class="tet-xuan" viewBox="0 0 44 52" aria-hidden="true"><path d="M22 0v8" stroke="#8a5a00" stroke-width="2"/><path d="M22 6 40 24 22 42 4 24Z" fill="#c0161f" stroke="#ffd24a" stroke-width="2.5"/><text x="22" y="28.5" text-anchor="middle" font-family="serif" font-size="11.5" font-weight="700" fill="#ffd24a">Xuân</text><path d="M18 42v9M22 42v10M26 42v9" stroke="#e0a82e" stroke-width="1.8"/></svg>`));
   // pink peach blossom (hoa đào) on the left, yellow apricot blossom (hoa mai) on the right
-  [["#bnView","l"],["#featStage","l"]].forEach(([s,side])=>document.querySelector(s)?.appendChild(make(`<div class="tet-branch ${side}" aria-hidden="true"></div>`)));
-  ["#bnView","#featStage"].forEach(s=>document.querySelector(s)?.appendChild(make(maiBranch())));
-  ["#bnView","#featStage"].forEach(s=>document.querySelector(s)?.appendChild(make('<div class="tet-cap" aria-hidden="true"></div>')));
-  const footer=document.querySelector("footer"); footer.parentNode.insertBefore(make('<div class="tet-foot" aria-hidden="true"></div>'),footer);
+  [["#bnView","l"]].forEach(([s,side])=>document.querySelector(s)?.appendChild(make(`<div class="tet-branch ${side}" aria-hidden="true"></div>`)));
+  ["#bnView"].forEach(s=>document.querySelector(s)?.appendChild(make(maiBranch())));
+  ["#bnView"].forEach(s=>document.querySelector(s)?.appendChild(make('<div class="tet-cap" aria-hidden="true"></div>')));
 
   /* greeting with a live countdown */
   if(date){
@@ -111,20 +102,13 @@ function startTet({date}){
     count(); setInterval(count,1000);
   }
 
-  /* red lanterns at both sides of the header */
-  const box=make('<div class="tet-lanterns" aria-hidden="true"></div>'); document.querySelector(".top").appendChild(box);
-  const lanterns=()=>{
-    const w=innerWidth, xs=w<600?[18,w-18]:[28,70,w-70,w-28];
-    box.innerHTML=`<svg width="${w}" height="74" viewBox="0 0 ${w} 74">${xs.map((x,i)=>{ const y=i%2?18:6; return `<g class="tet-swing"><path d="M${x} 0V${y}" stroke="#8a5a00" stroke-width="1.5"/><rect x="${x-8}" y="${y}" width="16" height="5" rx="1.5" fill="#e0a82e"/><ellipse cx="${x}" cy="${y+19}" rx="15" ry="15" fill="#d0161f"/><path d="M${x-8} ${y+8}Q${x-13} ${y+19} ${x-8} ${y+30}M${x+8} ${y+8}Q${x+13} ${y+19} ${x+8} ${y+30}M${x} ${y+5}V${y+33}" fill="none" stroke="#ffd24a" stroke-width="1.1" opacity=".85"/><rect x="${x-8}" y="${y+32}" width="16" height="5" rx="1.5" fill="#e0a82e"/><path d="M${x-5} ${y+37}v11M${x} ${y+37}v14M${x+5} ${y+37}v11" stroke="#e0a82e" stroke-width="1.6"/></g>`; }).join("")}</svg>`;
-  };
-  lanterns(); addEventListener("resize",lanterns);
 
   /* falling peach and apricot blossoms */
   const cv=make('<canvas class="tet-canvas" aria-hidden="true"></canvas>'); document.body.appendChild(cv);
   const g=cv.getContext("2d"); let W=0,H=0,fall=[],raf=0,last=0;
   const petal=anyY=>({ x:Math.random()*W, y:anyY?Math.random()*H:-16, s:rnd(4,9), v:rnd(26,60), p:rnd(0,6.3), a:rnd(0,6.3), spin:rnd(-2.2,2.2), c:pickOne(["#f58aa2","#ffaabc","#ffcf33","#ffcd2e"]), flower:Math.random()<.14 });   // falling petals: half peach pink, half apricot yellow
   const size=()=>{ const d=Math.min(2,devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=W*d; cv.height=H*d; cv.style.width=W+"px"; cv.style.height=H+"px"; g.setTransform(d,0,0,d,0,0);
-    fall=Array.from({length:Math.round(Math.min(46,Math.max(18,W/30)))},()=>petal(true)); };
+    fall=Array.from({length:Math.round(Math.min(18,Math.max(6,W/70)))},()=>petal(true)); };
   const draw=dt=>{ g.clearRect(0,0,W,H); fall.forEach((f,i)=>{
     f.y+=f.v*dt; f.p+=dt*1.4; f.x+=Math.sin(f.p)*22*dt; f.a+=f.spin*dt; if(f.y>H+16) fall[i]=petal(false);
     g.save(); g.translate(f.x,f.y); g.rotate(f.a); g.fillStyle=f.c;
@@ -155,9 +139,7 @@ function startNewYear(date=newYearDay()){
   const COL=["#e0486b","#e8b949","#3a6fd8","#2aa876","#9b59d0"];
 
   /* party hat, golden trims, city skyline */
-  document.querySelector(".brand .mark").appendChild(make(`<svg class="ny-hat" viewBox="0 0 40 46" aria-hidden="true"><path d="M20 6 36 40H4Z" fill="#23376e"/><path d="M14 19 27 21M9 29l22 3" stroke="#e8b949" stroke-width="4"/><circle cx="20" cy="7" r="6" fill="#e0486b"/><ellipse cx="20" cy="40" rx="16" ry="3.5" fill="#e8b949"/></svg>`));
-  ["#bnView","#featStage"].forEach(s=>document.querySelector(s)?.appendChild(make('<div class="ny-cap" aria-hidden="true"></div>')));
-  const footer=document.querySelector("footer"); footer.parentNode.insertBefore(make('<div class="ny-foot" aria-hidden="true"></div>'),footer);
+  ["#bnView"].forEach(s=>document.querySelector(s)?.appendChild(make('<div class="ny-cap" aria-hidden="true"></div>')));
 
   /* countdown */
   const year=date.getFullYear(), ribbon=make(`<div class="ny-ribbon" role="note"><b>Chào năm mới ${year}</b><span></span></div>`); document.querySelector("main").prepend(ribbon);
@@ -173,10 +155,10 @@ function startNewYear(date=newYearDay()){
   const g=cv.getContext("2d"); let W=0,H=0,fall=[],rockets=[],sparks=[],next=0,raf=0,last=0;
   const piece=anyY=>({ x:Math.random()*W, y:anyY?Math.random()*H:-16, s:rnd(4,8), v:rnd(26,60), p:rnd(0,6.3), a:rnd(0,6.3), spin:rnd(-2.2,2.2), c:pickOne(COL) });
   const size=()=>{ const d=Math.min(2,devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=W*d; cv.height=H*d; cv.style.width=W+"px"; cv.style.height=H+"px"; g.setTransform(d,0,0,d,0,0);
-    fall=Array.from({length:Math.round(Math.min(60,Math.max(18,W/24)))},()=>piece(true)); };
+    fall=Array.from({length:Math.round(Math.min(18,Math.max(6,W/70)))},()=>piece(true)); };
   const explode=(x,y,c)=>{ const n=W<600?30:46, sp=rnd(70,150); for(let i=0;i<n;i++){ const a=Math.PI*2*i/n+rnd(-.08,.08), v=sp*rnd(.55,1.05); sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rnd(.9,1.5),age:0,c}); } };
   const draw=dt=>{ g.clearRect(0,0,W,H);
-    next-=dt; if(next<=0){ next=rnd(.7,1.5); rockets.push({x:rnd(W*.08,W*.92),y:H,ty:rnd(H*.12,H*.5),c:pickOne(COL)}); }
+    next-=dt; if(next<=0){ next=rnd(2.8,4.6); rockets.push({x:rnd(W*.08,W*.92),y:H,ty:rnd(H*.12,H*.5),c:pickOne(COL)}); }
     rockets=rockets.filter(r=>{ r.y-=520*dt; g.strokeStyle=r.c; g.lineWidth=2.2; g.beginPath(); g.moveTo(r.x,r.y); g.lineTo(r.x,r.y+16); g.stroke(); if(r.y<=r.ty){ explode(r.x,r.y,r.c); return false; } return true; });
     sparks=sparks.filter(p=>{ p.age+=dt; if(p.age>p.life) return false; p.vy+=70*dt; p.vx*=1-1.5*dt; p.vy*=1-1.5*dt; p.x+=p.vx*dt; p.y+=p.vy*dt;
       g.globalAlpha=1-p.age/p.life; g.strokeStyle=p.c; g.lineWidth=2.4; g.lineCap="round"; g.beginPath(); g.moveTo(p.x,p.y); g.lineTo(p.x-p.vx*.07,p.y-p.vy*.07); g.stroke(); g.globalAlpha=1; return true; });

@@ -32,7 +32,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&text=oomaichua&display=swap" rel="stylesheet">
 <!-- list of photos already converted to WebP (filled in by tools/build-site.mjs in the GitHub Action) -->
 <script>window.IMG_MANIFEST={};</script>
-<link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="style.css?v=20">
 <!-- second look "Góc nhỏ chữa lành" (moss green), switched in the sheet (tab Cai_Dat): remembered so a returning visitor sees it at once -->
 <script>try{if(localStorage.getItem("oomai_theme")==="moss")document.documentElement.dataset.theme="moss"}catch(e){}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Florist","name":"oomaichua","alternateName":"oomaichua · Tiệm hoa nhỏ","description":"Tiệm hoa nhỏ – hoa lụa và hoa khô gói tay, bền đẹp theo năm tháng.","url":"https://tiemhoanho.github.io/oomaichua/","image":"https://tiemhoanho.github.io/oomaichua/og-image.jpg","logo":"https://tiemhoanho.github.io/oomaichua/apple-touch-icon.png","currenciesAccepted":"VND","sameAs":["https://www.instagram.com/oomaichua/","https://www.threads.com/@oomaichua"]}</script>
@@ -87,6 +87,7 @@
       <span class="bname"><b>oomaichua</b><small><span data-look="default">Tiệm hoa nhỏ</span><span data-look="moss">Hoa &amp; len thủ công</span></small></span>
     </a>
     <div class="top-actions">
+      <a class="icon-btn" href="#shop"><svg class="icon"><use href="#i-flower"/></svg>Xem hoa</a>
       <a class="icon-btn" href="#moments"><svg class="icon"><use href="#i-camera"/></svg>Khách nói gì</a>
       <a class="icon-btn" href="#goc-nho"><svg class="icon"><use href="#i-star"/></svg>Góc nhỏ cho bạn</a>
       <button class="icon-btn" data-open-drawer="fav" aria-label="Yêu thích"><svg class="icon"><use href="#i-heart"/></svg><span class="badge" data-fav-count data-zero="true">0</span></button>
@@ -128,9 +129,6 @@
         <a class="btn btn-outline" href="#shop">Xem tất cả mẫu</a>
       </div>
       <div class="feat-stage" id="featStage" aria-roledescription="carousel" aria-label="Mẫu nổi bật">
-        <span class="bubble" style="width:70px;height:70px;left:4%;top:8%"></span>
-        <span class="bubble" style="width:26px;height:26px;left:46%;bottom:22%"></span>
-        <span class="bubble" style="width:150px;height:150px;left:-50px;bottom:-40px;opacity:.35"></span>
         <svg class="leafy" viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M50 95C30 70 25 40 50 5c25 35 20 65 0 90Z"/><path fill="currentColor" opacity=".7" d="M50 95C20 85 5 60 10 30c30 10 42 35 40 65Z"/><path fill="currentColor" opacity=".7" d="M50 95c30-10 45-35 40-65-30 10-42 35-40 65Z"/></svg>
         <div class="feat-track" id="featTrack"></div>
         <div class="feat-ctrl" id="featCtrl" hidden>
@@ -329,7 +327,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- after editing style.css / app.js / seasons.*, raise the v= number by one (v=2 → v=3) in BOTH lines (style.css above, app.js here) so visitors get the new files -->
-<script src="app.js?v=16"></script>
+<script src="app.js?v=17"></script>
 <script src="zodiac.js?v=31"></script>
 </body>
 </html>
