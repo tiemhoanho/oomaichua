@@ -19,6 +19,8 @@
        · Hien_Thi: "Có" để hiện, "Không" để ẩn
        · Cột tuỳ chọn (thêm khi cần, trang tự hiển thị): Ten_Khach | Mau_Hoa | Nhan_Xet
    ===================================================================== */
+/* Tab Cai_Dat (tuỳ chọn) – cột: Cai_Dat | Gia_Tri
+     · Dòng "Giao_Dien_Xanh_Reu": "Bật" → giao diện xanh rêu "Góc nhỏ chữa lành" · "Tắt" hoặc để trống → giao diện hiện tại */
 const API_URL      = "https://script.google.com/macros/s/AKfycbxN342rW5aIqpJJgTUxcqjrlB4zBErvFZwfhq9jKpXSjav83_9J7d8_Q8C66r12C9uy/exec";
 /* Tab banner (tab 3) – cột: Hinh_Anh | Hinh_Anh_Mobile | Nhan | Tieu_De | Mo_Ta | Lien_Ket | Ngay_Le | Tu_Ngay | Den_Ngay | Mau_Chu | Thu_Tu | Hien_Thi
      · Ngay_Le: ngày lễ "14/02" → banner tự hiện 7 ngày trước đến hết ngày lễ (xem HOLIDAY_LEAD_DAYS)
@@ -1258,6 +1260,22 @@ function loadSeason(start){
   document.head.append(css,js);
 }
 
+/* ---------- Second look (moss green), switched from the sheet: tab Cai_Dat, row Giao_Dien_Xanh_Reu ---------- */
+function themeFrom(rows){
+  const row=(rows||[]).find(r=>plain(r.cai_dat).replace(/[^a-z]/g,"")==="giaodienxanhreu");
+  return row&&/^(bat|co|on|true|1|x)$/.test(plain(row.gia_tri).trim())?"moss":"";
+}
+function applyTheme(t){
+  const root=document.documentElement;
+  if(t) root.dataset.theme=t; else delete root.dataset.theme;
+  try{ t?localStorage.setItem("oomai_theme",t):localStorage.removeItem("oomai_theme"); }catch{}
+  // the banner sits inside the opening band of the moss look, and back in its own place otherwise
+  const promo=$("promo"), media=$("healMedia");
+  if(t&&promo.parentNode!==media) media.append(promo);
+  else if(!t&&promo.parentNode===media) $("heal").after(promo);
+}
+applyTheme(document.documentElement.dataset.theme||"");
+
 /* ---------- Init ---------- */
 let shown=null, shownSrc=null;   // the data currently on screen
 /* data.json: a copy of the Apps Script data that GitHub refreshes every hour (.github/workflows/pages.yml).
@@ -1274,6 +1292,7 @@ function showData(d,src){
   // the cart is checked against the sheet only with real sheet data, even when it equals the snapshot on screen
   const products=changed("products")||(src==="sheet"&&shownSrc!=="sheet"), banners=changed("banners"), feedback=changed("feedback"), first=!shown;
   if(changed("faq")) setChatData(d.faq||[]);
+  if(src!=="mock"&&src!=="error") applyTheme(themeFrom(d.settings));
   if(products){
     S.all=d.products.map(toProduct).filter(p=>p.status!=="hidden");
     const dedupe=k=>{ const seen={}; S.all.forEach(p=>{ if(seen[p[k]]) p[k]+=`-${++seen[p[k]]}`; else seen[p[k]]=1; }); };
@@ -1344,7 +1363,7 @@ function setupReveal(){
   const check=()=>{ timer=0; waiting.forEach(sec=>{ const r=sec.getBoundingClientRect(); if(!sec.hidden&&r.top<innerHeight*.94&&r.bottom>0) show(sec); });
     if(!waiting.size){ removeEventListener("scroll",later); removeEventListener("resize",later); } };
   const later=()=>{ if(!timer) timer=setTimeout(check,120); };
-  document.querySelectorAll("main > section:not(#promo)").forEach(sec=>{
+  document.querySelectorAll("main > section:not(#promo,#heal)").forEach(sec=>{
     if(!sec.hidden&&sec.getBoundingClientRect().top<innerHeight*.9) return;   // already on the first screen: no flash
     sec.classList.add("rv"); waiting.add(sec); io?.observe(sec);
   });

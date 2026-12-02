@@ -15,7 +15,9 @@ var TABS = {
   banners:  { name: 'Banner',    columns: ['hinh_anh', 'hinh_anh_mobile', 'nhan', 'tieu_de', 'mo_ta', 'lien_ket', 'ngay_le', 'tu_ngay', 'den_ngay', 'mau_chu', 'thu_tu', 'hien_thi'] },
   // Hỏi đáp: chỉ gửi ra web những dòng đã có câu trả lời và ghi Hien_Thi = "Có" (bản nháp được giữ riêng)
   faq:      { name: 'Hoi_Dap',   columns: ['cau_hoi', 'tra_loi', 'tu_khoa', 'thu_tu', 'hien_thi'],
-              publish: function (item) { return Boolean(item.cau_hoi && item.tra_loi) && plain(item.hien_thi) === 'co'; } }
+              publish: function (item) { return Boolean(item.cau_hoi && item.tra_loi) && plain(item.hien_thi) === 'co'; } },
+  // Cài đặt: dòng Giao_Dien_Xanh_Reu = Bật / Tắt đổi giao diện web (thêm cột khác để ghi chú riêng, không gửi ra web)
+  settings: { name: 'Cai_Dat',   columns: ['cai_dat', 'gia_tri'] }
 };
 var CACHE_SECONDS = 60; // sửa Sheet xong, web cập nhật sau tối đa khoảng 1 phút
 
