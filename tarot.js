@@ -675,6 +675,37 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .tr-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2)}
 .tr-actions .btn{min-height:44px;font-size:.9rem}
 @media (min-width:600px){ .tr-box{padding:var(--space-7) var(--space-6)} .tr-spread{grid-template-columns:repeat(6,minmax(0,1fr));max-width:640px} .tr-name{font-size:1.02rem} }
+/* card fan: the 12 face-down cards open as an arc with a springy entrance; hovering lifts one card and its neighbours make room */
+.tr-spread.fan{--cw:min(58px,14.6vw);--step:10.5deg;--per:6;--ch:calc(var(--cw)*5/3);display:block;position:relative;height:calc(var(--ch)*2.55 + 40px);max-width:none}
+.tr-spread.fan .tr-pick{--j:var(--i);--row:0}
+.tr-spread.fan .tr-pick:nth-child(n+7){--j:calc(var(--i) - 6);--row:1}
+.tr-spread.fan .tr-pick{position:absolute;left:50%;top:calc(14px + var(--row)*(var(--ch) + 30px));width:var(--cw);height:var(--ch);aspect-ratio:auto;margin-left:calc(var(--cw)/-2);transform-origin:50% 300%;
+  transform:rotate(calc((var(--j) - (var(--per) - 1)/2)*var(--step) + var(--push,0deg))) translateY(var(--lift,0px)) scale(var(--s,1));
+  transition:transform .55s cubic-bezier(.3,1.45,.55,1),opacity var(--dur-base),filter .3s;animation:trFanIn .8s cubic-bezier(.3,1.5,.5,1) backwards;animation-delay:calc(var(--i)*45ms)}
+@keyframes trFanIn{from{transform:rotate(0deg) translateY(40px) scale(.9);opacity:0}}
+
+.tr-spread.fan .tr-pick:not(:disabled):hover,.tr-spread.fan .tr-pick:not(:disabled):focus-visible{--lift:-20px;z-index:20;filter:drop-shadow(0 10px 14px rgba(91,62,40,.25))}
+.tr-spread.fan .tr-pick:not(:disabled):hover~.tr-pick{--push:3deg}
+.tr-spread.fan .tr-pick:has(~.tr-pick:not(:disabled):hover){--push:-3deg}
+.tr-spread.fan .tr-pick:nth-child(-n+6):hover~.tr-pick:nth-child(n+7),.tr-spread.fan .tr-pick:nth-child(-n+6):has(~.tr-pick:nth-child(n+7):hover){--push:0deg}
+.tr-spread.fan .tr-pick:disabled{--s:.9;--lift:10px}
+@media (min-width:600px){ .tr-spread.fan{--cw:74px;--step:6deg;--per:12;height:calc(var(--ch) + var(--cw)*1.5 + 24px)} .tr-spread.fan:hover{--step:7.2deg} .tr-spread.fan .tr-pick:nth-child(n){--j:var(--i);--row:0} .tr-spread.fan .tr-pick:nth-child(n):hover~.tr-pick:nth-child(n){--push:3deg} .tr-spread.fan .tr-pick:nth-child(n):has(~.tr-pick:not(:disabled):hover){--push:-3deg} }
+/* Vận mệnh: the three cards lean into a small fan, spring in one by one and straighten when lifted or turned over */
+.fa-box .tr-slot{--t:0deg;--y:0px;--x:0px}
+.fa-box .tr-slot:nth-child(1){--t:-3.5deg;--y:6px}
+.fa-box .tr-slot:nth-child(3){--t:3.5deg;--y:6px}
+.fa-box .tr-slot>.tr-name{margin-top:16px}
+.fa-box .tr-slot:nth-child(2) .fa-card{animation-delay:.12s}.fa-box .tr-slot:nth-child(3) .fa-card{animation-delay:.24s}
+.fa-box .fa-card{transform:translate(var(--x),var(--y)) rotate(var(--t));transition:transform .55s cubic-bezier(.3,1.45,.55,1);animation:faFanIn .8s cubic-bezier(.3,1.5,.5,1) backwards}
+@keyframes faFanIn{from{transform:translateY(46px) rotate(0deg) scale(.9);opacity:0}}
+.fa-box .fa-card:not(.open):hover .tr-flip{transform:none}
+.fa-box .fa-card:not(.open):hover,.fa-box .fa-card:not(.open):focus-visible{--y:-8px;--t:0deg;z-index:2}
+.fa-box .tr-slots:has(.tr-slot:nth-child(2) .fa-card:not(.open):hover) .tr-slot:nth-child(1){--x:-8px;--t:-5.5deg}
+.fa-box .tr-slots:has(.tr-slot:nth-child(2) .fa-card:not(.open):hover) .tr-slot:nth-child(3){--x:8px;--t:5.5deg}
+.fa-box .tr-slots:has(.tr-slot:nth-child(1) .fa-card:not(.open):hover) .tr-slot:nth-child(n+2){--x:8px}
+.fa-box .tr-slots:has(.tr-slot:nth-child(3) .fa-card:not(.open):hover) .tr-slot:nth-child(-n+2){--x:-8px}
+.fa-box .fa-card.open{--t:0deg;--y:0px}
+@media (prefers-reduced-motion:reduce){ .tr-spread.fan .tr-pick,.fa-box .fa-card{animation:none;transition:none} }
 @media (prefers-reduced-motion:reduce){ .tr-flip,.tr-pick{transition:none} .tr-deck.shuffling span{animation:none} }
 </style>`);
 
@@ -766,7 +797,7 @@ function shuffle(){
 }
 function spread(){
   $("trStage").innerHTML=`<p class="tr-hint" id="trHint">Hít một hơi thật sâu, nghĩ về điều bạn đang hỏi, rồi chọn 3 lá<small>Đã chọn <span id="trCount">0</span> / 3</small></p>
-    <div class="tr-spread" role="group" aria-label="12 lá bài úp">${T.spread.map((_,i)=>`<button type="button" class="tr-pick" data-tr-pick="${i}" aria-label="Lá bài úp số ${i+1}">${back()}</button>`).join("")}</div>
+    <div class="tr-spread fan" role="group" aria-label="12 lá bài úp" style="--n:${T.spread.length}">${T.spread.map((_,i)=>`<button type="button" class="tr-pick" data-tr-pick="${i}" aria-label="Lá bài úp số ${i+1}" style="--i:${i}">${back()}</button>`).join("")}</div>
     <div class="tr-slots">${POS.map(([p,d],i)=>`<div class="tr-slot"><b>${p}</b><div class="tr-card empty" id="trSlot${i}"></div><div class="tr-name" id="trName${i}"><small>${d}</small></div></div>`).join("")}</div>`;
 }
 function pick(i){
