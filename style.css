@@ -39,10 +39,15 @@
   --color-card-ink:#ffe9d6;   /* pattern on the back of the game cards */
   --tint-gold:#f6e7c8;   /* Góc nhỏ tabs: Thông điệp */
   --tint-gold-ink:#9a4f33;
-  --tint-rose:#f7dbe2;   /* Góc nhỏ tabs: Tarot */
-  --tint-rose-ink:#b24d68;
-  --tint-lavender:#e4e3f4;   /* Góc nhỏ tabs: Vận mệnh */
-  --tint-lavender-ink:#5b4b8a;
+  --tint-rose:#f6e3df;   /* Góc nhỏ tabs: Tarot */
+  --tint-rose-ink:#a5524a;
+  --tint-sage:#e3e6cf;   /* Góc nhỏ tabs: Vận mệnh */
+  --tint-sage-ink:#5c6b34;
+  /* Góc nhỏ panels and the back of the Tarot cards – built from the colours above, so the moss look follows */
+  --panel-tarot:linear-gradient(140deg,var(--color-sand-soft),var(--color-blush-soft));
+  --panel-fate:linear-gradient(150deg,var(--color-olive-soft),var(--color-sand-soft));
+  --card-back:linear-gradient(160deg,#7f3f27,#4a2418);
+  --card-empty:rgba(154,79,51,.35);
   --gradient-brand:linear-gradient(100deg,#8a3f27 0%,#b4485f 55%,#9a4f33 100%);   /* shop name in the header (seasons swap it) */
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -595,7 +600,7 @@ footer b{font-family:var(--font-brand);font-size:2rem;color:var(--color-primary)
 .ct-lab{font-size:.8rem;font-weight:600;color:var(--color-muted-fg);transition:color var(--dur-base)}
 #tabZodiac .ct-ico,.ct-z{background:var(--tint-gold);color:var(--tint-gold-ink)}
 #tabTarot .ct-ico,.ct-t{background:var(--tint-rose);color:var(--tint-rose-ink)}
-#tabFate .ct-ico,.ct-f{background:var(--tint-lavender);color:var(--tint-lavender-ink)}
+#tabFate .ct-ico,.ct-f{background:var(--tint-sage);color:var(--tint-sage-ink)}
 .ct-g{display:inline-grid;place-items:center;width:1.45em;height:1.45em;border-radius:50%;font-size:.9em;line-height:1;vertical-align:-.15em}
 .corner-tabs button:hover .ct-ico{transform:translateY(-2px)}
 .corner-tabs button[aria-selected="true"] .ct-ico{border-color:var(--color-fg);transform:scale(1.08);box-shadow:0 8px 18px rgba(91,62,40,.2)}
@@ -701,6 +706,9 @@ footer b{font-family:var(--font-brand);font-size:2rem;color:var(--color-primary)
   --color-blush:#f1c9bc;--color-blush-soft:#fbe9e2;--color-fg:#232d27;--color-muted-fg:#5d6a61;--color-border:#e2dacb;--color-ring:#2f4a3c;
   --gradient-brand:linear-gradient(100deg,#2f4a3c 0%,#a8604f 55%,#d0905f 100%);
   --band:radial-gradient(55% 90% at 100% 0%,rgba(242,184,156,.24),transparent 70%),radial-gradient(45% 80% at 0% 100%,rgba(110,170,140,.22),transparent 70%),linear-gradient(160deg,#122820 0%,#1d3a2f 55%,#2a4639 100%);
+  --tint-gold:#efe6cf;--tint-gold-ink:#6a5a2a;--tint-rose:#fbe9e2;--tint-rose-ink:#a8604f;--tint-sage:#dde7dc;--tint-sage-ink:#2f4a3c;
+  --panel-tarot:linear-gradient(140deg,#f1ebdc,#fbe9e2);--panel-fate:linear-gradient(150deg,#e4ece2,#f3eddf);
+  --card-back:linear-gradient(160deg,#2f4a3c,#14281f);--card-empty:rgba(47,74,60,.35);
   --band-ink:#f5efe2;--band-soft:rgba(245,239,226,.74);--band-accent:#f2b89c;--band-btn-ink:#14281f;--band-star:rgba(245,235,210,.75)}
 :root[data-theme="moss"] .brand b{background-image:var(--gradient-brand)}
 :root[data-theme="moss"] body{overflow-x:clip}
