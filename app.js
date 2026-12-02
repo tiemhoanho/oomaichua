@@ -822,7 +822,7 @@ function plMeasure(){
   PL.w=Math.round(phone?PL.W*.46:Math.min(256,PL.D*.72));
   PL.side=phone?.84:.93;                                          // the two neighbours a little smaller
   st.style.setProperty("--w",`${PL.w}px`);
-  PL.S=Math.max(8,Math.min(24,PL.W*.02));                         // the line sags only a little in the middle
+  PL.S=Math.max(22,Math.min(58,PL.W*.05));                        // how far the middle of the line sags
   const svg=st.querySelector(".pl-rope"), [c1,c2]=svg.querySelectorAll("circle");
   svg.setAttribute("viewBox",`0 0 ${PL.W} ${PL.y0+PL.S*2}`); svg.style.height=`${PL.y0+PL.S*2}px`;
   svg.querySelector("path").setAttribute("d",`M 0 ${PL.y0} Q ${PL.W/2} ${PL.y0+PL.S*2} ${PL.W} ${PL.y0}`);
@@ -846,7 +846,7 @@ function plLayout(){
   if(cur!==PL.cur){ PL.cur=cur; const x=M.list[cur];
     [...items].forEach((el,i)=>{ el.classList.toggle("is-active",i===cur); el.querySelector("button").tabIndex=i===cur?0:-1; el.setAttribute("aria-hidden",Math.abs(i-cur)>1?"true":"false"); });
     $("plTitle").textContent=x.flower?`Mẫu ${x.flower}`:(x.own?"Ảnh khách gửi tiệm":"");
-    $("plDesc").textContent=[x.name, x.own?"ảnh khách gửi":"bó hoa khách đã mua"].filter(Boolean).join(" · ");
+    $("plDesc").textContent=x.name||"";
     $("plCount").innerHTML=`${String(cur+1).padStart(2,"0")} <small>/ ${String(n).padStart(2,"0")}</small>`;
     $("plPrev").disabled=cur===0; $("plNext").disabled=cur===n-1;
   }
