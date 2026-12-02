@@ -379,7 +379,7 @@ function goBanner(i){
   B.idx=(i+slides.length)%slides.length;
   slides.forEach((s,k)=>{ const on=k===B.idx; s.classList.toggle("on",on); s.setAttribute("aria-hidden",!on); on?s.removeAttribute("tabindex"):s.setAttribute("tabindex","-1"); });
   $("bnDots").querySelectorAll("button").forEach((b,k)=>b.setAttribute("aria-current",k===B.idx));
-  $("bnView").classList.toggle("dark",B.list[B.idx].tone==="dark");
+  $("bnView").classList.toggle("dark",B.list[B.idx].tone!=="light");   // "Không" = text already in the picture (light background) → dark dots
   $("bnView").classList.toggle("prod",!!B.list[B.idx].product);
 }
 function startBanner(){ stopBanner(); if(reduceMotion||B.list.length<2||document.hidden) return; B.timer=setInterval(()=>goBanner(B.idx+1),BANNER_SECONDS*1000); }

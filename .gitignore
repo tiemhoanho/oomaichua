@@ -12,6 +12,9 @@
 !favicon-32.png
 !apple-touch-icon.png
 !og-image.jpg
+# banner oomaichua (dan link vao tab Banner cua sheet)
+!brand-desktop.jpg
+!brand-mobile.jpg
 # file xac minh Google Search Console (khong duoc xoa)
 !google628d4139c3fe4307.html
 # ma Apps Script (ban luu) va GitHub Action dang trang
