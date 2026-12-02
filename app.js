@@ -24,7 +24,7 @@
 const API_URL      = "https://script.google.com/macros/s/AKfycbxN342rW5aIqpJJgTUxcqjrlB4zBErvFZwfhq9jKpXSjav83_9J7d8_Q8C66r12C9uy/exec";
 /* Tab banner (tab 3) – cột: Hinh_Anh | Hinh_Anh_Mobile | Nhan | Tieu_De | Mo_Ta | Lien_Ket | Ngay_Le | Tu_Ngay | Den_Ngay | Mau_Chu | Thu_Tu | Hien_Thi
      · Ngay_Le: ngày lễ "14/02" → banner tự hiện 7 ngày trước đến hết ngày lễ (xem HOLIDAY_LEAD_DAYS)
-     · Hinh_Anh: ảnh ngang (gợi ý 2100×800) · Hinh_Anh_Mobile (tuỳ chọn): ảnh dọc cho điện thoại (gợi ý 1080×1350)
+     · Hinh_Anh: ảnh ngang (gợi ý 2400×750, khung máy tính 16:5) · Hinh_Anh_Mobile (tuỳ chọn): ảnh vuông cho điện thoại (gợi ý 1080×1080)
      · Nhan: chữ nhỏ phía trên, vd "Ưu đãi 8/3" · Tieu_De, Mo_Ta: nội dung chính
      · Lien_Ket: tên mẫu hoa → mở mẫu đó · tên danh mục → lọc danh mục · hoặc link https://… · để trống → tới danh sách hoa
      · Tu_Ngay / Den_Ngay: "14/02" (lặp lại mỗi năm) hoặc "14/02/2027" (một lần). Để trống = luôn hiện.

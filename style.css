@@ -145,9 +145,9 @@ section[id],main[id]{scroll-margin-top:96px}
 
 /* ---------- Featured ---------- */
 /* Promo banners: image slider driven by the "Banner" tab (falls back to featured products) */
-.promo{padding-top:var(--space-4);padding-bottom:var(--space-7)}
-.bn-view{position:relative;display:grid;aspect-ratio:4/5;   /* space kept before the banners load, so nothing below jumps */border-radius:var(--radius-l);overflow:hidden;background:var(--color-sand-soft);box-shadow:var(--shadow-soft);touch-action:pan-y}
-.bn-slide{grid-area:1/1;position:relative;display:block;aspect-ratio:4/5;opacity:0;visibility:hidden;transition:opacity var(--dur-slow) var(--ease-out),visibility var(--dur-slow);text-decoration:none;color:var(--color-white)}
+.promo{padding-top:var(--space-4);padding-bottom:var(--space-6)}
+.bn-view{position:relative;display:grid;aspect-ratio:1/1;   /* space kept before the banners load, so nothing below jumps */border-radius:var(--radius-l);overflow:hidden;background:var(--color-sand-soft);box-shadow:var(--shadow-soft);touch-action:pan-y}
+.bn-slide{grid-area:1/1;position:relative;display:block;aspect-ratio:1/1;opacity:0;visibility:hidden;transition:opacity var(--dur-slow) var(--ease-out),visibility var(--dur-slow);text-decoration:none;color:var(--color-white)}
 .bn-slide.on{opacity:1;visibility:visible}
 .bn-slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 6s linear}
 .bn-slide.on img{transform:scale(1.04)}
@@ -463,7 +463,7 @@ footer b{font-family:var(--font-brand);font-size:2rem;color:var(--color-primary)
   .lb-stage{padding:0 72px}
   .lb-prev{left:var(--space-4)}.lb-next{right:var(--space-4)}
   .grid{--cols:3;--gx:var(--space-4);row-gap:var(--space-6)}
-  .bn-slide,.bn-view{aspect-ratio:16/9}
+  .bn-slide,.bn-view{aspect-ratio:2/1}
   .bn-text{padding:var(--space-6) var(--space-6) 64px}
   /* fallback product banners: split layout so portrait bouquet photos aren't over-cropped */
   .bn-slide.is-product{background:var(--color-blush-soft);color:var(--color-fg)}
@@ -494,7 +494,7 @@ footer b{font-family:var(--font-brand);font-size:2rem;color:var(--color-primary)
   .toolbar{grid-template-columns:minmax(260px,360px) minmax(0,1fr)}
   .grid{--cols:4}
   .masonry{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .bn-slide,.bn-view{aspect-ratio:21/8}
+  .bn-slide,.bn-view{aspect-ratio:16/5}
   .feat-track:empty{min-height:clamp(524px,calc(44vw + 44px),629px)}
   .bn-slide::after{background:linear-gradient(90deg,rgba(43,32,26,.74) 0%,rgba(43,32,26,.35) 42%,transparent 68%)}
   .bn-slide.tone-dark::after{background:linear-gradient(90deg,rgba(255,250,242,.94) 0%,rgba(255,250,242,.6) 42%,transparent 68%)}

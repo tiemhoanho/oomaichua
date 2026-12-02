@@ -33,6 +33,7 @@
 /* 2. snow */
 .noel-snow{position:fixed;inset:0;z-index:34;pointer-events:none;display:none}
 html.season-noel .noel-snow{display:block}
+.noel-bnsnow{position:absolute;inset:0;z-index:2;pointer-events:none}
 /* 3. string lights under the header */
 .noel-baubles{position:absolute;left:0;right:0;top:calc(100% - 3px);pointer-events:none;overflow:hidden;display:none}
 html.season-noel .noel-baubles{display:block}
