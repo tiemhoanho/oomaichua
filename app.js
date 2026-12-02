@@ -800,86 +800,109 @@ function renderMoments(){
         </button></div></div>`; }).join("");
   $("plTrack").querySelectorAll("img[data-mi]").forEach(img=>{ const x=M.list[+img.dataset.mi], w=fitW(smallScreen.matches?240:260);
     if(x.own) setImg(img,x.m,w); else cover(img,x.p,0,w); });
-  PL.pos=PL.target=Math.min(PL.target,M.list.length-1); PL.cur=-1;
+  if(!PL.ready){ PL.ready=true; PL.pos=PL.to=Math.min(1,M.list.length-1); }   // first view: photos 1 2 3, the 2nd in the middle
+  PL.pos=PL.to=Math.min(Math.round(PL.to),M.list.length-1); PL.cur=-1; PL.ang=M.list.map(()=>0); PL.angV=M.list.map(()=>0);
   plMeasure(); plLayout(); loadNoteFont();
 }
-/* ---- one line tied at both ends of the content column, sagging in the middle; the polaroids slide along it ----
-   the peg of each polaroid sits ON the curve, the photo leans with the slope of the line there,
-   swings behind when the line moves and settles with a spring; drag / swipe, arrows or the buttons move it */
-const PL={ pos:0, target:0, vel:0, swing:0, swingVel:0, raf:0, drag:null, cur:-1, W:0, D:0, w:0, S:0, y0:12 };
+/* ---- one line tied at both ends of the content column, sagging in the middle; three polaroids hang on it ----
+   - the pegs are clipped ON the line, the photo hangs just under it and leans a little with its slope
+   - a step glides in ~0.75s (slow – fast – slow); every photo is a small pendulum: it trails behind the movement,
+     swings back past the middle and settles (each a bit differently, like real paper)
+   - only the current one and its two neighbours are shown: the others slide off the ends of the line and are gone */
+const PL={ pos:0, to:0, from:0, t0:0, dur:0, ease:null, raf:0, last:0, lastPos:0, drag:null, cur:-1, ready:false,
+           ang:[], angV:[], W:0, D:0, w:0, S:0, y0:14, side:.9, PEG:16 };
 const ropeY=x=>PL.y0+4*PL.S*(x/PL.W)*(1-x/PL.W);
 const ropeDeg=x=>Math.atan(4*PL.S/PL.W*(1-2*x/PL.W))*180/Math.PI;
+const easeInOut=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2, easeOut=t=>1-Math.pow(1-t,3);
 function plMeasure(){
   const st=$("plStage"), items=$("plTrack").children; if(!items.length) return;
-  PL.W=st.clientWidth; PL.w=items[0].offsetWidth;
-  PL.D=PL.w+Math.max(18,Math.min(44,PL.W*.03));                 // distance between two pegs
-  PL.S=Math.max(26,Math.min(64,PL.W*.055));                       // how far the middle of the line sags
+  PL.W=st.clientWidth;
+  const phone=PL.W<600;
+  PL.D=phone?PL.W*.35:PL.W/3;                                     // three across the line
+  PL.w=Math.round(phone?PL.W*.46:Math.min(256,PL.D*.72));
+  PL.side=phone?.84:.93;                                          // the two neighbours a little smaller
+  st.style.setProperty("--w",`${PL.w}px`);
+  PL.S=Math.max(22,Math.min(58,PL.W*.05));                        // how far the middle of the line sags
   const svg=st.querySelector(".pl-rope"), [c1,c2]=svg.querySelectorAll("circle");
   svg.setAttribute("viewBox",`0 0 ${PL.W} ${PL.y0+PL.S*2}`); svg.style.height=`${PL.y0+PL.S*2}px`;
   svg.querySelector("path").setAttribute("d",`M 0 ${PL.y0} Q ${PL.W/2} ${PL.y0+PL.S*2} ${PL.W} ${PL.y0}`);
   c1.setAttribute("cx",0); c1.setAttribute("cy",PL.y0); c2.setAttribute("cx",PL.W); c2.setAttribute("cy",PL.y0);
   const h=Math.max(...[...items].map(el=>el.offsetHeight));
-  st.style.height=`${PL.y0+PL.S+h+26}px`;
+  st.style.height=`${Math.ceil(PL.y0+PL.S-PL.PEG+h+34)}px`;
 }
 function plLayout(){
   const items=$("plTrack").children, n=items.length; if(!n||!PL.W) return;
-  const edge=PL.w*.42;                                              // a polaroid fades out as its peg leaves the line
   [...items].forEach((el,i)=>{
-    const x=PL.W/2+(i-PL.pos)*PL.D, cx=Math.max(0,Math.min(PL.W,x)), y=ropeY(cx);
-    const near=Math.max(0,1-Math.abs(i-PL.pos));                   // 1 = the current one
-    const out=Math.max(0,edge-x,x-(PL.W-edge)), o=Math.max(0,1-out/(PL.w*.55));
-    const rot=ropeDeg(cx)*.6+PL_TILTS[i%PL_TILTS.length]*(1-near)*.8+PL.swing*(1+(i%3)*.2);
-    el.style.transform=`translate3d(${(x-PL.w/2).toFixed(1)}px,${(y-16).toFixed(1)}px,0) rotate(${rot.toFixed(2)}deg) scale(${(.93+.07*near).toFixed(3)})`;
-    el.style.opacity=o.toFixed(3); el.style.zIndex=String(Math.round(near*10));
-    el.style.visibility=o<.02?"hidden":"";
+    const d=i-PL.pos, ad=Math.abs(d);
+    if(ad>=1.5){ if(el.style.visibility!=="hidden"){ el.style.visibility="hidden"; el.style.opacity="0"; } return; }
+    const x=PL.W/2+d*PL.D, cx=Math.max(0,Math.min(PL.W,x)), y=ropeY(cx);
+    const o=ad<=1?1:Math.max(0,(1.5-ad)*2);                         // gone by the time it reaches the end of the line
+    const sc=PL.side+(1-PL.side)*Math.max(0,1-ad);
+    const rot=ropeDeg(cx)*.55+PL_TILTS[i%PL_TILTS.length]*.45*Math.min(1,ad)+(PL.ang[i]||0);
+    el.style.visibility="visible"; el.style.opacity=o.toFixed(3); el.style.zIndex=String(10-Math.round(ad*4));
+    el.style.transform=`translate3d(${(x-PL.w/2).toFixed(2)}px,${(y-PL.PEG).toFixed(2)}px,0) rotate(${rot.toFixed(3)}deg) scale(${sc.toFixed(4)})`;
   });
   const cur=Math.max(0,Math.min(n-1,Math.round(PL.pos)));
   if(cur!==PL.cur){ PL.cur=cur; const x=M.list[cur];
-    [...items].forEach((el,i)=>{ el.classList.toggle("is-active",i===cur); const b=el.querySelector("button"); b.tabIndex=i===cur?0:-1; el.setAttribute("aria-hidden",i===cur?"false":"true"); });
+    [...items].forEach((el,i)=>{ el.classList.toggle("is-active",i===cur); el.querySelector("button").tabIndex=i===cur?0:-1; el.setAttribute("aria-hidden",Math.abs(i-cur)>1?"true":"false"); });
     $("plTitle").textContent=x.flower?`Mẫu ${x.flower}`:(x.own?"Ảnh khách gửi tiệm":"");
     $("plDesc").textContent=[x.name, x.own?"ảnh khách gửi":"bó hoa khách đã mua"].filter(Boolean).join(" · ");
     $("plCount").innerHTML=`${String(cur+1).padStart(2,"0")} <small>/ ${String(n).padStart(2,"0")}</small>`;
     $("plPrev").disabled=cur===0; $("plNext").disabled=cur===n-1;
   }
 }
-function plTick(){
-  if(!PL.drag){ PL.vel+=(PL.target-PL.pos)*.075; PL.vel*=.74; PL.pos+=PL.vel; }
-  // the photos lag behind the movement, then swing back and settle
-  const want=reduceMotion?0:Math.max(-14,Math.min(14,-PL.vel*PL.D*.09));
-  PL.swingVel+=(want-PL.swing)*.16; PL.swingVel*=.8; PL.swing+=PL.swingVel;
+function plTick(now){
+  const dt=Math.min(.05,Math.max(.001,(now-(PL.last||now))/1000))||1/60; PL.last=now;
+  if(!PL.drag&&PL.ease){ const t=Math.min(1,(now-PL.t0)/PL.dur); PL.pos=PL.from+(PL.to-PL.from)*PL.ease(t); if(t>=1) PL.ease=null; }
+  const v=(PL.pos-PL.lastPos)*PL.D/dt; PL.lastPos=PL.pos;         // speed of the line, px per second
+  // pendulums: pulled toward "trailing behind the movement", springing back when the line stops
+  const want=Math.max(-7,Math.min(7,-v*.0105));
+  let moving=false;
+  for(let i=0;i<PL.ang.length;i++){
+    const k=1+((i*7)%5-2)*.07, w=8.2*k;                            // each photo swings a little differently
+    PL.angV[i]+=(w*w*(want*k-PL.ang[i])-2*.32*w*PL.angV[i])*dt; PL.ang[i]+=PL.angV[i]*dt;
+    if(Math.abs(PL.ang[i])>.015||Math.abs(PL.angV[i])>.05) moving=true;
+  }
   plLayout();
-  const busy=PL.drag||Math.abs(PL.target-PL.pos)>.0005||Math.abs(PL.vel)>.0005||Math.abs(PL.swing)>.02||Math.abs(PL.swingVel)>.02;
-  if(!busy){ PL.pos=PL.target; PL.vel=PL.swing=PL.swingVel=0; plLayout(); }
+  const busy=PL.drag||PL.ease||moving;
+  if(!busy){ PL.ang.fill(0); PL.angV.fill(0); plLayout(); }
   PL.raf=busy?requestAnimationFrame(plTick):0;
 }
-function plGoTo(i){
-  const n=$("plTrack").children.length; PL.target=Math.max(0,Math.min(n-1,i));
-  if(reduceMotion){ PL.pos=PL.target; PL.vel=0; plLayout(); return; }
-  if(!PL.raf) PL.raf=requestAnimationFrame(plTick);
+function plRun(){ if(!PL.raf){ PL.last=0; PL.lastPos=PL.pos; PL.raf=requestAnimationFrame(plTick); } }
+function plGoTo(i,soft){
+  const n=$("plTrack").children.length, to=Math.max(0,Math.min(n-1,i));
+  if(reduceMotion){ PL.pos=PL.to=to; plLayout(); return; }
+  const gliding=!!PL.ease;
+  PL.from=PL.pos; PL.to=to; PL.t0=performance.now();
+  PL.dur=Math.min(1200,520+260*Math.abs(to-PL.pos));
+  PL.ease=(soft||gliding)?easeOut:easeInOut;                       // already moving: keep going, only slow down
+  plRun();
 }
-$("plPrev").addEventListener("click",()=>plGoTo(Math.round(PL.target)-1));
-$("plNext").addEventListener("click",()=>plGoTo(Math.round(PL.target)+1));
+$("plPrev").addEventListener("click",()=>plGoTo(Math.round(PL.to)-1));
+$("plNext").addEventListener("click",()=>plGoTo(Math.round(PL.to)+1));
 $("plStage").addEventListener("keydown",e=>{
-  const k={ArrowLeft:-1,ArrowRight:1}[e.key]; if(!k) return; e.preventDefault(); plGoTo(Math.round(PL.target)+k);
+  const k={ArrowLeft:-1,ArrowRight:1}[e.key]; if(!k) return; e.preventDefault(); plGoTo(Math.round(PL.to)+k);
 });
 /* drag with the mouse / swipe with a finger (vertical swipes still scroll the page) */
 $("plStage").addEventListener("pointerdown",e=>{
   if(e.button!==0||!M.list.length) return;
-  PL.drag={ x:e.clientX, y:e.clientY, pos:PL.pos, lastX:e.clientX, lastT:performance.now(), v:0, moved:false, id:e.pointerId };
+  PL.drag={ x:e.clientX, y:e.clientY, pos:PL.pos, lastX:e.clientX, lastT:performance.now(), v:0, moved:false, id:e.pointerId, pending:true };
 });
 $("plStage").addEventListener("pointermove",e=>{
   const d=PL.drag; if(!d||e.pointerId!==d.id) return;
   const dx=e.clientX-d.x;
-  if(!d.moved){ if(Math.abs(dx)<6) return; if(Math.abs(e.clientY-d.y)>Math.abs(dx)){ PL.drag=null; return; } d.moved=true; $("plStage").setPointerCapture(e.pointerId); $("plStage").classList.add("dragging"); }
+  if(!d.moved){ if(Math.abs(dx)<6) return; if(Math.abs(e.clientY-d.y)>Math.abs(dx)){ PL.drag=null; return; }
+    d.moved=true; PL.ease=null; d.pos=PL.pos+(dx/PL.D); $("plStage").setPointerCapture(e.pointerId); $("plStage").classList.add("dragging"); }
   const n=$("plTrack").children.length, now=performance.now();
-  let p=d.pos-dx/PL.D; if(p<0) p*=.35; if(p>n-1) p=n-1+(p-(n-1))*.35;  // a little give past the ends
-  PL.vel=p-PL.pos; PL.pos=p;
-  d.v=(e.clientX-d.lastX)/Math.max(8,now-d.lastT); d.lastX=e.clientX; d.lastT=now;
-  if(!PL.raf) PL.raf=requestAnimationFrame(plTick);
+  let p=d.pos-dx/PL.D; if(p<0) p*=.3; if(p>n-1) p=n-1+(p-(n-1))*.3;    // a little give past the ends
+  PL.pos=p; d.v=d.v*.6+.4*(e.clientX-d.lastX)/Math.max(8,now-d.lastT); d.lastX=e.clientX; d.lastT=now;
+  plRun();
 });
 const plDrop=e=>{
   const d=PL.drag; if(!d||e.pointerId!==d.id) return; PL.drag=null; $("plStage").classList.remove("dragging");
-  if(d.moved){ PL.justDragged=true; setTimeout(()=>PL.justDragged=false,0); plGoTo(Math.round(PL.pos-d.v*6)); }
+  if(d.moved){ PL.justDragged=true; setTimeout(()=>PL.justDragged=false,0);
+    const aim=PL.pos-d.v*180/PL.D;          // a quick flick goes on to the next one
+    plGoTo(Math.round(Math.max(Math.floor(PL.pos),Math.min(Math.ceil(PL.pos),aim))),true); }
 };
 $("plStage").addEventListener("pointerup",plDrop);
 $("plStage").addEventListener("pointercancel",plDrop);
