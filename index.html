@@ -32,7 +32,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&text=oomaichua&display=swap" rel="stylesheet">
 <!-- list of photos already converted to WebP (filled in by tools/build-site.mjs in the GitHub Action) -->
 <script>window.IMG_MANIFEST={};window.IMG_EXT={};</script>
-<link rel="stylesheet" href="style.css?v=32">
+<link rel="stylesheet" href="style.css?v=33">
 <!-- second look "Góc nhỏ chữa lành" (moss green), switched in the sheet (tab Cai_Dat): remembered so a returning visitor sees it at once -->
 <script>try{if(localStorage.getItem("oomai_theme")==="moss")document.documentElement.dataset.theme="moss"}catch(e){}</script>
 <!-- opening animation: once per visit, only on the home page (not when a bouquet link is opened), never with reduced motion; app.js plays it -->
@@ -168,13 +168,20 @@
       <div><p class="sec-kicker">Khách nói gì</p><h2 id="momentsTitle">Khoảnh khắc từ khách hàng</h2></div>
       <span class="count-pill" id="momentsCount"></span>
     </div>
-    <div class="pl-scroller" id="plScroller" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Ảnh và lời nhắn của khách">
-      <div class="pl-track" id="plTrack"><svg class="pl-rope" aria-hidden="true"><path/></svg></div>
-    </div>
-    <div class="pl-ctrl" id="plCtrl">
-      <button type="button" class="arrow" id="plPrev" aria-label="Ảnh trước"><svg class="icon"><use href="#i-left"/></svg></button>
-      <span class="pl-count" id="plCount" aria-live="polite"></span>
-      <button type="button" class="arrow" id="plNext" aria-label="Ảnh sau"><svg class="icon"><use href="#i-right"/></svg></button>
+    <div class="wrap">
+      <!-- one line, tied at both ends of the content column; the polaroids slide along it (app.js plLayout) -->
+      <div class="pl-stage" id="plStage" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Ảnh và lời nhắn của khách – dùng phím mũi tên để chuyển">
+        <svg class="pl-rope" aria-hidden="true"><path/><circle r="3.2"/><circle r="3.2"/></svg>
+        <div id="plTrack"></div>
+      </div>
+      <div class="pl-foot">
+        <p class="pl-info" id="plInfo" aria-live="polite"><b id="plTitle"></b><small id="plDesc"></small></p>
+        <div class="pl-ctrl" id="plCtrl">
+          <span class="pl-count" id="plCount"></span>
+          <button type="button" class="arrow" id="plPrev" aria-label="Ảnh trước"><svg class="icon"><use href="#i-left"/></svg></button>
+          <button type="button" class="arrow" id="plNext" aria-label="Ảnh sau"><svg class="icon"><use href="#i-right"/></svg></button>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -323,7 +330,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- after editing style.css / app.js / seasons.*, raise the v= number by one (v=2 → v=3) in BOTH lines (style.css above, app.js here) so visitors get the new files -->
-<script src="app.js?v=27"></script>
+<script src="app.js?v=28"></script>
 <script src="zodiac.js?v=34"></script>
 </body>
 </html>

@@ -786,73 +786,113 @@ function productFor(flower){
   return S.all.find(p=>plain(p.full)===f||plain(p.name)===f)||S.all.find(p=>plain(p.full).includes(f)||f.includes(plain(p.name)))||null;
 }
 function momentAlt(x,i){ return [x.own?`Ảnh khách gửi tiệm ${i+1}`:`Bó hoa khách đã mua`, x.name&&`của ${x.name}`, x.flower&&`– mẫu ${x.flower}`].filter(Boolean).join(" "); }
-const PL_TILTS=[-3,2.4,-1.6,3.2,-2.4,1.8,-2.8,2];
+const PL_TILTS=[-2.6,2.2,-1.4,2.8,-2.2,1.6,-2.8,2];
 function renderMoments(){
   const sec=$("moments"); sec.hidden=!M.list.length; if(!M.list.length) return;
   $("momentsCount").innerHTML=`${icon("camera")}${M.list.length} khoảnh khắc`;
   $("momentsCount").querySelector(".icon").style.cssText="width:16px;height:16px";
-  const html=M.list.map((x,i)=>{ const note=[x.name, x.flower&&`mẫu ${x.flower}`].filter(Boolean).join(" · ")||(x.own?"khách gửi tiệm":"");
-    return `<div class="pl-item" data-pl="${i}" style="--tilt:${PL_TILTS[i%PL_TILTS.length]}deg;--k:${i};--amp:${1+(i%3)*.25}">
+  $("plTrack").innerHTML=M.list.map((x,i)=>{ const note=[x.name, x.flower&&`mẫu ${x.flower}`].filter(Boolean).join(" · ")||(x.own?"khách gửi tiệm":"");
+    return `<div class="pl-item" data-pl="${i}" style="--k:${i}">
       <div class="pl-hang"><span class="pl-peg" aria-hidden="true"></span>
         <button type="button" class="pl-photo" data-moment="${i}" aria-label="${esc([x.comment&&`“${x.comment}”`, note].filter(Boolean).join(", ")||momentAlt(x,i))}. Bấm để xem ${x.m?"ảnh khách gửi":"ảnh lớn"}">
           <span class="pl-pic"><img alt="${esc(momentAlt(x,i))}" loading="lazy" draggable="false" data-mi="${i}"></span>
           ${x.comment?`<span class="pl-cap">“${esc(x.comment)}”</span>`:""}
-          ${note?`<span class="pl-note">${esc(note)}</span>`:""}
         </button></div></div>`; }).join("");
-  $("plTrack").querySelectorAll(".pl-item").forEach(el=>el.remove());
-  $("plTrack").insertAdjacentHTML("beforeend",html);
-  $("plTrack").querySelectorAll("img[data-mi]").forEach(img=>{ const x=M.list[+img.dataset.mi];
-    if(x.own) setImg(img,x.m,fitW(smallScreen.matches?240:280)); else cover(img,x.p,0,fitW(smallScreen.matches?240:280)); });
-  drawRope(); plScrolled(); loadNoteFont();
+  $("plTrack").querySelectorAll("img[data-mi]").forEach(img=>{ const x=M.list[+img.dataset.mi], w=fitW(smallScreen.matches?240:260);
+    if(x.own) setImg(img,x.m,w); else cover(img,x.p,0,w); });
+  PL.pos=PL.target=Math.min(PL.target,M.list.length-1); PL.cur=-1;
+  plMeasure(); plLayout(); loadNoteFont();
 }
-/* the line: through every peg, sagging between them */
-function drawRope(){
-  const t=$("plTrack"), pegs=[...t.querySelectorAll(".pl-item")].map(el=>el.offsetLeft+el.offsetWidth/2); if(!pegs.length) return;
-  const W=t.scrollWidth, Y=34, gap=pegs.length>1?pegs[1]-pegs[0]:300, sag=Math.min(26,gap*.08);
-  let d=`M 0 ${Y-10} Q ${pegs[0]/2} ${Y+sag*.6} ${pegs[0]} ${Y}`;
-  for(let i=1;i<pegs.length;i++) d+=` Q ${(pegs[i-1]+pegs[i])/2} ${Y+sag} ${pegs[i]} ${Y}`;
-  d+=` Q ${(pegs.at(-1)+W)/2} ${Y+sag*.6} ${W} ${Y-10}`;
-  const svg=t.querySelector(".pl-rope"); svg.setAttribute("width",W); svg.setAttribute("height",80); svg.firstElementChild.setAttribute("d",d);
+/* ---- one line tied at both ends of the content column, sagging in the middle; the polaroids slide along it ----
+   the peg of each polaroid sits ON the curve, the photo leans with the slope of the line there,
+   swings behind when the line moves and settles with a spring; drag / swipe, arrows or the buttons move it */
+const PL={ pos:0, target:0, vel:0, swing:0, swingVel:0, raf:0, drag:null, cur:-1, W:0, D:0, w:0, S:0, y0:12 };
+const ropeY=x=>PL.y0+4*PL.S*(x/PL.W)*(1-x/PL.W);
+const ropeDeg=x=>Math.atan(4*PL.S/PL.W*(1-2*x/PL.W))*180/Math.PI;
+function plMeasure(){
+  const st=$("plStage"), items=$("plTrack").children; if(!items.length) return;
+  PL.W=st.clientWidth; PL.w=items[0].offsetWidth;
+  PL.D=PL.w+Math.max(18,Math.min(44,PL.W*.03));                 // distance between two pegs
+  PL.S=Math.max(26,Math.min(64,PL.W*.055));                       // how far the middle of the line sags
+  const svg=st.querySelector(".pl-rope"), [c1,c2]=svg.querySelectorAll("circle");
+  svg.setAttribute("viewBox",`0 0 ${PL.W} ${PL.y0+PL.S*2}`); svg.style.height=`${PL.y0+PL.S*2}px`;
+  svg.querySelector("path").setAttribute("d",`M 0 ${PL.y0} Q ${PL.W/2} ${PL.y0+PL.S*2} ${PL.W} ${PL.y0}`);
+  c1.setAttribute("cx",0); c1.setAttribute("cy",PL.y0); c2.setAttribute("cx",PL.W); c2.setAttribute("cy",PL.y0);
+  const h=Math.max(...[...items].map(el=>el.offsetHeight));
+  st.style.height=`${PL.y0+PL.S+h+26}px`;
 }
-/* which polaroid is "current" (phones: the one in the middle; wide screens: the first from the left), and the swing */
-const wideLine=matchMedia("(min-width:900px)");
-const PL={ lastX:0, lastT:0, swing:0, vel:0, raf:0, active:0 };
-function plSpring(){
-  PL.vel+=-PL.swing*.08; PL.vel*=.86; PL.swing+=PL.vel;
-  const still=Math.abs(PL.swing)<.02&&Math.abs(PL.vel)<.02;
-  $("plTrack").style.setProperty("--swing",still?"0deg":`${PL.swing.toFixed(2)}deg`);
-  PL.raf=still?0:requestAnimationFrame(plSpring);
+function plLayout(){
+  const items=$("plTrack").children, n=items.length; if(!n||!PL.W) return;
+  const edge=PL.w*.42;                                              // a polaroid fades out as its peg leaves the line
+  [...items].forEach((el,i)=>{
+    const x=PL.W/2+(i-PL.pos)*PL.D, cx=Math.max(0,Math.min(PL.W,x)), y=ropeY(cx);
+    const near=Math.max(0,1-Math.abs(i-PL.pos));                   // 1 = the current one
+    const out=Math.max(0,edge-x,x-(PL.W-edge)), o=Math.max(0,1-out/(PL.w*.55));
+    const rot=ropeDeg(cx)*.6+PL_TILTS[i%PL_TILTS.length]*(1-near)*.8+PL.swing*(1+(i%3)*.2);
+    el.style.transform=`translate3d(${(x-PL.w/2).toFixed(1)}px,${(y-16).toFixed(1)}px,0) rotate(${rot.toFixed(2)}deg) scale(${(.93+.07*near).toFixed(3)})`;
+    el.style.opacity=o.toFixed(3); el.style.zIndex=String(Math.round(near*10));
+    el.style.visibility=o<.02?"hidden":"";
+  });
+  const cur=Math.max(0,Math.min(n-1,Math.round(PL.pos)));
+  if(cur!==PL.cur){ PL.cur=cur; const x=M.list[cur];
+    [...items].forEach((el,i)=>{ el.classList.toggle("is-active",i===cur); const b=el.querySelector("button"); b.tabIndex=i===cur?0:-1; el.setAttribute("aria-hidden",i===cur?"false":"true"); });
+    $("plTitle").textContent=x.flower?`Mẫu ${x.flower}`:(x.own?"Ảnh khách gửi tiệm":"");
+    $("plDesc").textContent=[x.name, x.own?"ảnh khách gửi":"bó hoa khách đã mua"].filter(Boolean).join(" · ");
+    $("plCount").innerHTML=`${String(cur+1).padStart(2,"0")} <small>/ ${String(n).padStart(2,"0")}</small>`;
+    $("plPrev").disabled=cur===0; $("plNext").disabled=cur===n-1;
+  }
 }
-function plScrolled(){
-  const s=$("plScroller"), items=[...$("plTrack").querySelectorAll(".pl-item")]; if(!items.length) return;
-  const now=performance.now(), dx=s.scrollLeft-PL.lastX, dt=Math.max(16,now-PL.lastT); PL.lastX=s.scrollLeft; PL.lastT=now;
-  if(!reduceMotion&&dx){ PL.vel+=Math.max(-1.2,Math.min(1.2,-dx/dt*.9)); if(!PL.raf) PL.raf=requestAnimationFrame(plSpring); }
-  const pad=parseFloat(getComputedStyle(s).scrollPaddingLeft)||0, ref=wideLine.matches?s.scrollLeft+pad:s.scrollLeft+s.clientWidth/2;
-  let best=0, bd=Infinity;
-  items.forEach((el,i)=>{ const c=wideLine.matches?el.offsetLeft:el.offsetLeft+el.offsetWidth/2, d=Math.abs(c-ref); if(d<bd){ bd=d; best=i; } });
-  if(best!==PL.active||!items[best].classList.contains("is-active")){ items.forEach((el,i)=>el.classList.toggle("is-active",i===best)); PL.active=best; }
-  $("plCount").innerHTML=`${String(best+1).padStart(2,"0")} <small>/ ${String(items.length).padStart(2,"0")}</small>`;
-  $("plPrev").disabled=best===0; $("plNext").disabled=best===items.length-1||s.scrollLeft+s.clientWidth>=s.scrollWidth-4;
-  const last=items.at(-1); $("plCtrl").hidden=last.offsetLeft+last.offsetWidth<=s.clientWidth;   // everything fits: nothing to scroll
+function plTick(){
+  if(!PL.drag){ PL.vel+=(PL.target-PL.pos)*.075; PL.vel*=.74; PL.pos+=PL.vel; }
+  // the photos lag behind the movement, then swing back and settle
+  const want=reduceMotion?0:Math.max(-14,Math.min(14,-PL.vel*PL.D*.09));
+  PL.swingVel+=(want-PL.swing)*.16; PL.swingVel*=.8; PL.swing+=PL.swingVel;
+  plLayout();
+  const busy=PL.drag||Math.abs(PL.target-PL.pos)>.0005||Math.abs(PL.vel)>.0005||Math.abs(PL.swing)>.02||Math.abs(PL.swingVel)>.02;
+  if(!busy){ PL.pos=PL.target; PL.vel=PL.swing=PL.swingVel=0; plLayout(); }
+  PL.raf=busy?requestAnimationFrame(plTick):0;
 }
-function plGo(dir){
-  const s=$("plScroller"), items=$("plTrack").querySelectorAll(".pl-item"), el=items[Math.max(0,Math.min(items.length-1,PL.active+dir))]; if(!el) return;
-  const pad=parseFloat(getComputedStyle(s).scrollPaddingLeft)||0;
-  s.scrollTo({ left:wideLine.matches?el.offsetLeft-pad:el.offsetLeft+el.offsetWidth/2-s.clientWidth/2, behavior:reduceMotion?"auto":"smooth" });
+function plGoTo(i){
+  const n=$("plTrack").children.length; PL.target=Math.max(0,Math.min(n-1,i));
+  if(reduceMotion){ PL.pos=PL.target; PL.vel=0; plLayout(); return; }
+  if(!PL.raf) PL.raf=requestAnimationFrame(plTick);
 }
+$("plPrev").addEventListener("click",()=>plGoTo(Math.round(PL.target)-1));
+$("plNext").addEventListener("click",()=>plGoTo(Math.round(PL.target)+1));
+$("plStage").addEventListener("keydown",e=>{
+  const k={ArrowLeft:-1,ArrowRight:1}[e.key]; if(!k) return; e.preventDefault(); plGoTo(Math.round(PL.target)+k);
+});
+/* drag with the mouse / swipe with a finger (vertical swipes still scroll the page) */
+$("plStage").addEventListener("pointerdown",e=>{
+  if(e.button!==0||!M.list.length) return;
+  PL.drag={ x:e.clientX, y:e.clientY, pos:PL.pos, lastX:e.clientX, lastT:performance.now(), v:0, moved:false, id:e.pointerId };
+});
+$("plStage").addEventListener("pointermove",e=>{
+  const d=PL.drag; if(!d||e.pointerId!==d.id) return;
+  const dx=e.clientX-d.x;
+  if(!d.moved){ if(Math.abs(dx)<6) return; if(Math.abs(e.clientY-d.y)>Math.abs(dx)){ PL.drag=null; return; } d.moved=true; $("plStage").setPointerCapture(e.pointerId); $("plStage").classList.add("dragging"); }
+  const n=$("plTrack").children.length, now=performance.now();
+  let p=d.pos-dx/PL.D; if(p<0) p*=.35; if(p>n-1) p=n-1+(p-(n-1))*.35;  // a little give past the ends
+  PL.vel=p-PL.pos; PL.pos=p;
+  d.v=(e.clientX-d.lastX)/Math.max(8,now-d.lastT); d.lastX=e.clientX; d.lastT=now;
+  if(!PL.raf) PL.raf=requestAnimationFrame(plTick);
+});
+const plDrop=e=>{
+  const d=PL.drag; if(!d||e.pointerId!==d.id) return; PL.drag=null; $("plStage").classList.remove("dragging");
+  if(d.moved){ PL.justDragged=true; setTimeout(()=>PL.justDragged=false,0); plGoTo(Math.round(PL.pos-d.v*6)); }
+};
+$("plStage").addEventListener("pointerup",plDrop);
+$("plStage").addEventListener("pointercancel",plDrop);
 /* the handwriting font with Vietnamese letters, fetched only when the polaroids are about to be seen */
 let noteFont=false;
 function loadNoteFont(){
   if(noteFont) return; noteFont=true;
-  const go=()=>{ const l=document.createElement("link"); l.rel="stylesheet"; l.href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap"; document.head.appendChild(l); };
+  const go=()=>{ const l=document.createElement("link"); l.rel="stylesheet"; l.href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap"; l.onload=()=>document.fonts.ready.then(()=>{ plMeasure(); plLayout(); }); document.head.appendChild(l); };
   if(!("IntersectionObserver" in window)) return go();
   const io=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ io.disconnect(); go(); } },{ rootMargin:"600px 0px" });
   io.observe($("moments"));
 }
-$("plScroller").addEventListener("scroll",plScrolled,{ passive:true });
-$("plPrev").addEventListener("click",()=>plGo(-1));
-$("plNext").addEventListener("click",()=>plGo(1));
-addEventListener("resize",()=>{ if(M.list.length){ drawRope(); plScrolled(); } });
+addEventListener("resize",()=>{ if(M.list.length){ plMeasure(); plLayout(); } });
 function openLightbox(i){
   M.lastFocus=document.activeElement;
   $("lightbox").classList.add("on"); $("lightbox").setAttribute("aria-hidden","false");
@@ -876,7 +916,9 @@ function hideLightbox(){
   if(!document.querySelector(".sheet.on,.drawer.on")) document.body.style.overflow="";
   M.lastFocus?.focus?.(); M.lastFocus=null;
 }
-$("plTrack").addEventListener("click",e=>{ const b=e.target.closest("[data-moment]"); if(b) openLightbox(+b.dataset.moment); });
+/* tap the current polaroid → the customer's picture; tap another one → bring it to the middle */
+$("plTrack").addEventListener("click",e=>{ const b=e.target.closest("[data-moment]"); if(!b||PL.justDragged) return;
+  const i=+b.dataset.moment; if(i===Math.round(PL.target)) openLightbox(i); else plGoTo(i); });
 $("lbClose").addEventListener("click",closeLightbox);
 $("lbPrev").addEventListener("click",()=>showMoment(M.idx-1));
 $("lbNext").addEventListener("click",()=>showMoment(M.idx+1));

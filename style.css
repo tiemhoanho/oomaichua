@@ -288,46 +288,43 @@ section[id],main[id]{scroll-margin-top:96px}
 .moments .count-pill{display:inline-flex;align-items:center;gap:var(--space-2);font-size:.85rem;font-weight:600;color:var(--color-olive);background:var(--color-olive-soft);padding:6px 14px;border-radius:999px}
 /* framed like small prints: every photo sits whole in the same 4:3 frame on a soft cream-to-blush mat,
    so chat screenshots and photos read as one set */
-/* polaroids hung with wooden pegs on a sagging line: native horizontal scroll with snap (swipe on phones),
-   they swing a little with the scroll speed (app.js plScrolled) and the current one hangs straight */
+/* polaroids on ONE line tied at both ends of the content column (from the "K" of the title to the end of the count);
+   app.js plLayout puts each peg on the curve, leans the photo with the slope and swings it while the line moves */
 .moments{overflow:hidden}
-.pl-scroller{--w:clamp(210px,60vw,262px);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;outline:none;margin-top:var(--space-2)}
-.pl-scroller::-webkit-scrollbar{display:none}
-.pl-scroller:focus-visible{box-shadow:inset 0 0 0 2px var(--color-ring);border-radius:var(--radius-s)}
-.pl-track{--swing:0deg;position:relative;display:flex;gap:clamp(18px,4vw,36px);width:max-content;padding:0 calc(50vw - var(--w) / 2) var(--space-6)}
-.pl-rope{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.pl-stage{--w:clamp(196px,58vw,236px);position:relative;margin-top:var(--space-3);touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;outline:none}
+.pl-stage.dragging{cursor:grabbing}
+.pl-stage:focus-visible{box-shadow:0 0 0 2px var(--color-ring);border-radius:var(--radius-s)}
+.pl-rope{position:absolute;left:0;top:0;width:100%;overflow:visible;pointer-events:none}
 .pl-rope path{fill:none;stroke:#7a6553;stroke-width:1.6;stroke-linecap:round;filter:drop-shadow(0 2px 1px rgba(59,47,40,.18))}
-.pl-item{width:var(--w);flex:none;scroll-snap-align:center;padding-top:22px}
-.pl-hang{position:relative;transform-origin:50% 12px;transform:rotate(calc(var(--tilt) + var(--swing) * var(--amp,1))) scale(.96);transition:transform .7s cubic-bezier(.3,1.4,.5,1);animation:plSway 6s ease-in-out infinite alternate;animation-delay:calc(var(--k) * -1.3s)}
-.pl-item.is-active .pl-hang{transform:rotate(calc(var(--swing) * .8)) scale(1)}
-@keyframes plSway{from{rotate:-.6deg}to{rotate:.6deg}}
-.pl-peg{position:absolute;z-index:2;left:50%;top:0;width:12px;height:32px;margin-left:-6px;border-radius:3px;background:linear-gradient(90deg,#c99a63,#e3be8a 45%,#b9884f);box-shadow:0 2px 3px rgba(59,47,40,.28)}
-.pl-peg::after{content:"";position:absolute;left:4px;right:4px;top:13px;height:4px;border-radius:1px;background:rgba(76,52,30,.55)}
-.pl-photo{display:block;width:100%;margin-top:14px;padding:12px 12px 0;border:0;background:#fcfaf5;text-align:center;cursor:zoom-in;color:#4a3a30;box-shadow:0 1px 2px rgba(59,47,40,.08),0 18px 30px -18px rgba(59,47,40,.45);transition:box-shadow .3s}
+.pl-rope circle{fill:#6b5444;stroke:#f5efe4;stroke-width:1.5}
+#plTrack{position:absolute;inset:0}
+.pl-item{position:absolute;left:0;top:0;width:var(--w);transform-origin:50% 16px;will-change:transform,opacity}
+.pl-hang{position:relative;transform-origin:50% 16px;animation:plSway 6s ease-in-out infinite alternate;animation-delay:calc(var(--k) * -1.3s)}
+@keyframes plSway{from{rotate:-.5deg}to{rotate:.5deg}}
+.pl-peg{position:absolute;z-index:2;left:50%;top:0;width:11px;height:30px;margin-left:-5.5px;border-radius:3px;background:linear-gradient(90deg,#c99a63,#e3be8a 45%,#b9884f);box-shadow:0 2px 3px rgba(59,47,40,.28)}
+.pl-peg::after{content:"";position:absolute;left:3.5px;right:3.5px;top:12px;height:4px;border-radius:1px;background:rgba(76,52,30,.55)}
+.pl-photo{display:block;width:100%;margin-top:14px;padding:11px 11px 0;border:0;background:#fcfaf5;text-align:center;cursor:pointer;color:#4a3a30;box-shadow:0 1px 2px rgba(59,47,40,.08),0 18px 30px -18px rgba(59,47,40,.45);transition:box-shadow .3s}
+.pl-item.is-active .pl-photo{cursor:zoom-in}
 .pl-photo:hover{box-shadow:0 2px 4px rgba(59,47,40,.1),0 26px 40px -20px rgba(59,47,40,.5)}
 .pl-photo:focus-visible{outline:2px solid var(--color-ring);outline-offset:4px}
-.pl-pic{display:block;aspect-ratio:4/5;overflow:hidden;background:var(--color-sand-soft)}
-.pl-pic img{width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
-/* the message in handwriting (short: at most 3 lines; the whole message is in the photo viewer) */
-.pl-cap{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;padding:14px 4px 2px;font-family:"Dancing Script",var(--font-heading),cursive;font-weight:700;font-size:1.3rem;line-height:1.2;text-wrap:balance}
-.pl-note{display:block;padding:3px 0 14px;font-size:.72rem;letter-spacing:.03em;color:var(--color-muted-fg)}
-.pl-photo>.pl-pic:last-child{margin-bottom:14px}
-.pl-photo .pl-cap:last-child{padding-bottom:16px}
-.pl-ctrl{display:flex;align-items:center;justify-content:center;gap:var(--space-4)}
-.pl-ctrl[hidden]{display:none}
-.pl-ctrl .arrow{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--color-fg);background:transparent;color:var(--color-fg);transition:background var(--dur-fast),color var(--dur-fast)}
+.pl-pic{display:block;aspect-ratio:1/1.08;overflow:hidden;background:var(--color-sand-soft)}
+.pl-pic img{width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
+/* the message in handwriting (short: at most 2 lines; the whole message is in the photo viewer) */
+.pl-cap{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin:11px 4px 14px;padding:0;font-family:"Dancing Script",var(--font-heading),cursive;font-weight:700;font-size:1.22rem;line-height:1.2;text-wrap:balance}
+.pl-photo>.pl-pic:last-child{margin-bottom:30px}
+/* under the line: the current one on the left, the counter and arrows on the right (as in the video) */
+.pl-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--space-3);margin-top:var(--space-2)}
+.pl-info{display:grid;gap:2px;min-width:0;min-height:44px}
+.pl-info b{font-family:var(--font-heading);font-weight:600;font-size:1.15rem}
+.pl-info small{font-size:.8rem;color:var(--color-muted-fg)}
+.pl-ctrl{display:flex;align-items:center;gap:var(--space-2);flex:none}
+.pl-ctrl .arrow{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:1.5px solid var(--color-fg);background:transparent;color:var(--color-fg);transition:background var(--dur-fast),color var(--dur-fast)}
 .pl-ctrl .arrow:hover:not(:disabled){background:var(--color-fg);color:var(--color-bg)}
-.pl-ctrl .arrow .icon{width:20px;height:20px}
-.pl-ctrl .arrow:disabled{opacity:.35;cursor:default}
-.pl-count{font-family:var(--font-heading);font-size:1.1rem;min-width:4.5em;text-align:center}
-.pl-count small{font-size:.8em;color:var(--color-muted-fg)}
-@media (min-width:900px){
-  .pl-scroller{scroll-padding-inline:max(var(--space-4),calc(50vw - 590px + var(--space-4)))}
-  .pl-track{padding-inline:max(var(--space-4),calc(50vw - 590px + var(--space-4)))}
-  .pl-item{scroll-snap-align:start}
-  .pl-item:not(.is-active) .pl-hang{transform:rotate(calc(var(--tilt) * .7 + var(--swing) * var(--amp,1))) scale(.98)}
-}
-@media (prefers-reduced-motion:reduce){ .pl-hang{animation:none;transition:none} }
+.pl-ctrl .arrow .icon{width:18px;height:18px}
+.pl-ctrl .arrow:disabled{opacity:.3;cursor:default}
+.pl-count{font-size:.78rem;font-weight:700;letter-spacing:.08em;margin-right:var(--space-2)}
+.pl-count small{font-size:1em;color:var(--color-muted-fg);font-weight:600}
+@media (prefers-reduced-motion:reduce){ .pl-hang{animation:none} }
 .moments-empty{text-align:center;color:var(--color-muted-fg);padding:var(--space-6);border:1.5px dashed var(--color-border);border-radius:var(--radius-m)}
 
 /* lightbox */
