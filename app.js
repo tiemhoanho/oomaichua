@@ -1371,22 +1371,44 @@ function introBrand(){
   const root=document.documentElement, b=document.querySelector(".brand b");
   if(!root.classList.contains("intro")) return;
   try{ sessionStorage.setItem("oomai_intro","1"); }catch(e){}
-  if(!b||reduceMotion){ root.classList.remove("intro"); return; }
+  if(!b||reduceMotion||!Element.prototype.animate){ root.classList.remove("intro"); return; }
   const word=b.textContent.trim(), ov=document.createElement("div");
   ov.className="intro-ov"; ov.setAttribute("aria-hidden","true");
-  ov.innerHTML=`<div class="intro-word"><span class="intro-letters">${[...word].map((ch,k)=>`<span style="--k:${k}">${esc(ch)}</span>`).join("")}</span><svg class="intro-line" viewBox="0 0 240 40" preserveAspectRatio="xMaxYMid slice"><path d="M6 30 C 16 16 30 8 38 17 S 34 34 25 27 S 44 12 76 22 S 128 33 168 22 S 214 13 234 20"/></svg></div>`;
+  // the word sits in its final place from the start (hidden), so nothing reflows while it is written:
+  // every move below is transform/opacity only and runs smoothly even while the page is still loading
+  ov.innerHTML=`<div class="intro-bg"></div><div class="intro-word">${[...word].map(ch=>`<span>${esc(ch)}</span>`).join("")}<div class="intro-pen"><svg viewBox="0 0 300 40" preserveAspectRatio="none"><path d="M6 28 C 14 14 28 6 36 15 S 33 33 24 26 S 42 12 74 21 S 130 32 176 21 S 252 11 294 19"/></svg></div></div>`;
   document.body.appendChild(ov); root.classList.add("intro-ready");
-  let over=false, timer=0;
-  const finish=()=>{ if(over) return; over=true; clearTimeout(timer); removeEventListener("keydown",finish);
-    ov.remove(); root.classList.remove("intro","intro-ready"); root.classList.add("intro-in"); setTimeout(()=>root.classList.remove("intro-in"),1400); };
-  const fly=()=>{
-    const w=ov.querySelector(".intro-letters"), from=w.getBoundingClientRect(), to=b.getBoundingClientRect(), pad=parseFloat(getComputedStyle(b).paddingLeft)||0;
-    const s=(to.width-2*pad)/from.width;
-    w.style.transformOrigin="0 50%";
-    w.style.transform=`translate(${(to.left+pad-from.left).toFixed(1)}px,${(to.top+to.height/2-(from.top+from.height/2)).toFixed(1)}px) scale(${s.toFixed(4)})`;
-    ov.classList.add("fly"); timer=setTimeout(finish,720);
+  const wordEl=ov.querySelector(".intro-word"), pen=ov.querySelector(".intro-pen"), ink=pen.firstElementChild, letters=[...wordEl.children].filter(x=>x.tagName==="SPAN");
+  let over=false, timer=0, anims=[];
+  const finish=()=>{ if(over) return; over=true; clearTimeout(timer); removeEventListener("keydown",finish); anims.forEach(a=>a.cancel());
+    root.classList.remove("intro","intro-ready"); ov.remove(); };
+  const run=(el,frames,opt)=>{ const a=el.animate(frames,{fill:"both",...opt}); anims.push(a); return a; };
+  const play=()=>{
+    if(over) return;
+    const W=wordEl.getBoundingClientRect().width, fs=parseFloat(getComputedStyle(wordEl).fontSize), L=W+fs*1.1;
+    const edges=letters.map(x=>x.offsetLeft+x.offsetWidth);                 // where each letter ends: the pen is used up to here
+    const DRAW=700, GAP=85, START=DRAW, END=START+letters.length*GAP, TOTAL=END+260;
+    pen.style.width=`${L}px`;
+    letters.forEach(x=>{ x.style.backgroundSize=`${W}px 100%`; x.style.backgroundPosition=`${-x.offsetLeft}px 0`; });   // one gradient across the whole word, like the header logo
+    // the pen line: drawn left→right (DRAW), then eaten from the left as each letter appears; a clip that moves with transforms
+    const at=t=>t/TOTAL, frames=[{offset:0,transform:`translateX(${-L}px)`},{offset:at(DRAW),transform:"translateX(0px)",easing:"linear"}];
+    edges.forEach((e,k)=>frames.push({offset:at(START+(k+1)*GAP),transform:`translateX(${e}px)`}));
+    frames.push({offset:1,transform:`translateX(${L}px)`});
+    run(pen,frames,{duration:TOTAL,easing:"linear"});
+    run(ink,frames.map(f=>({...f,transform:f.transform.replace(/translateX\((-?)/,(m,neg)=>`translateX(${neg?"":"-"}`)})),{duration:TOTAL,easing:"linear"});
+    run(pen,[{opacity:1},{opacity:1,offset:.9},{opacity:0}],{duration:TOTAL});
+    letters.forEach((x,k)=>run(x,[{opacity:0,transform:"translateY(.14em) scale(.9)"},{opacity:1,transform:"none"}],{duration:340,delay:START+k*GAP,easing:"cubic-bezier(.2,.8,.2,1)"}));
+    timer=setTimeout(fly,TOTAL+380);
   };
-  const play=()=>{ if(over) return; ov.classList.add("play"); timer=setTimeout(fly,700+word.length*90+560); };
+  const fly=()=>{
+    const from=wordEl.getBoundingClientRect(), to=b.getBoundingClientRect(), pad=parseFloat(getComputedStyle(b).paddingLeft)||0;
+    const s=(to.width-2*pad)/from.width, dx=to.left+pad-from.left, dy=to.top+to.height/2-(from.top+from.height/2);
+    ov.classList.add("fly");
+    wordEl.style.transformOrigin="0 50%";
+    run(wordEl,[{transform:"none"},{transform:`translate(${dx}px,${dy}px) scale(${s})`}],{duration:700,easing:"cubic-bezier(.7,0,.2,1)"});
+    run(ov.querySelector(".intro-bg"),[{opacity:1},{opacity:0}],{duration:560,delay:80,easing:"ease-out"});
+    timer=setTimeout(finish,720);
+  };
   ov.addEventListener("click",finish); addEventListener("keydown",finish);            // any tap or key skips the opening
   Promise.race([document.fonts?document.fonts.load('700 1em "Dancing Script"',word):0,new Promise(r=>setTimeout(r,1200))]).then(play,play);
 }

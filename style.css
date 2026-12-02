@@ -707,25 +707,15 @@ footer b{font-family:var(--font-brand);font-size:2rem;color:var(--color-primary)
 :root[data-theme="moss"] .brand b{background-image:var(--gradient-brand)}
 
 /* Opening (introBrand in app.js, once per visit): a coral pen line is drawn, "oomaichua" grows out of it letter by letter
-   while the line is used up, then the name flies into the header and the page comes in */
+   while the line is used up, then the name flies into the header as the cream cover fades away; transform/opacity only, so it stays smooth while the page loads */
 html.intro{overflow:hidden}
 html.intro:not(.intro-ready)::before{content:"";position:fixed;inset:0;z-index:9998;background:var(--color-bg)}
 html.intro .brand b{visibility:hidden}
-.intro-ov{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:var(--color-bg);transition:background-color .6s var(--ease-out);cursor:pointer}
-.intro-ov.fly{background-color:transparent;pointer-events:none}
-.intro-word{display:flex;align-items:center;font-family:var(--font-brand);font-weight:700;font-size:clamp(3.4rem,11vw,6.2rem);line-height:1.05;color:var(--color-primary);white-space:nowrap}
-.intro-letters{display:inline-flex;transition:transform .7s cubic-bezier(.7,0,.2,1)}
-.intro-letters span{display:inline-block;max-width:0;opacity:0;transform:translateY(.12em);color:var(--color-terracotta)}
-.intro-line{width:min(52vw,250px);height:.5em;flex:none;overflow:visible;margin-left:.06em}
-.intro-line path{fill:none;stroke:var(--color-primary);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:400;stroke-dashoffset:400}
-.intro-ov.play .intro-line path{animation:introDraw .75s cubic-bezier(.45,0,.3,1) forwards}
-.intro-ov.play .intro-line{animation:introUse .9s .72s cubic-bezier(.5,0,.6,1) forwards}
-.intro-ov.play .intro-letters span{animation:introLetter .34s calc(.72s + var(--k)*.09s) cubic-bezier(.2,.8,.2,1) forwards}
-@keyframes introDraw{to{stroke-dashoffset:0}}
-@keyframes introUse{to{width:0;margin-left:0}}
-@keyframes introLetter{60%{color:var(--color-terracotta)}to{max-width:1.2em;opacity:1;transform:none;color:var(--color-primary)}}
-html.intro-in .brand .mark,html.intro-in .brand small,html.intro-in .top-actions>*{animation:introDown .5s var(--ease-out) both;animation-delay:calc(var(--n,0)*70ms)}
-html.intro-in .top-actions>*:nth-child(2){--n:1}html.intro-in .top-actions>*:nth-child(3){--n:2}html.intro-in .top-actions>*:nth-child(4){--n:3}html.intro-in .top-actions>*:nth-child(5){--n:4}
-html.intro-in main>*:nth-child(-n+3){animation:introUp .8s .15s cubic-bezier(.2,.8,.2,1) both}
-@keyframes introDown{from{opacity:0;transform:translateY(-8px)}}
-@keyframes introUp{from{opacity:0;transform:translateY(28px)}}
+.intro-ov{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;cursor:pointer}
+.intro-bg{position:absolute;inset:0;background:var(--color-bg);will-change:opacity}
+.intro-ov.fly{pointer-events:none}
+.intro-word{position:relative;font-family:var(--font-brand);font-weight:700;font-size:clamp(3.4rem,11vw,6.2rem);line-height:1.05;color:var(--color-primary);white-space:nowrap;will-change:transform}
+.intro-word>span{display:inline-block;opacity:0;will-change:opacity,transform;background:var(--gradient-brand);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding:0 .04em;margin:0 -.04em}
+.intro-pen{position:absolute;left:0;top:47%;height:.42em;overflow:hidden;will-change:transform}
+.intro-pen svg{display:block;width:100%;height:100%;overflow:visible;will-change:transform}
+.intro-pen path{fill:none;stroke:var(--color-primary);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
