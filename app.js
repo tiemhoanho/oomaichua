@@ -1260,7 +1260,7 @@ function loadSeason(start){
   document.head.append(css,js);
 }
 
-/* ---------- Second look (moss green), switched from the sheet: tab Cai_Dat, row Giao_Dien_Xanh_Reu ---------- */
+/* ---------- Second look (moss green, colours only), switched from the sheet: tab Cai_Dat, row Giao_Dien_Xanh_Reu ---------- */
 function themeFrom(rows){
   const row=(rows||[]).find(r=>plain(r.cai_dat).replace(/[^a-z]/g,"")==="giaodienxanhreu");
   return row&&/^(bat|co|on|true|1|x)$/.test(plain(row.gia_tri).trim())?"moss":"";
@@ -1269,10 +1269,6 @@ function applyTheme(t){
   const root=document.documentElement;
   if(t) root.dataset.theme=t; else delete root.dataset.theme;
   try{ t?localStorage.setItem("oomai_theme",t):localStorage.removeItem("oomai_theme"); }catch{}
-  // the banner sits inside the opening band of the moss look, and back in its own place otherwise
-  const promo=$("promo"), media=$("healMedia");
-  if(t&&promo.parentNode!==media) media.append(promo);
-  else if(!t&&promo.parentNode===media) $("heal").after(promo);
 }
 applyTheme(document.documentElement.dataset.theme||"");
 
@@ -1363,7 +1359,7 @@ function setupReveal(){
   const check=()=>{ timer=0; waiting.forEach(sec=>{ const r=sec.getBoundingClientRect(); if(!sec.hidden&&r.top<innerHeight*.94&&r.bottom>0) show(sec); });
     if(!waiting.size){ removeEventListener("scroll",later); removeEventListener("resize",later); } };
   const later=()=>{ if(!timer) timer=setTimeout(check,120); };
-  document.querySelectorAll("main > section:not(#promo,#heal)").forEach(sec=>{
+  document.querySelectorAll("main > section:not(#promo)").forEach(sec=>{
     if(!sec.hidden&&sec.getBoundingClientRect().top<innerHeight*.9) return;   // already on the first screen: no flash
     sec.classList.add("rv"); waiting.add(sec); io?.observe(sec);
   });
