@@ -810,7 +810,7 @@ function renderMoments(){
      swings back past the middle and settles (each a bit differently, like real paper)
    - only the current one and its two neighbours are shown: the others slide off the ends of the line and are gone */
 const PL={ pos:0, to:0, from:0, t0:0, dur:0, ease:null, raf:0, last:0, lastPos:0, drag:null, cur:-1, ready:false,
-           ang:[], angV:[], W:0, D:0, w:0, S:0, y0:14, side:.9, PEG:16 };
+           ang:[], angV:[], W:0, D:0, w:0, S:0, y0:14, side:.9, PEG:10 };   // PEG: the line crosses the peg 10px below its top
 const ropeY=x=>PL.y0+4*PL.S*(x/PL.W)*(1-x/PL.W);
 const ropeDeg=x=>Math.atan(4*PL.S/PL.W*(1-2*x/PL.W))*180/Math.PI;
 const easeInOut=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2, easeOut=t=>1-Math.pow(1-t,3);
@@ -822,7 +822,7 @@ function plMeasure(){
   PL.w=Math.round(phone?PL.W*.46:Math.min(256,PL.D*.72));
   PL.side=phone?.84:.93;                                          // the two neighbours a little smaller
   st.style.setProperty("--w",`${PL.w}px`);
-  PL.S=Math.max(22,Math.min(58,PL.W*.05));                        // how far the middle of the line sags
+  PL.S=Math.max(8,Math.min(24,PL.W*.02));                         // the line sags only a little in the middle
   const svg=st.querySelector(".pl-rope"), [c1,c2]=svg.querySelectorAll("circle");
   svg.setAttribute("viewBox",`0 0 ${PL.W} ${PL.y0+PL.S*2}`); svg.style.height=`${PL.y0+PL.S*2}px`;
   svg.querySelector("path").setAttribute("d",`M 0 ${PL.y0} Q ${PL.W/2} ${PL.y0+PL.S*2} ${PL.W} ${PL.y0}`);
