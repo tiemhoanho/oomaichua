@@ -110,11 +110,12 @@ function parseMedia(cell){
 }
 /* Photos the GitHub Action already converted (img/<id>-<width>.webp, served by GitHub: small and fast).
    A photo added to the sheet within the last hour is not converted yet and still comes from Drive. */
-const IMG=window.IMG_MANIFEST||{};
+const IMG=window.IMG_MANIFEST||{}, IMG_EXT=window.IMG_EXT||{};    // IMG_EXT: holiday photos from other sites, copied here too
 function localImg(id,w){ const ws=IMG[id]; if(!ws||!ws.length) return null; return `img/${id}-${ws.find(x=>x>=w)||ws[ws.length-1]}.webp`; }
+const localName=media=>media?(media.url?IMG_EXT[media.url]:IMG[media.id]&&media.id):null;
 function setImg(img, media, w, fallback){
   const drive = media&&!media.url ? [localImg(media.id,w), `https://drive.google.com/thumbnail?id=${media.id}&sz=w${w}`, `https://lh3.googleusercontent.com/d/${media.id}=w${w}`].filter(Boolean) : [];
-  const src = media ? (media.url ? [media.url] : drive) : [];
+  const src = media ? (media.url ? [IMG_EXT[media.url]&&localImg(IMG_EXT[media.url],w), media.url].filter(Boolean) : drive) : [];
   src.push(fallback || FALLBACK);
   let i=0; img.referrerPolicy="no-referrer"; img.decoding="async";
   img.onerror=()=>{ if(++i<src.length) img.src=src[i]; else img.onerror=null; };
@@ -182,6 +183,8 @@ function toProduct(r,i){
   };
 }
 const nameHTML=p=>`${esc(p.name)}${p.en?` <span class="en-in"><span class="par">(</span>${esc(p.en)}<span class="par">)</span></span>`:""}`;
+/* the photo width a box of `css` pixels needs on this screen (a phone with a sharp screen gets more pixels) */
+const fitW=css=>Math.min(2000,Math.ceil(css*Math.min(3,devicePixelRatio||1)));
 function cover(img,p,i=0,w=800){ const m=p.images[i]||p.media[0]; if(!m && p.art){ img.src=p.art; return; } setImg(img,m,w,p.art); }
 
 /* ---------- State ---------- */
@@ -217,7 +220,7 @@ function renderFeatured(){
         </div>
       </div>
     </article>`).join("");
-  $("featTrack").querySelectorAll("img[data-f]").forEach(img=>cover(img,H.list[+img.dataset.f],0,1000));
+  $("featTrack").querySelectorAll("img[data-f]").forEach(img=>cover(img,H.list[+img.dataset.f],0,fitW(smallScreen.matches?300:460)));
   const multi=H.list.length>1;
   $("featCtrl").hidden=!multi;
   $("featDots").innerHTML=multi?'<button type="button"><span></span></button>'.repeat(Math.min(H.list.length,FEAT_DOTS)):"";
@@ -367,11 +370,18 @@ function renderBanners(){
   $("bnDots").innerHTML=multi?B.list.map((b,i)=>`<button type="button" aria-label="Tới banner ${i+1}" aria-current="${i===0}"><span></span></button>`).join(""):"";
   B.idx=0; goBanner(0); startBanner();
 }
+/* banners use the same srcset/sizes as the preload line tools/build-site.mjs writes into the HTML,
+   so the browser picks the file it already started downloading (and only the size the screen needs) */
+const BANNER_SIZES="(min-width:1180px) 1148px, 100vw";
 function setBannerImages(){
   $("bnView").querySelectorAll("img[data-bn]").forEach(img=>{
     const b=B.list[+img.dataset.bn], m=(smallScreen.matches&&b.imgM)||b.img;
     if(b.product&&!m){ cover(img,b.product,0,1600); return; }
-    setImg(img,m,smallScreen.matches?1080:2100,b.product?.art);
+    const name=localName(m);
+    const go=()=>{ if(name){ img.sizes=BANNER_SIZES; img.srcset=IMG[name].map(w=>`img/${name}-${w}.webp ${w}w`).join(", "); }
+      setImg(img,m,smallScreen.matches?1080:2100,b.product?.art); };
+    // the first banner loads at once; the others wait until the page has loaded, so they don't slow the first one down
+    if(img.dataset.bn==="0"||document.readyState==="complete") go(); else addEventListener("load",go,{once:true});
   });
 }
 function goBanner(i){
@@ -484,8 +494,8 @@ function renderGrid(){
         ${off?`<button type="button" class="add" data-custom="${esc(p.id)}" aria-label="Liên hệ đặt làm ${esc(p.name)}">${icon("chat")}</button>`:`<button type="button" class="add" data-add="${esc(p.id)}" aria-label="Thêm ${esc(p.name)} vào giỏ">${icon("bag")}</button>`}
       </div>
     </article>`;}).join("");
-  g.querySelectorAll("img[data-main]").forEach(img=>cover(img,byId(img.dataset.main),0,700));
-  g.querySelectorAll("img[data-second]").forEach(img=>cover(img,byId(img.dataset.second),1,700));
+  g.querySelectorAll("img[data-main]").forEach(img=>cover(img,byId(img.dataset.main),0,fitW(smallScreen.matches?180:260)));
+  g.querySelectorAll("img[data-second]").forEach(img=>cover(img,byId(img.dataset.second),1,fitW(smallScreen.matches?180:260)));
 }
 function renderPager(pages){
   const nav=$("pager"); nav.hidden=pages<2;

@@ -84,5 +84,35 @@ export function sitemap(list, site, day) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[u(site, "1.0"), ...list.map(p => u(`${site}hoa/${p.id}/`, "0.8"))].join("\n")}\n</urlset>\n`;
 }
 
-/* the image list the app reads (window.IMG_MANIFEST = { driveId: [widths] }) is written straight into each page */
-export const withManifest = (html, manifest) => html.replace("window.IMG_MANIFEST={};", `window.IMG_MANIFEST=${JSON.stringify(manifest)};`);
+/* the image list the app reads (window.IMG_MANIFEST = { driveId: [widths] }, window.IMG_EXT = { outside URL: local name })
+   is written straight into each page, together with the preload line for the first banner */
+export const withManifest = (html, manifest, ext = {}, head = "") => html
+  .replace("window.IMG_MANIFEST={};", `window.IMG_MANIFEST=${JSON.stringify(manifest)};`)
+  .replace("window.IMG_EXT={};", `window.IMG_EXT=${JSON.stringify(ext)};`)
+  .replace("</head>", `${head}</head>`);
+
+/* the photo the page shows first: the "always on" (brand) banner with the lowest Thu_Tu – same rules as toBanners() in app.js */
+export function firstBanner(data) {
+  const rows = (data.banners || []).map((r, i) => ({ r, i })).filter(({ r }) =>
+    !pick(r, "ngay_le", "holiday") && !pick(r, "tu_ngay", "from") && !pick(r, "den_ngay", "to")
+    && (!pick(r, "hien_thi") || /^(co|yes|x|1|true|hien)/.test(plain(pick(r, "hien_thi"))))
+    && pick(r, "hinh_anh", "image_url"));
+  const order = x => parseInt(String(pick(x.r, "thu_tu", "order")).replace(/\D/g, ""), 10) || 1000 + x.i;
+  rows.sort((a, b) => order(a) - order(b));
+  if (!rows.length) return null;
+  const r = rows[0].r;
+  return { img: pick(r, "hinh_anh", "image_url"), imgM: pick(r, "hinh_anh_mobile", "hinh_mobile") };
+}
+
+/* outside photo addresses (not Google Drive) in the banner tab, e.g. holiday photos */
+export function outsideBannerUrls(data) {
+  const out = new Set();
+  (data.banners || []).forEach(r => [pick(r, "hinh_anh", "image_url"), pick(r, "hinh_anh_mobile", "hinh_mobile")].forEach(c => {
+    if (/^https?:\/\/\S+$/.test(c) && !driveIds(c).length) out.add(c);
+  }));
+  return [...out];
+}
+
+/* the same "srcset" the app gives the first banner, so the preloaded file is the one the page uses */
+export const BANNER_SIZES = "(min-width:1180px) 1148px, 100vw";
+export const srcsetFor = (name, widths) => widths.map(w => `img/${name}-${w}.webp ${w}w`).join(", ");

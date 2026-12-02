@@ -695,9 +695,10 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .fa-box .tr-slot:nth-child(1){--t:-3.5deg;--y:6px}
 .fa-box .tr-slot:nth-child(3){--t:3.5deg;--y:6px}
 .fa-box .tr-slot>.tr-name{margin-top:16px}
-.fa-box .tr-slot:nth-child(2) .fa-card{animation-delay:.12s}.fa-box .tr-slot:nth-child(3) .fa-card{animation-delay:.24s}
+.fa-box .tr-slot:nth-child(1) .fa-card{animation-delay:.18s}.fa-box .tr-slot:nth-child(3) .fa-card{animation-delay:.3s}
 .fa-box .fa-card{transform:translate(var(--x),var(--y)) rotate(var(--t));transition:transform .55s cubic-bezier(.3,1.45,.55,1);animation:faFanIn .8s cubic-bezier(.3,1.5,.5,1) backwards}
-@keyframes faFanIn{from{transform:translateY(46px) rotate(0deg) scale(.9);opacity:0}}
+@keyframes faFanIn{from{transform:translateX(var(--from,0px)) translateY(40px) rotate(0deg) scale(.9);opacity:0}25%{opacity:1}}
+.fa-box .tr-slot:nth-child(1) .fa-card{--from:calc(100% + var(--space-3))}.fa-box .tr-slot:nth-child(3) .fa-card{--from:calc(-100% - var(--space-3))}
 .fa-box .fa-card:not(.open):hover .tr-flip{transform:none}
 .fa-box .fa-card:not(.open):hover,.fa-box .fa-card:not(.open):focus-visible{--y:-8px;--t:0deg;z-index:2}
 .fa-box .tr-slots:has(.tr-slot:nth-child(2) .fa-card:not(.open):hover) .tr-slot:nth-child(1){--x:-8px;--t:-5.5deg}

@@ -637,8 +637,20 @@ footer b{font-family:var(--font-brand);font-size:2rem;color:var(--color-primary)
 .zd-change{margin-left:auto;flex:none;border:0;background:none;color:var(--color-primary);font-weight:600;font-size:.85rem;text-decoration:underline;text-underline-offset:3px;min-height:44px}
 .zd-ask{text-align:center;font-weight:600}
 .zd-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3);perspective:1000px;width:100%;max-width:540px;margin:0 auto}
-.zd-card{position:relative;aspect-ratio:3/4.3;border:0;padding:0;background:none;border-radius:var(--radius-m);transition:transform var(--dur-base) var(--ease-out)}
-.zd-card:not(.open):hover{transform:translateY(-6px) rotate(-1.5deg)}
+/* the three cards are dealt from one stack in the middle into a small fan (like the Tarot spread);
+   the card under the finger lifts and stands up, its neighbours make room */
+.zd-card{--t:0deg;--y:0px;--x:0px;position:relative;aspect-ratio:3/4.3;border:0;padding:0;background:none;border-radius:var(--radius-m);transform:translate(var(--x),var(--y)) rotate(var(--t));transition:transform .55s cubic-bezier(.3,1.45,.55,1)}
+.zd-card:nth-child(1){--t:-4deg;--y:8px;--from:calc(100% + var(--space-3))}
+.zd-card:nth-child(3){--t:4deg;--y:8px;--from:calc(-100% - var(--space-3))}
+.zd-cards.deal .zd-card{animation:zdDeal .85s cubic-bezier(.3,1.4,.5,1) backwards}
+.zd-cards.deal .zd-card:nth-child(1){animation-delay:.18s}.zd-cards.deal .zd-card:nth-child(3){animation-delay:.3s}
+@keyframes zdDeal{from{transform:translateX(var(--from,0px)) translateY(34px) rotate(0deg) scale(.9);opacity:0}25%{opacity:1}}
+.zd-card:not(.open):hover,.zd-card:not(.open):focus-visible{--y:-10px;--t:0deg;z-index:2;filter:drop-shadow(0 10px 14px rgba(91,62,40,.22))}
+.zd-cards:has(.zd-card:nth-child(2):not(.open):hover) .zd-card:nth-child(1){--x:-8px;--t:-6.5deg}
+.zd-cards:has(.zd-card:nth-child(2):not(.open):hover) .zd-card:nth-child(3){--x:8px;--t:6.5deg}
+.zd-cards:has(.zd-card:nth-child(1):not(.open):hover) .zd-card:nth-child(n+2){--x:8px}
+.zd-cards:has(.zd-card:nth-child(3):not(.open):hover) .zd-card:nth-child(-n+2){--x:-8px}
+.zd-card.open{--t:0deg;--y:0px}
 .zd-inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform 650ms var(--ease-out)}
 .zd-card.open .zd-inner{transform:rotateY(180deg)}
 .zd-back,.zd-front{position:absolute;inset:0;border-radius:var(--radius-m);backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center;align-content:center;gap:var(--space-2);padding:var(--space-3) var(--space-2);box-shadow:var(--shadow-soft)}
@@ -672,7 +684,7 @@ footer b{font-family:var(--font-brand);font-size:2rem;color:var(--color-primary)
 .zd-more .btn{min-height:42px;font-size:.88rem}
 @media (min-width:600px){ .zd-box{padding:var(--space-7) var(--space-6)} .zd-front span{font-size:.86rem} .zd-front b{font-size:1.1rem} }
 @media (max-width:420px){ .zd-lucky{grid-template-columns:1fr} .zd-lucky li{grid-template-columns:auto 1fr;text-align:left;align-items:center;column-gap:var(--space-2)} .zd-lucky em{grid-column:2} .zd-lucky span{justify-content:flex-start} }
-@media (prefers-reduced-motion:reduce){ .zd-inner{transition:none} .zd-card:not(.open):hover{transform:none} }
+@media (prefers-reduced-motion:reduce){ .zd-inner{transition:none} .zd-card,.zd-cards.deal .zd-card{transition:none;animation:none} }
 
 /* ---------- Reveal on scroll: each section rises in once, its cards follow one after another.
    Only sections below the first screen are hidden, only when JavaScript runs, and never with reduced motion. ---------- */
@@ -723,18 +735,20 @@ html.intro:not(.intro-ready)::before{content:"";position:fixed;inset:0;z-index:9
 html.intro .brand b{visibility:hidden}
 /* everything else waits off-stage during the opening, then comes in after the logo lands (html.intro-show):
    the header from the logo to the right, then the page from top to bottom, then the bottom bar and floating buttons */
-html.intro .brand .mark,html.intro .bname small,html.intro .top-actions>*,html.intro main>*,html.intro .bottom-nav>*,html.intro .fab,html.intro .chat-open{opacity:0}
+html.intro .brand .mark,html.intro .bname small,html.intro .top-actions>*,html.intro .bottom-nav>*,html.intro .fab,html.intro .chat-open{opacity:0}
+/* the page itself is drawn (visible) under the cream cover, only lowered a little, so the banner counts as shown at once */
+html.intro main>*{transform:translateY(26px)}
 html.intro-show .brand .mark{animation:introPop .55s cubic-bezier(.3,1.5,.5,1) both}
 html.intro-show .bname small,html.intro-show .top-actions>*{animation:introRight .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(120ms + var(--q,0)*75ms)}
 html.intro-show .top-actions>*:nth-child(1){--q:1}html.intro-show .top-actions>*:nth-child(2){--q:2}html.intro-show .top-actions>*:nth-child(3){--q:3}html.intro-show .top-actions>*:nth-child(4){--q:4}html.intro-show .top-actions>*:nth-child(5){--q:5}
-html.intro-show main>*{animation:introDown .75s cubic-bezier(.2,.8,.2,1) both;animation-delay:600ms}
-html.intro-show main>*:nth-child(n+3){animation-delay:780ms}html.intro-show main>*:nth-child(n+4){animation-delay:960ms}html.intro-show main>*:nth-child(n+5){animation-delay:1080ms}
+html.intro-show main>*{animation:introRise .75s cubic-bezier(.2,.8,.2,1) both;animation-delay:0ms}
+html.intro-show main>*:nth-child(n+3){animation-delay:120ms}html.intro-show main>*:nth-child(n+4){animation-delay:240ms}html.intro-show main>*:nth-child(n+5){animation-delay:360ms}
 html.intro-show .bottom-nav>*{animation:introUpBar .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(120ms + var(--q,0)*70ms)}
 html.intro-show .bottom-nav>*:nth-child(2){--q:1}html.intro-show .bottom-nav>*:nth-child(3){--q:2}html.intro-show .bottom-nav>*:nth-child(4){--q:3}html.intro-show .bottom-nav>*:nth-child(5){--q:4}
 html.intro-show .fab,html.intro-show .chat-open{animation:introPop .55s 1.1s cubic-bezier(.3,1.5,.5,1) both}
 @keyframes introPop{from{opacity:0;transform:scale(.6)}}
 @keyframes introRight{from{opacity:0;transform:translateX(-14px)}}
-@keyframes introDown{from{opacity:0;transform:translateY(26px)}}
+@keyframes introRise{from{transform:translateY(26px)}}
 @keyframes introUpBar{from{opacity:0;transform:translateY(12px)}}
 .intro-ov{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;cursor:pointer}
 .intro-bg{position:absolute;inset:0;background:var(--color-bg);will-change:opacity}

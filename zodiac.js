@@ -486,7 +486,7 @@ function show(focus){
       <div><b>${name}</b><small>${pad2(from[0])}/${pad2(from[1])} – ${pad2(to[0])}/${pad2(to[1])} · nhóm ${elem} · ${trait}</small></div>
       <button type="button" class="zd-change" id="zdChange">Đổi ngày sinh</button></div>
     <p class="zd-ask" id="zdAsk">${chosen==null?"Hít một hơi thật sâu, rồi chọn một lá bài 👇":"Lá bài tuần này của bạn:"}</p>
-    <div class="zd-cards" role="group" aria-label="Ba lá bài">${CARDS.map((c,i)=>{ const r=reading(sign,i), open=chosen===i||(chosen!=null&&Z.peek?.includes(i)); return `
+    <div class="zd-cards${chosen==null?" deal":""}" role="group" aria-label="Ba lá bài">${CARDS.map((c,i)=>{ const r=reading(sign,i), open=chosen===i||(chosen!=null&&Z.peek?.includes(i)); return `
       <button type="button" class="zd-card${open?" open":""}${chosen===i?" chosen":""}" data-card="${i}" aria-pressed="${open}" aria-label="${open?`Lá ${c.name}: ${esc(r.tip)}`:`Lá bài ${i+1}, chưa lật`}">
         <span class="zd-inner"><span class="zd-back" aria-hidden="true"><svg class="icon"><use href="#i-ornament"/></svg><i>oomaichua</i></span>
         <span class="zd-front"><em>${c.mark}</em><b>${c.name}</b><span>${esc(r.tip)}</span></span></span>

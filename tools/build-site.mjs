@@ -4,12 +4,15 @@
    Usage: node tools/build-site.mjs <site folder> <image cache folder>
    Anything that fails here only means "use the Drive photos as before": the site is still published. */
 import { readFile, writeFile, mkdir, copyFile, access } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import path from "node:path";
 import sharp from "sharp";
-import { products, allImageIds, productPage, notFoundPage, sitemap, withManifest } from "./site-core.mjs";
+import { products, allImageIds, productPage, notFoundPage, sitemap, withManifest, firstBanner, outsideBannerUrls, driveIds, BANNER_SIZES, srcsetFor, esc } from "./site-core.mjs";
 
 const [SITE_DIR = "_site", CACHE = ".cache/img"] = process.argv.slice(2);
-const WIDTHS = [320, 720, 1200, 2000];
+const WIDTHS = [320, 720, 960, 1200, 1600, 2000];
+const QUALITY = 60;            // WebP quality: much lighter than the old 78, no visible difference on these photos
+const cacheName = (id, w) => `${id}-${w}.q${QUALITY}.webp`;   // a new quality makes new files instead of reusing old ones
 const exists = f => access(f).then(() => true, () => false);
 
 const indexHtml = await readFile(path.join(SITE_DIR, "index.html"), "utf8");
@@ -33,19 +36,41 @@ async function download(id) {
   return null;
 }
 async function photo(id) {
-  const files = WIDTHS.map(w => path.join(CACHE, `${id}-${w}.webp`));
+  await convert(id, () => download(id), "Drive");
+}
+/* one photo → img/<name>-<width>.webp in every size (kept in the cache between runs) */
+async function convert(name, get, from) {
+  const files = WIDTHS.map(w => path.join(CACHE, cacheName(name, w)));
   if (!(await Promise.all(files.map(exists))).every(Boolean)) {       // not in the cache from an earlier run
-    const buf = await download(id); if (!buf) { console.log(`  ✗ ${id}: không tải được từ Drive`); return; }
-    await writeFile(path.join(CACHE, `${id}.src`), buf);
-    for (const w of WIDTHS) await sharp(buf).rotate().resize({ width: w, withoutEnlargement: true }).webp({ quality: 78 }).toFile(path.join(CACHE, `${id}-${w}.webp`));
+    const src = path.join(CACHE, `${name}.src`);
+    const buf = (await exists(src)) ? await readFile(src) : await get();
+    if (!buf) { console.log(`  ✗ ${name}: không tải được từ ${from}`); return false; }
+    await writeFile(src, buf);
+    for (const w of WIDTHS) await sharp(buf).rotate().resize({ width: w, withoutEnlargement: true }).webp({ quality: QUALITY, effort: 5 }).toFile(path.join(CACHE, cacheName(name, w)));
   }
-  for (const w of WIDTHS) await copyFile(path.join(CACHE, `${id}-${w}.webp`), path.join(SITE_DIR, "img", `${id}-${w}.webp`));
-  manifest[id] = WIDTHS;
+  for (const w of WIDTHS) await copyFile(path.join(CACHE, cacheName(name, w)), path.join(SITE_DIR, "img", `${name}-${w}.webp`));
+  manifest[name] = WIDTHS;
+  return true;
+}
+/* holiday banners linked from other sites (e.g. Pexels): served from here instead, faster and without their cookies */
+const ext = {};
+async function outside(url) {
+  const name = "x" + createHash("sha1").update(url).digest("hex").slice(0, 12);
+  const get = async () => {
+    try {
+      const r = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(30000), headers: { "User-Agent": "Mozilla/5.0" } });
+      return r.ok && (r.headers.get("content-type") || "").startsWith("image/") ? Buffer.from(await r.arrayBuffer()) : null;
+    } catch { return null; }
+  };
+  if (await convert(name, get, url)) ext[url] = name;
 }
 if (data) {
   const ids = allImageIds(data);
   console.log(`Ảnh: ${ids.length}`);
   for (let i = 0; i < ids.length; i += 4) await Promise.all(ids.slice(i, i + 4).map(id => photo(id).catch(e => console.log(`  ✗ ${id}: ${e.message}`))));
+  const urls = outsideBannerUrls(data);
+  for (let i = 0; i < urls.length; i += 4) await Promise.all(urls.slice(i, i + 4).map(u => outside(u).catch(e => console.log(`  ✗ ${u}: ${e.message}`))));
+  console.log(`Ảnh banner từ trang khác: ${Object.keys(ext).length}/${urls.length}`);
   for (const p of products(data)) {
     const src = p.images.map(id => path.join(CACHE, `${id}.src`))[0];
     if (!src || !(await exists(src))) continue;
@@ -63,7 +88,19 @@ if (data) {
 }
 
 /* ---------- 2. pages ---------- */
-const html = withManifest(indexHtml, manifest);
+/* the first banner photo is asked for straight from the HTML, before app.js and data.json have loaded
+   (it is the largest thing on screen, so this is what makes the page feel fast) */
+let head = "";
+const fb = data && firstBanner(data);
+const localName = cell => { const id = driveIds(cell)[0]; return id ? (manifest[id] && id) : ext[cell]; };
+if (fb) {
+  const d = localName(fb.img), m = fb.imgM ? localName(fb.imgM) : d;
+  const line = (name, media) => `<link rel="preload" as="image" fetchpriority="high" imagesrcset="${esc(srcsetFor(name, manifest[name]))}" imagesizes="${BANNER_SIZES}" media="${media}">\n`;
+  if (d && m && d === m) head = line(d, "all");
+  else { if (d) head += line(d, "(min-width:600px)"); if (m) head += line(m, "(max-width:599px)"); }
+  console.log(head ? `Tải trước banner: ${d || "-"} / ${m || "-"}` : "Không tải trước banner (ảnh chưa có bản WebP)");
+}
+const html = withManifest(indexHtml, manifest, ext, head);
 await writeFile(path.join(SITE_DIR, "index.html"), html);
 await writeFile(path.join(SITE_DIR, "404.html"), notFoundPage(html, SITE));
 if (data) {
