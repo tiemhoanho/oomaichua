@@ -467,20 +467,22 @@ function renderGrid(){
   const shown=l.slice((S.page-1)*PRODUCTS_PER_PAGE,S.page*PRODUCTS_PER_PAGE); g.dataset.n=shown.length;   // 5 → one row of 5 on wide screens
   g.innerHTML=shown.map(p=>{
     const fav=S.fav.includes(p.id), off=p.status==="soldout";
+    // card in the "product list" style: photo, name, occasion tags, a line, then price · heart · bag
     return `<article class="card">
       <a class="card-link" href="#hoa/${esc(p.id)}" aria-label="Xem chi tiết ${esc(p.full)}">
         <div class="ph">
           <img alt="${esc(p.full)}" loading="lazy" data-main="${esc(p.id)}">
           ${p.images.length>1?`<img class="second" alt="" loading="lazy" data-second="${esc(p.id)}">`:""}
-          ${off?`<span class="pill dark">Hết hàng</span>`:p.featured?`<span class="pill star" role="img" aria-label="Nổi bật" title="Nổi bật">${icon("star")}</span>`:""}
+          ${off?`<span class="pill dark">Hết hàng</span>`:p.featured?`<span class="pill hot">Nổi bật</span>`:""}
           ${p.media.length>1?`<span class="count">${icon(p.media.some(m=>m.video)?"play":"image")}${p.media.length}</span>`:""}
         </div>
       </a>
-      <button type="button" class="fav" data-fav="${esc(p.id)}" aria-pressed="${fav}" aria-label="${fav?"Bỏ yêu thích":"Yêu thích"} ${esc(p.name)}">${icon("heart")}</button>
       <h3>${nameHTML(p)}</h3>
+      ${p.cats.length?`<ul class="card-tags" aria-label="Dịp tặng">${p.cats.slice(0,2).map(c=>`<li>${esc(c)}</li>`).join("")}</ul>`:""}
       <div class="row">
         <span class="price">${vnd(p.price)}</span>
-        ${off?`<button type="button" class="add" data-custom="${esc(p.id)}" aria-label="Liên hệ đặt làm ${esc(p.name)}">${icon("chat")}<span class="lbl">Đặt làm</span></button>`:`<button type="button" class="add" data-add="${esc(p.id)}" aria-label="Thêm ${esc(p.name)} vào giỏ">${icon("plus")}<span class="lbl">Thêm</span></button>`}
+        <button type="button" class="fav" data-fav="${esc(p.id)}" aria-pressed="${fav}" aria-label="${fav?"Bỏ yêu thích":"Yêu thích"} ${esc(p.name)}">${icon("heart")}</button>
+        ${off?`<button type="button" class="add" data-custom="${esc(p.id)}" aria-label="Liên hệ đặt làm ${esc(p.name)}">${icon("chat")}</button>`:`<button type="button" class="add" data-add="${esc(p.id)}" aria-label="Thêm ${esc(p.name)} vào giỏ">${icon("bag")}</button>`}
       </div>
     </article>`;}).join("");
   g.querySelectorAll("img[data-main]").forEach(img=>cover(img,byId(img.dataset.main),0,700));
