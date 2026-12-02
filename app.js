@@ -1381,7 +1381,7 @@ function introBrand(){
   const wordEl=ov.querySelector(".intro-word"), pen=ov.querySelector(".intro-pen"), ink=pen.firstElementChild, letters=[...wordEl.children].filter(x=>x.tagName==="SPAN");
   let over=false, timer=0, anims=[];
   const finish=()=>{ if(over) return; over=true; clearTimeout(timer); removeEventListener("keydown",finish); anims.forEach(a=>a.cancel());
-    root.classList.remove("intro","intro-ready"); ov.remove(); };
+    root.classList.add("intro-show"); root.classList.remove("intro","intro-ready"); ov.remove(); setTimeout(()=>root.classList.remove("intro-show"),2000); };
   const run=(el,frames,opt)=>{ const a=el.animate(frames,{fill:"both",...opt}); anims.push(a); return a; };
   const play=()=>{
     if(over) return;
