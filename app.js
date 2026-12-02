@@ -73,7 +73,6 @@ const ZALO_PHONE   = (CONTACT.zalo || CONTACT.phone).replace(/[^\d]/g,"");
 const SHOP_NAME    = "oomaichua";
 const SOLDOUT_TEXT = "Hết hàng, liên hệ shop để đặt làm";
 const PRODUCTS_PER_PAGE = 8;         // số mẫu hoa hiện trên mỗi trang
-const MOMENTS_PAGE = 8;              // số ảnh phản hồi hiện lần đầu
 /* Đặt hoa – bước "Nhận hoa" */
 const DELIVERY_NOTE = "Giao trong khu vực Hà Tĩnh · phí giao từ 20.000đ tuỳ khoảng cách, tiệm báo khi xác nhận đơn";
 const PICKUP_NOTE   = `Tiệm mở cửa ${CONTACT.hours}. Tiệm sẽ nhắn bạn địa chỉ và giờ hẹn lấy hoa.`;
@@ -760,15 +759,25 @@ document.addEventListener("keydown",e=>{
 
 /* ---------- Customer moments (tab phản hồi) ---------- */
 const M={ list:[], shown:0, idx:0, lastFocus:null };
+/* one polaroid per row of the Danh_Gia tab:
+   Tin_Nhan = the words written under the photo · Da_Mua = code of the bouquet bought (the first one if several)
+   Hien_Thi: "Có" → hang the customer's own photo · blank / "Không" → hang the bought bouquet's photo · "Ẩn" → leave the row out
+   The customer's picture (Hinh_Anh, often the message screenshot) always opens when the polaroid is tapped. */
 function toMoments(rows){
   const out=[];
   rows.forEach(r=>{
-    const show=pick(r,"hien_thi","show","status");
-    if(show && !/^(co|yes|x|1|true|hien)/.test(plain(show))) return;
-    const name=pick(r,"ten_khach","customer_name","khach_hang");
+    const show=plain(pick(r,"hien_thi","show","status"));
+    if(/^(an|hidden|0|false)$/.test(show)) return;
+    const m=parseMedia(pick(r,"hinh_anh","image_url")).find(x=>!x.video)||null;
+    const code=pick(r,"da_mua","đa_mua","ma_hoa").split(/[\s,;|/]+/).filter(Boolean)[0]||"";
     const flower=pick(r,"mau_hoa","flower_name","ten_mau");
-    const comment=pick(r,"nhan_xet","comment","loi_nhan");
-    parseMedia(pick(r,"hinh_anh","image_url")).filter(m=>!m.video).forEach(m=>out.push({ m, name, flower, comment }));
+    const p=(code&&byId(slugify(code)))||productFor(flower);
+    const own=/^(co|yes|x|1|true|hien)/.test(show);
+    if(!m&&!p) return;
+    out.push({ m, p, own:own&&!!m||!p,
+      name:pick(r,"ten_khach","customer_name","khach_hang"),
+      flower:p?p.name:flower,
+      comment:pick(r,"tin_nhan","nhan_xet","comment","loi_nhan") });
   });
   return out;
 }
@@ -776,21 +785,74 @@ function productFor(flower){
   if(!flower) return null; const f=plain(flower);
   return S.all.find(p=>plain(p.full)===f||plain(p.name)===f)||S.all.find(p=>plain(p.full).includes(f)||f.includes(plain(p.name)))||null;
 }
-function momentAlt(x,i){ return [`Ảnh phản hồi ${i+1} từ khách hàng`, x.name&&`của ${x.name}`, x.flower&&`– mẫu ${x.flower}`].filter(Boolean).join(" "); }
+function momentAlt(x,i){ return [x.own?`Ảnh khách gửi tiệm ${i+1}`:`Bó hoa khách đã mua`, x.name&&`của ${x.name}`, x.flower&&`– mẫu ${x.flower}`].filter(Boolean).join(" "); }
+const PL_TILTS=[-3,2.4,-1.6,3.2,-2.4,1.8,-2.8,2];
 function renderMoments(){
   const sec=$("moments"); sec.hidden=!M.list.length; if(!M.list.length) return;
   $("momentsCount").innerHTML=`${icon("camera")}${M.list.length} khoảnh khắc`;
   $("momentsCount").querySelector(".icon").style.cssText="width:16px;height:16px";
-  const html=M.list.slice(M.shownRendered||0,M.shown).map((x,k)=>{ const i=(M.shownRendered||0)+k; const cap=x.name||x.flower||x.comment; return `
-    <button type="button" class="moment" data-moment="${i}" aria-label="Phóng to ${esc(momentAlt(x,i))}">
-      <div class="mimg"><img class="mfg" alt="${esc(momentAlt(x,i))}" loading="lazy" data-mi="${i}"><span class="zoom">${icon("expand")}</span></div>
-      ${cap?`<div class="cap">${x.comment?`<q>${esc(x.comment)}</q>`:""}${x.name?`<b>${esc(x.name)}</b>`:""}${x.flower?`<small>Mẫu ${esc(x.flower)}</small>`:""}</div>`:""}
-    </button>`; }).join("");
-  $("masonry").insertAdjacentHTML("beforeend",html);
-  $("masonry").querySelectorAll("img[data-mi]:not([src])").forEach(img=>setImg(img,M.list[+img.dataset.mi].m,800));
-  M.shownRendered=M.shown;
-  $("momentsMore").hidden=M.shown>=M.list.length;
+  const html=M.list.map((x,i)=>{ const note=[x.name, x.flower&&`mẫu ${x.flower}`].filter(Boolean).join(" · ")||(x.own?"khách gửi tiệm":"");
+    return `<div class="pl-item" data-pl="${i}" style="--tilt:${PL_TILTS[i%PL_TILTS.length]}deg;--k:${i};--amp:${1+(i%3)*.25}">
+      <div class="pl-hang"><span class="pl-peg" aria-hidden="true"></span>
+        <button type="button" class="pl-photo" data-moment="${i}" aria-label="${esc([x.comment&&`“${x.comment}”`, note].filter(Boolean).join(", ")||momentAlt(x,i))}. Bấm để xem ${x.m?"ảnh khách gửi":"ảnh lớn"}">
+          <span class="pl-pic"><img alt="${esc(momentAlt(x,i))}" loading="lazy" draggable="false" data-mi="${i}"></span>
+          ${x.comment?`<span class="pl-cap">“${esc(x.comment)}”</span>`:""}
+          ${note?`<span class="pl-note">${esc(note)}</span>`:""}
+        </button></div></div>`; }).join("");
+  $("plTrack").querySelectorAll(".pl-item").forEach(el=>el.remove());
+  $("plTrack").insertAdjacentHTML("beforeend",html);
+  $("plTrack").querySelectorAll("img[data-mi]").forEach(img=>{ const x=M.list[+img.dataset.mi];
+    if(x.own) setImg(img,x.m,fitW(smallScreen.matches?240:280)); else cover(img,x.p,0,fitW(smallScreen.matches?240:280)); });
+  drawRope(); plScrolled(); loadNoteFont();
 }
+/* the line: through every peg, sagging between them */
+function drawRope(){
+  const t=$("plTrack"), pegs=[...t.querySelectorAll(".pl-item")].map(el=>el.offsetLeft+el.offsetWidth/2); if(!pegs.length) return;
+  const W=t.scrollWidth, Y=34, gap=pegs.length>1?pegs[1]-pegs[0]:300, sag=Math.min(26,gap*.08);
+  let d=`M 0 ${Y-10} Q ${pegs[0]/2} ${Y+sag*.6} ${pegs[0]} ${Y}`;
+  for(let i=1;i<pegs.length;i++) d+=` Q ${(pegs[i-1]+pegs[i])/2} ${Y+sag} ${pegs[i]} ${Y}`;
+  d+=` Q ${(pegs.at(-1)+W)/2} ${Y+sag*.6} ${W} ${Y-10}`;
+  const svg=t.querySelector(".pl-rope"); svg.setAttribute("width",W); svg.setAttribute("height",80); svg.firstElementChild.setAttribute("d",d);
+}
+/* which polaroid is "current" (phones: the one in the middle; wide screens: the first from the left), and the swing */
+const wideLine=matchMedia("(min-width:900px)");
+const PL={ lastX:0, lastT:0, swing:0, vel:0, raf:0, active:0 };
+function plSpring(){
+  PL.vel+=-PL.swing*.08; PL.vel*=.86; PL.swing+=PL.vel;
+  const still=Math.abs(PL.swing)<.02&&Math.abs(PL.vel)<.02;
+  $("plTrack").style.setProperty("--swing",still?"0deg":`${PL.swing.toFixed(2)}deg`);
+  PL.raf=still?0:requestAnimationFrame(plSpring);
+}
+function plScrolled(){
+  const s=$("plScroller"), items=[...$("plTrack").querySelectorAll(".pl-item")]; if(!items.length) return;
+  const now=performance.now(), dx=s.scrollLeft-PL.lastX, dt=Math.max(16,now-PL.lastT); PL.lastX=s.scrollLeft; PL.lastT=now;
+  if(!reduceMotion&&dx){ PL.vel+=Math.max(-1.2,Math.min(1.2,-dx/dt*.9)); if(!PL.raf) PL.raf=requestAnimationFrame(plSpring); }
+  const pad=parseFloat(getComputedStyle(s).scrollPaddingLeft)||0, ref=wideLine.matches?s.scrollLeft+pad:s.scrollLeft+s.clientWidth/2;
+  let best=0, bd=Infinity;
+  items.forEach((el,i)=>{ const c=wideLine.matches?el.offsetLeft:el.offsetLeft+el.offsetWidth/2, d=Math.abs(c-ref); if(d<bd){ bd=d; best=i; } });
+  if(best!==PL.active||!items[best].classList.contains("is-active")){ items.forEach((el,i)=>el.classList.toggle("is-active",i===best)); PL.active=best; }
+  $("plCount").innerHTML=`${String(best+1).padStart(2,"0")} <small>/ ${String(items.length).padStart(2,"0")}</small>`;
+  $("plPrev").disabled=best===0; $("plNext").disabled=best===items.length-1||s.scrollLeft+s.clientWidth>=s.scrollWidth-4;
+  const last=items.at(-1); $("plCtrl").hidden=last.offsetLeft+last.offsetWidth<=s.clientWidth;   // everything fits: nothing to scroll
+}
+function plGo(dir){
+  const s=$("plScroller"), items=$("plTrack").querySelectorAll(".pl-item"), el=items[Math.max(0,Math.min(items.length-1,PL.active+dir))]; if(!el) return;
+  const pad=parseFloat(getComputedStyle(s).scrollPaddingLeft)||0;
+  s.scrollTo({ left:wideLine.matches?el.offsetLeft-pad:el.offsetLeft+el.offsetWidth/2-s.clientWidth/2, behavior:reduceMotion?"auto":"smooth" });
+}
+/* the handwriting font with Vietnamese letters, fetched only when the polaroids are about to be seen */
+let noteFont=false;
+function loadNoteFont(){
+  if(noteFont) return; noteFont=true;
+  const go=()=>{ const l=document.createElement("link"); l.rel="stylesheet"; l.href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap"; document.head.appendChild(l); };
+  if(!("IntersectionObserver" in window)) return go();
+  const io=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ io.disconnect(); go(); } },{ rootMargin:"600px 0px" });
+  io.observe($("moments"));
+}
+$("plScroller").addEventListener("scroll",plScrolled,{ passive:true });
+$("plPrev").addEventListener("click",()=>plGo(-1));
+$("plNext").addEventListener("click",()=>plGo(1));
+addEventListener("resize",()=>{ if(M.list.length){ drawRope(); plScrolled(); } });
 function openLightbox(i){
   M.lastFocus=document.activeElement;
   $("lightbox").classList.add("on"); $("lightbox").setAttribute("aria-hidden","false");
@@ -800,13 +862,13 @@ function openLightbox(i){
 }
 function showMoment(i){
   const n=M.list.length; M.idx=(i+n)%n; const x=M.list[M.idx];
-  const img=$("lbImg"); img.alt=momentAlt(x,M.idx); setImg(img,x.m,1600);
+  const img=$("lbImg"); img.alt=x.m?`Ảnh khách gửi tiệm ${M.idx+1}`:momentAlt(x,M.idx); if(x.m) setImg(img,x.m,1600); else cover(img,x.p,0,1600);
   $("lbCount").textContent=`${M.idx+1} / ${n}`;
   $("lbPrev").hidden=$("lbNext").hidden=n<2;
   const p=productFor(x.flower);
   $("lbCap").innerHTML=[x.comment&&`<q>${esc(x.comment)}</q>`, x.name&&`<div>– ${esc(x.name)}</div>`,
     x.flower&&(p?`<div>Mẫu đã đặt: <a href="#hoa/${esc(p.id)}" data-lb-product>${esc(x.flower)}</a></div>`:`<div>Mẫu đã đặt: ${esc(x.flower)}</div>`)].filter(Boolean).join("");
-  [M.idx-1,M.idx+1].forEach(k=>{ const pre=new Image(); setImg(pre,M.list[(k+n)%n].m,1600); });
+  [M.idx-1,M.idx+1].forEach(k=>{ const y=M.list[(k+n)%n], pre=new Image(); if(y.m) setImg(pre,y.m,1600); else cover(pre,y.p,0,1600); });
 }
 function closeLightbox(){ topLayer()==="lightbox"?history.back():hideLightbox(); }
 function hideLightbox(){
@@ -814,8 +876,7 @@ function hideLightbox(){
   if(!document.querySelector(".sheet.on,.drawer.on")) document.body.style.overflow="";
   M.lastFocus?.focus?.(); M.lastFocus=null;
 }
-$("masonry").addEventListener("click",e=>{ const b=e.target.closest("[data-moment]"); if(b) openLightbox(+b.dataset.moment); });
-$("momentsMore").addEventListener("click",()=>{ const first=M.shown; M.shown=Math.min(M.list.length,M.shown+MOMENTS_PAGE); renderMoments(); $("masonry").querySelector(`[data-moment="${first}"]`)?.focus(); });
+$("plTrack").addEventListener("click",e=>{ const b=e.target.closest("[data-moment]"); if(b) openLightbox(+b.dataset.moment); });
 $("lbClose").addEventListener("click",closeLightbox);
 $("lbPrev").addEventListener("click",()=>showMoment(M.idx-1));
 $("lbNext").addEventListener("click",()=>showMoment(M.idx+1));
@@ -1319,7 +1380,7 @@ function showData(d,src){
   }
   if(products||banners){ B.list=buildBanners(d.banners||[]); renderBanners(); }
   if(feedback&&!$("lightbox").classList.contains("on")){
-    $("masonry").innerHTML=""; M.list=toMoments(d.feedback||[]); M.shown=Math.min(M.list.length,MOMENTS_PAGE); M.shownRendered=0; renderMoments();
+    M.list=toMoments(d.feedback||[]); renderMoments();
   }
   if(first){
     const rows=d.banners||[], tet=tetSeason(rows);

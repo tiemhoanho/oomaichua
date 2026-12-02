@@ -32,7 +32,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&text=oomaichua&display=swap" rel="stylesheet">
 <!-- list of photos already converted to WebP (filled in by tools/build-site.mjs in the GitHub Action) -->
 <script>window.IMG_MANIFEST={};window.IMG_EXT={};</script>
-<link rel="stylesheet" href="style.css?v=31">
+<link rel="stylesheet" href="style.css?v=32">
 <!-- second look "Góc nhỏ chữa lành" (moss green), switched in the sheet (tab Cai_Dat): remembered so a returning visitor sees it at once -->
 <script>try{if(localStorage.getItem("oomai_theme")==="moss")document.documentElement.dataset.theme="moss"}catch(e){}</script>
 <!-- opening animation: once per visit, only on the home page (not when a bouquet link is opened), never with reduced motion; app.js plays it -->
@@ -162,13 +162,20 @@
     <nav class="pager" id="pager" aria-label="Phân trang mẫu hoa" hidden></nav>
   </section>
 
-  <section class="wrap moments" id="moments" aria-labelledby="momentsTitle" hidden>
-    <div class="sec-head">
-      <div><h2 id="momentsTitle">Khoảnh khắc từ khách hàng</h2></div>
+  <!-- customer moments: polaroids hung on a line (tab Danh_Gia of the sheet; app.js renderMoments) -->
+  <section class="moments" id="moments" aria-labelledby="momentsTitle" hidden>
+    <div class="wrap sec-head">
+      <div><p class="sec-kicker">Khách nói gì</p><h2 id="momentsTitle">Khoảnh khắc từ khách hàng</h2></div>
       <span class="count-pill" id="momentsCount"></span>
     </div>
-    <div class="masonry" id="masonry"></div>
-    <div class="more"><button type="button" class="btn btn-outline" id="momentsMore" hidden>Xem thêm khoảnh khắc</button></div>
+    <div class="pl-scroller" id="plScroller" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Ảnh và lời nhắn của khách">
+      <div class="pl-track" id="plTrack"><svg class="pl-rope" aria-hidden="true"><path/></svg></div>
+    </div>
+    <div class="pl-ctrl" id="plCtrl">
+      <button type="button" class="arrow" id="plPrev" aria-label="Ảnh trước"><svg class="icon"><use href="#i-left"/></svg></button>
+      <span class="pl-count" id="plCount" aria-live="polite"></span>
+      <button type="button" class="arrow" id="plNext" aria-label="Ảnh sau"><svg class="icon"><use href="#i-right"/></svg></button>
+    </div>
   </section>
 
   <section class="wrap" aria-labelledby="howTitle">
@@ -316,7 +323,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- after editing style.css / app.js / seasons.*, raise the v= number by one (v=2 → v=3) in BOTH lines (style.css above, app.js here) so visitors get the new files -->
-<script src="app.js?v=26"></script>
+<script src="app.js?v=27"></script>
 <script src="zodiac.js?v=34"></script>
 </body>
 </html>

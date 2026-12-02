@@ -12,7 +12,9 @@
 var TABS = {
   // Tab hoa: nếu không có tab tên này (vd đang là "Trang tính1"), script tự tìm tab đầu tiên có cột Ten_Mau
   products: { name: 'San_Pham',  key: 'ten_mau', columns: ['ma', 'ten_mau', 'gia', 'danh_muc', 'hinh_anh', 'mo_ta', 'trang_thai', 'noi_bat', 'kich_thuoc', 'so_luong'] },
-  feedback: { name: 'Danh_Gia',  columns: ['hinh_anh', 'hien_thi', 'ten_khach', 'mau_hoa', 'nhan_xet'] },
+  // Danh_Gia: Hinh_Anh = ảnh khách gửi · Tin_Nhan = lời nhắn in trên ảnh · Da_Mua = mã hoa khách mua (vd H2, H5)
+  // Hien_Thi: Có = treo ảnh của khách · trống/Không = treo ảnh bó hoa đã mua · Ẩn = không đưa lên web
+  feedback: { name: 'Danh_Gia',  columns: ['hinh_anh', 'hien_thi', 'ten_khach', 'mau_hoa', 'nhan_xet', 'tin_nhan', 'da_mua'] },
   banners:  { name: 'Banner',    columns: ['hinh_anh', 'hinh_anh_mobile', 'nhan', 'tieu_de', 'mo_ta', 'lien_ket', 'ngay_le', 'tu_ngay', 'den_ngay', 'mau_chu', 'thu_tu', 'hien_thi'] },
   // Hỏi đáp: chỉ gửi ra web những dòng đã có câu trả lời và ghi Hien_Thi = "Có" (bản nháp được giữ riêng)
   faq:      { name: 'Hoi_Dap',   columns: ['cau_hoi', 'tra_loi', 'tu_khoa', 'thu_tu', 'hien_thi'],
@@ -43,7 +45,7 @@ function readTab(tab) {
   if (!sheet) return [];
   var values = sheet.getDataRange().getDisplayValues(); // lấy đúng chữ đang hiển thị trong Sheet
   if (values.length < 2) return [];
-  var headers = values[0].map(function (h) { return String(h).trim().toLowerCase(); });
+  var headers = values[0].map(header);
   return values.slice(1)
     .filter(function (row) { return row.some(function (v) { return String(v).trim() !== ''; }); })
     .map(function (row) {
@@ -60,7 +62,11 @@ function hasColumn(sheet, column) { // dòng đầu của tab có cột này kh�
   var width = sheet.getLastColumn();
   if (!width) return false;
   return sheet.getRange(1, 1, 1, width).getDisplayValues()[0]
-    .some(function (h) { return String(h).trim().toLowerCase() === column; });
+    .some(function (h) { return header(h) === column; });
+}
+
+function header(h) { // tên cột không dấu, chữ thường: "Đã_Mua" / "Đa_Mua" -> "da_mua"
+  return plain(h).replace(/đ/g, 'd');
 }
 
 function plain(text) { // bỏ dấu, chữ thường: "Có" -> "co"
