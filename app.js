@@ -1365,23 +1365,30 @@ function setupReveal(){
   });
   if(waiting.size){ addEventListener("scroll",later,{passive:true}); addEventListener("resize",later); addEventListener("hashchange",()=>setTimeout(check,400)); }
 }
-/* ---------- The shop name is written by a pen when the page opens (style.css: .pen) ---------- */
-function writeBrand(){
-  const b=document.querySelector(".brand b");
-  if(!b||reduceMotion||!document.fonts) return;
-  b.classList.add("pen-on");                                  // ink hidden until the pen has passed
-  const start=()=>{
-    const probe=document.createElement("i");                  // where the letters sit, so the pen traces them exactly
-    probe.style.cssText="display:inline-block;width:0;height:0;vertical-align:baseline";
-    b.appendChild(probe); const base=probe.offsetTop; probe.remove();
-    const NS="http://www.w3.org/2000/svg", svg=document.createElementNS(NS,"svg"), t=document.createElementNS(NS,"text");
-    svg.setAttribute("class","pen"); svg.setAttribute("aria-hidden","true");
-    t.setAttribute("x",parseFloat(getComputedStyle(b).paddingLeft)||0); t.setAttribute("y",base);
-    t.textContent=b.textContent; svg.appendChild(t); b.appendChild(svg);
-    b.classList.add("pen-go");
-    setTimeout(()=>{ svg.remove(); b.classList.remove("pen-on","pen-go"); },3200);
+/* ---------- Opening, once per visit (index.html <head> decides; style.css: .intro-ov):
+   a pen line is drawn, "oomaichua" grows out of it letter by letter, then the name flies into the header ---------- */
+function introBrand(){
+  const root=document.documentElement, b=document.querySelector(".brand b");
+  if(!root.classList.contains("intro")) return;
+  try{ sessionStorage.setItem("oomai_intro","1"); }catch(e){}
+  if(!b||reduceMotion){ root.classList.remove("intro"); return; }
+  const word=b.textContent.trim(), ov=document.createElement("div");
+  ov.className="intro-ov"; ov.setAttribute("aria-hidden","true");
+  ov.innerHTML=`<div class="intro-word"><span class="intro-letters">${[...word].map((ch,k)=>`<span style="--k:${k}">${esc(ch)}</span>`).join("")}</span><svg class="intro-line" viewBox="0 0 240 40" preserveAspectRatio="xMaxYMid slice"><path d="M6 30 C 16 16 30 8 38 17 S 34 34 25 27 S 44 12 76 22 S 128 33 168 22 S 214 13 234 20"/></svg></div>`;
+  document.body.appendChild(ov); root.classList.add("intro-ready");
+  let over=false, timer=0;
+  const finish=()=>{ if(over) return; over=true; clearTimeout(timer); removeEventListener("keydown",finish);
+    ov.remove(); root.classList.remove("intro","intro-ready"); root.classList.add("intro-in"); setTimeout(()=>root.classList.remove("intro-in"),1400); };
+  const fly=()=>{
+    const w=ov.querySelector(".intro-letters"), from=w.getBoundingClientRect(), to=b.getBoundingClientRect(), pad=parseFloat(getComputedStyle(b).paddingLeft)||0;
+    const s=(to.width-2*pad)/from.width;
+    w.style.transformOrigin="0 50%";
+    w.style.transform=`translate(${(to.left+pad-from.left).toFixed(1)}px,${(to.top+to.height/2-(from.top+from.height/2)).toFixed(1)}px) scale(${s.toFixed(4)})`;
+    ov.classList.add("fly"); timer=setTimeout(finish,720);
   };
-  Promise.race([document.fonts.load('700 1em "Dancing Script"',b.textContent),new Promise(r=>setTimeout(r,1500))]).then(start,start);
+  const play=()=>{ if(over) return; ov.classList.add("play"); timer=setTimeout(fly,700+word.length*90+560); };
+  ov.addEventListener("click",finish); addEventListener("keydown",finish);            // any tap or key skips the opening
+  Promise.race([document.fonts?document.fonts.load('700 1em "Dancing Script"',word):0,new Promise(r=>setTimeout(r,1200))]).then(play,play);
 }
-writeBrand();
+introBrand();
 document.addEventListener("DOMContentLoaded",setupReveal);
