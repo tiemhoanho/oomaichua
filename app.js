@@ -941,7 +941,7 @@ function hideLightbox(){
 }
 /* tap the current polaroid → the customer's picture; tap another one → bring it to the middle */
 $("plTrack").addEventListener("click",e=>{ const b=e.target.closest("[data-moment]"); if(!b||PL.justDragged) return;
-  const i=+b.dataset.moment; if(i===Math.round(PL.target)) openLightbox(i); else plGoTo(i); });
+  const i=+b.dataset.moment; if(i===Math.round(PL.to)) openLightbox(i); else plGoTo(i); });
 $("lbClose").addEventListener("click",closeLightbox);
 $("lbPrev").addEventListener("click",()=>showMoment(M.idx-1));
 $("lbNext").addEventListener("click",()=>showMoment(M.idx+1));
