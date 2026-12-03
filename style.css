@@ -759,11 +759,11 @@ html.intro main>*{transform:translateY(26px)}
 html.intro-show .brand .mark{animation:introPop .55s cubic-bezier(.3,1.5,.5,1) both}
 html.intro-show .bname small,html.intro-show .top-actions>*{animation:introRight .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(120ms + var(--q,0)*75ms)}
 html.intro-show .top-actions>*:nth-child(1){--q:1}html.intro-show .top-actions>*:nth-child(2){--q:2}html.intro-show .top-actions>*:nth-child(3){--q:3}html.intro-show .top-actions>*:nth-child(4){--q:4}html.intro-show .top-actions>*:nth-child(5){--q:5}
-html.intro-show main>*{animation:introRise .75s cubic-bezier(.2,.8,.2,1) both;animation-delay:0ms}
-html.intro-show main>*:nth-child(n+3){animation-delay:120ms}html.intro-show main>*:nth-child(n+4){animation-delay:240ms}html.intro-show main>*:nth-child(n+5){animation-delay:360ms}
+html.intro-show main>*{animation:introRise .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:0ms}
+html.intro-show main>*:nth-child(n+3){animation-delay:80ms}html.intro-show main>*:nth-child(n+4){animation-delay:160ms}html.intro-show main>*:nth-child(n+5){animation-delay:240ms}
 html.intro-show .bottom-nav>*{animation:introUpBar .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(120ms + var(--q,0)*70ms)}
 html.intro-show .bottom-nav>*:nth-child(2){--q:1}html.intro-show .bottom-nav>*:nth-child(3){--q:2}html.intro-show .bottom-nav>*:nth-child(4){--q:3}html.intro-show .bottom-nav>*:nth-child(5){--q:4}
-html.intro-show .fab,html.intro-show .chat-open{animation:introPop .55s 1.1s cubic-bezier(.3,1.5,.5,1) both}
+html.intro-show .fab,html.intro-show .chat-open{animation:introPop .5s .6s cubic-bezier(.3,1.5,.5,1) both}
 @keyframes introPop{from{opacity:0;transform:scale(.6)}}
 @keyframes introRight{from{opacity:0;transform:translateX(-14px)}}
 @keyframes introRise{from{transform:translateY(26px)}}

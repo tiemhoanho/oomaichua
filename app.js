@@ -1503,12 +1503,16 @@ function setupReveal(){
   if(waiting.size){ addEventListener("scroll",later,{passive:true}); addEventListener("resize",later); addEventListener("hashchange",()=>setTimeout(check,400)); }
 }
 /* ---------- Opening, once per visit (index.html <head> decides; style.css: .intro-ov):
-   a pen line is drawn, "oomaichua" grows out of it letter by letter, then the name flies into the header ---------- */
+   a pen line is drawn, "oomaichua" grows out of it letter by letter, then the name flies into the header.
+   Time budget, counted from opening the address: under 2 s until the page is usable.
+   font wait ≤ 150 ms · pen 260 ms · letters 32 ms apart · short hold · fly 460 ms while the cover fades (340 ms);
+   if the script only starts after 700 ms (slow connection) the opening is skipped ---------- */
 function introBrand(){
   const root=document.documentElement, b=document.querySelector(".brand b");
   if(!root.classList.contains("intro")) return;
   try{ sessionStorage.setItem("oomai_intro","1"); }catch(e){}
-  if(!b||reduceMotion||!Element.prototype.animate){ root.classList.remove("intro"); return; }
+  // a slow connection started us late: skip the show rather than keep the visitor waiting past ~2 s
+  if(!b||reduceMotion||!Element.prototype.animate||performance.now()>700){ root.classList.remove("intro"); return; }
   const word=b.textContent.trim(), ov=document.createElement("div");
   ov.className="intro-ov"; ov.setAttribute("aria-hidden","true");
   // the word sits in its final place from the start (hidden), so nothing reflows while it is written:
@@ -1524,7 +1528,7 @@ function introBrand(){
     if(over) return;
     const W=wordEl.getBoundingClientRect().width, fs=parseFloat(getComputedStyle(wordEl).fontSize), L=W+fs*1.1;
     const edges=letters.map(x=>x.offsetLeft+x.offsetWidth);                 // where each letter ends: the pen is used up to here
-    const DRAW=700, GAP=85, START=DRAW, END=START+letters.length*GAP, TOTAL=END+260;
+    const DRAW=260, GAP=32, START=DRAW, END=START+letters.length*GAP, TOTAL=END+80;
     pen.style.width=`${L}px`;
     letters.forEach(x=>{ x.style.backgroundSize=`${W}px 100%`; x.style.backgroundPosition=`${-x.offsetLeft}px 0`; });   // one gradient across the whole word, like the header logo
     // the pen line: drawn left→right (DRAW), then eaten from the left as each letter appears; a clip that moves with transforms
@@ -1534,20 +1538,20 @@ function introBrand(){
     run(pen,frames,{duration:TOTAL,easing:"linear"});
     run(ink,frames.map(f=>({...f,transform:f.transform.replace(/translateX\((-?)/,(m,neg)=>`translateX(${neg?"":"-"}`)})),{duration:TOTAL,easing:"linear"});
     run(pen,[{opacity:1},{opacity:1,offset:.9},{opacity:0}],{duration:TOTAL});
-    letters.forEach((x,k)=>run(x,[{opacity:0,transform:"translateY(.14em) scale(.9)"},{opacity:1,transform:"none"}],{duration:340,delay:START+k*GAP,easing:"cubic-bezier(.2,.8,.2,1)"}));
-    timer=setTimeout(fly,TOTAL+380);
+    letters.forEach((x,k)=>run(x,[{opacity:0,transform:"translateY(.14em) scale(.9)"},{opacity:1,transform:"none"}],{duration:220,delay:START+k*GAP,easing:"cubic-bezier(.2,.8,.2,1)"}));
+    timer=setTimeout(fly,TOTAL+60);
   };
   const fly=()=>{
     const from=wordEl.getBoundingClientRect(), to=b.getBoundingClientRect(), pad=parseFloat(getComputedStyle(b).paddingLeft)||0;
     const s=(to.width-2*pad)/from.width, dx=to.left+pad-from.left, dy=to.top+to.height/2-(from.top+from.height/2);
     ov.classList.add("fly");
     wordEl.style.transformOrigin="0 50%";
-    run(wordEl,[{transform:"none"},{transform:`translate(${dx}px,${dy}px) scale(${s})`}],{duration:700,easing:"cubic-bezier(.7,0,.2,1)"});
-    run(ov.querySelector(".intro-bg"),[{opacity:1},{opacity:0}],{duration:560,delay:80,easing:"ease-out"});
-    timer=setTimeout(finish,720);
+    run(wordEl,[{transform:"none"},{transform:`translate(${dx}px,${dy}px) scale(${s})`}],{duration:460,easing:"cubic-bezier(.7,0,.2,1)"});
+    run(ov.querySelector(".intro-bg"),[{opacity:1},{opacity:0}],{duration:340,easing:"ease-out"});
+    timer=setTimeout(finish,470);
   };
   ov.addEventListener("click",finish); addEventListener("keydown",finish);            // any tap or key skips the opening
-  Promise.race([document.fonts?document.fonts.load('700 1em "Dancing Script"',word):0,new Promise(r=>setTimeout(r,1200))]).then(play,play);
+  Promise.race([document.fonts?document.fonts.load('700 1em "Dancing Script"',word):0,new Promise(r=>setTimeout(r,150))]).then(play,play);
 }
 introBrand();
 document.addEventListener("DOMContentLoaded",setupReveal);
