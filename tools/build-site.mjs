@@ -7,7 +7,7 @@ import { readFile, writeFile, mkdir, copyFile, access } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import path from "node:path";
 import sharp from "sharp";
-import { products, allImageIds, productPage, notFoundPage, sitemap, withManifest, firstBanner, outsideBannerUrls, driveIds, BANNER_SIZES, srcsetFor, esc } from "./site-core.mjs";
+import { products, allImageIds, productPage, notFoundPage, sitemap, withManifest, themeOf, firstBanner, outsideBannerUrls, driveIds, BANNER_SIZES, srcsetFor, esc } from "./site-core.mjs";
 
 const [SITE_DIR = "_site", CACHE = ".cache/img"] = process.argv.slice(2);
 const WIDTHS = [320, 720, 960, 1200, 1600, 2000];
@@ -107,7 +107,12 @@ if (fb) {
   else { if (d) head += line(d, "(min-width:600px)"); if (m) head += line(m, "(max-width:599px)"); }
   console.log(head ? `Tải trước banner: ${d || "-"} / ${m || "-"}` : "Không tải trước banner (ảnh chưa có bản WebP)");
 }
-const html = withManifest(indexHtml, manifest, ext, head).replaceAll(`${SITE}og-image.jpg`, `${SITE}${OG_IMAGE}`);
+let html = withManifest(indexHtml, manifest, ext, head).replaceAll(`${SITE}og-image.jpg`, `${SITE}${OG_IMAGE}`);
+/* the page opens in the colours chosen in the sheet: a first visit no longer switches colour when the data arrives
+   (the opening pen line and "oomaichua" changed colour half way through) */
+const theme = themeOf(data);
+if (theme) html = html.replace('<html lang="vi">', `<html lang="vi" data-theme="${theme}">`);
+console.log(`Giao diện: ${theme || "mặc định"}`);
 await writeFile(path.join(SITE_DIR, "index.html"), html);
 await writeFile(path.join(SITE_DIR, "404.html"), notFoundPage(html, SITE));
 if (data) {

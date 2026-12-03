@@ -2,6 +2,9 @@
    The product rules (id, name, price, hidden) MUST stay the same as toProduct() in app.js,
    otherwise the page /hoa/<id>/ would not match the bouquet the app opens. */
 
+/* the colour look chosen in the sheet (tab Cai_Dat, row Giao_Dien_Xanh_Reu) – same rule as themeFrom() in app.js */
+export const themeOf = data => (data && data.settings || []).some(r => plain(r.cai_dat).replace(/[^a-z]/g, "") === "giaodienxanhreu"
+  && /^(bat|co|on|true|1|x)$/.test(plain(r.gia_tri).trim())) ? "moss" : "";
 export const plain = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d").toLowerCase();
 export const slugify = s => plain(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const pick = (r, ...k) => { for (const x of k) if (r[x] != null && String(r[x]).trim() !== "") return String(r[x]).trim(); return ""; };

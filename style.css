@@ -773,6 +773,6 @@ html.intro-show .fab,html.intro-show .chat-open{animation:introPop .55s 1.1s cub
 .intro-ov.fly{pointer-events:none}
 .intro-word{position:relative;font-family:var(--font-brand);font-weight:700;font-size:clamp(3.4rem,11vw,6.2rem);line-height:1.05;color:var(--color-primary);white-space:nowrap;will-change:transform}
 .intro-word>span{display:inline-block;opacity:0;will-change:opacity,transform;background:var(--gradient-brand);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding:0 .04em;margin:0 -.04em}
-.intro-pen{position:absolute;left:0;top:47%;height:.42em;overflow:hidden;will-change:transform}
+.intro-pen{position:absolute;left:0;top:47%;height:.42em;overflow:hidden;will-change:transform;opacity:0}   /* shown by its animation: no line sitting there while the font loads */
 .intro-pen svg{display:block;width:100%;height:100%;overflow:visible;will-change:transform}
 .intro-pen path{fill:none;stroke:var(--color-primary);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}

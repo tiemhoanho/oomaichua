@@ -1523,18 +1523,18 @@ function introBrand(){
   const play=()=>{
     if(over) return;
     const W=wordEl.getBoundingClientRect().width, fs=parseFloat(getComputedStyle(wordEl).fontSize), L=W+fs*1.1;
-    const edges=letters.map(x=>x.offsetLeft+x.offsetWidth);                 // where each letter ends: the pen is used up to here
+    const last=letters.at(-1), endX=last.offsetLeft+last.offsetWidth;      // the pen is used up to the end of the word
     const DRAW=700, GAP=85, START=DRAW, END=START+letters.length*GAP, TOTAL=END+260;
     pen.style.width=`${L}px`;
     letters.forEach(x=>{ x.style.backgroundSize=`${W}px 100%`; x.style.backgroundPosition=`${-x.offsetLeft}px 0`; });   // one gradient across the whole word, like the header logo
     // the pen line: drawn left→right (DRAW), then eaten from the left as each letter appears; a clip that moves with transforms
     const at=t=>t/TOTAL, frames=[{offset:0,transform:`translateX(${-L}px)`},{offset:at(DRAW),transform:"translateX(0px)",easing:"linear"}];
-    edges.forEach((e,k)=>frames.push({offset:at(START+(k+1)*GAP),transform:`translateX(${e}px)`}));
+    frames.push({offset:at(END),transform:`translateX(${endX}px)`});      // one steady speed (per-letter steps changed speed with every letter)
     frames.push({offset:1,transform:`translateX(${L}px)`});
     run(pen,frames,{duration:TOTAL,easing:"linear"});
     run(ink,frames.map(f=>({...f,transform:f.transform.replace(/translateX\((-?)/,(m,neg)=>`translateX(${neg?"":"-"}`)})),{duration:TOTAL,easing:"linear"});
     run(pen,[{opacity:1},{opacity:1,offset:.9},{opacity:0}],{duration:TOTAL});
-    letters.forEach((x,k)=>run(x,[{opacity:0,transform:"translateY(.14em) scale(.9)"},{opacity:1,transform:"none"}],{duration:340,delay:START+k*GAP,easing:"cubic-bezier(.2,.8,.2,1)"}));
+    letters.forEach((x,k)=>run(x,[{opacity:0,transform:"translateY(.14em) scale(.9)"},{opacity:1,transform:"none"}],{duration:340,delay:START+(END-START)*x.offsetLeft/endX,easing:"cubic-bezier(.2,.8,.2,1)"}));   // as the pen passes it
     timer=setTimeout(fly,TOTAL+380);
   };
   const fly=()=>{
