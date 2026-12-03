@@ -20,6 +20,13 @@ const SITE = (indexHtml.match(/<link rel="canonical" href="([^"]+)"/) || [])[1] 
 let data = null;
 try { data = JSON.parse(await readFile(path.join(SITE_DIR, "data.json"), "utf8")); } catch { console.log("Không có data.json – bỏ qua ảnh và trang từng mẫu"); }
 
+/* share preview (Facebook, Zalo…) in the colours of the look switched on in the sheet:
+   tab Cai_Dat, row Giao_Dien_Xanh_Reu = Bật → og-image-moss.jpg (same rule as themeFrom in app.js) */
+const plainText = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d").toLowerCase();
+const themeRow = (data?.settings || []).find(r => plainText(r.cai_dat).replace(/[^a-z]/g, "") === "giaodienxanhreu");
+const OG_IMAGE = themeRow && /^(bat|co|on|true|1|x)$/.test(plainText(themeRow.gia_tri).trim()) ? "og-image-moss.jpg" : "og-image.jpg";
+console.log(`Ảnh xem trước khi chia sẻ: ${OG_IMAGE}`);
+
 /* ---------- 1. photos ---------- */
 const manifest = {};          // driveId → widths that exist
 const ogFor = {};             // bouquet id → its share image URL
@@ -100,14 +107,14 @@ if (fb) {
   else { if (d) head += line(d, "(min-width:600px)"); if (m) head += line(m, "(max-width:599px)"); }
   console.log(head ? `Tải trước banner: ${d || "-"} / ${m || "-"}` : "Không tải trước banner (ảnh chưa có bản WebP)");
 }
-const html = withManifest(indexHtml, manifest, ext, head);
+const html = withManifest(indexHtml, manifest, ext, head).replaceAll(`${SITE}og-image.jpg`, `${SITE}${OG_IMAGE}`);
 await writeFile(path.join(SITE_DIR, "index.html"), html);
 await writeFile(path.join(SITE_DIR, "404.html"), notFoundPage(html, SITE));
 if (data) {
   const list = products(data);
   for (const p of list) {
     await mkdir(path.join(SITE_DIR, "hoa", p.id), { recursive: true });
-    await writeFile(path.join(SITE_DIR, "hoa", p.id, "index.html"), productPage(html, p, SITE, ogFor[p.id] || `${SITE}og-image.jpg`));
+    await writeFile(path.join(SITE_DIR, "hoa", p.id, "index.html"), productPage(html, p, SITE, ogFor[p.id] || `${SITE}${OG_IMAGE}`));
   }
   await writeFile(path.join(SITE_DIR, "sitemap.xml"), sitemap(list, SITE, new Date().toISOString().slice(0, 10)));
   console.log(`Trang từng mẫu: ${list.map(p => p.id).join(", ")}`);
