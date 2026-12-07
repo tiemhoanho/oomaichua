@@ -70,6 +70,8 @@
   <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".9" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-threads" viewBox="0 0 24 24"><path d="M16.4 11.3c-.4-2.5-2-3.8-4.3-3.8-2.6 0-4.3 1.9-4.3 4.6s1.7 4.6 4.4 4.6c2.2 0 3.8-1.2 3.8-3 0-2.3-2.4-2.9-4.6-2.7-1.6.1-2.6.9-2.6 2 0 1.2 1.1 1.8 2.3 1.7 1.9-.1 3.1-1.6 3.1-4.7"/><path d="M19.6 7.6C18.1 4.6 15.4 3 12 3 6.8 3 3.5 6.7 3.5 12s3.3 9 8.5 9c3.9 0 6.9-2.1 7.9-5.6"/></symbol>
   <symbol id="i-ornament" viewBox="0 0 120 14"><path d="M0 7h44M76 7h44" stroke-width="1"/><path d="M60 2c-4 0-6 5-10 5 4 0 6 5 10 5s6-5 10-5c-4 0-6-5-10-5Z" stroke-width="1.2"/><circle cx="48" cy="7" r="1.3" fill="currentColor"/><circle cx="72" cy="7" r="1.3" fill="currentColor"/></symbol>
+  <!-- contact: a speech bubble with "…" (someone is typing back) – for the "Liên hệ" buttons -->
+  <symbol id="i-contact" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3 20.5l1.4-5.1A8.5 8.5 0 1 1 21 11.5Z"/><circle cx="8.3" cy="11.5" r=".6"/><circle cx="12.5" cy="11.5" r=".6"/><circle cx="16.7" cy="11.5" r=".6"/></symbol>
   <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/><path d="M2 3h3l2.4 11.4a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.5L21.5 7H6"/></symbol>
   <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></symbol>
   <symbol id="i-expand" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></symbol>
@@ -209,7 +211,7 @@
 
 <div class="fab" id="fab">
   <ul class="fab-menu" id="fabMenu" hidden></ul>
-  <button class="fab-toggle" id="fabToggle" type="button" aria-expanded="false" aria-controls="fabMenu" aria-label="Liên hệ mua hàng"><svg class="icon"><use href="#i-cart" data-icon="#i-cart"/></svg></button>
+  <button class="fab-toggle" id="fabToggle" type="button" aria-expanded="false" aria-controls="fabMenu" aria-label="Liên hệ mua hàng"><svg class="icon"><use href="#i-contact" data-icon="#i-contact"/></svg></button>
 </div>
 
 <nav class="bottom-nav" aria-label="Điều hướng chính">
@@ -218,7 +220,7 @@
   <a href="#goc-nho"><svg class="icon"><use href="#i-star"/></svg>Góc nhỏ</a>
   <button type="button" data-open-drawer="cart"><svg class="icon"><use href="#i-bag"/></svg>Giỏ hoa<span class="badge" data-cart-count data-zero="true">0</span></button>
   <!-- one "Contact" button: the menu holds the Q&A chat and every chat channel -->
-  <button type="button" id="navBuy" aria-expanded="false" aria-controls="fabMenu"><svg class="icon" style="pointer-events:none"><use href="#i-chat" data-icon="#i-chat"/></svg>Liên hệ</button>
+  <button type="button" id="navBuy" aria-expanded="false" aria-controls="fabMenu"><svg class="icon" style="pointer-events:none"><use href="#i-contact" data-icon="#i-contact"/></svg>Liên hệ</button>
 </nav>
 
 <div class="scrim" id="scrim"></div>
