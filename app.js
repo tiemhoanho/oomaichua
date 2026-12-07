@@ -1343,7 +1343,7 @@ function chatChips(nodes){
   $("chatLog").scrollTop=$("chatLog").scrollHeight;
 }
 const qChip=item=>`<button type="button" data-q="${Chat.list.indexOf(item)}">${esc(item.q)}</button>`;
-const moreChips=['<button type="button" class="soft" data-chat="all">Tất cả câu hỏi</button>','<button type="button" class="soft" data-chat="contact">Nhắn tiệm</button>'];
+const moreChips=['<button type="button" class="soft" data-chat="all">Tất cả câu hỏi</button>','<button type="button" class="cta" data-chat="contact"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>Nhắn tiệm · gặp người thật</button>'];   // the way to a real person: a filled button on its own line
 function chatAnswer(item,also=[]){
   Chat.asked.add(item.q);
   const el=chatSay(`${item.sample?'<span class="chat-sample">Câu trả lời mẫu</span>\n':""}${esc(item.answer)}`);
