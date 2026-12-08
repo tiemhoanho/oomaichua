@@ -3,6 +3,7 @@
    Text/CTA colours darkened from the palette to keep contrast >= 4.5:1
    ===================================================================== */
 :root{
+  color-scheme:only light;   /* light only: no automatic dark version of the page, form boxes or date picker */
   --color-bg:#f5efe4;            /* soft cream */
   --color-surface:#fffaf2;
   --color-sand:#e7dcc6;          /* sand beige */
@@ -212,6 +213,7 @@ section[id],main[id]{scroll-margin-top:96px}
 .chips-arrow:hover{border-color:var(--color-terracotta)}
 .chips-arrow.prev{left:0}.chips-arrow.next{right:0}
 .chips-wrap.more-l .chips-arrow.prev,.chips-wrap.more-r .chips-arrow.next{opacity:1;visibility:visible}
+@media (max-width:599px){ .chips-arrow{display:none} }   /* phones swipe the row; arrows only on bigger screens */
 .chips::-webkit-scrollbar{display:none}
 /* one sideways row everywhere; with a mouse it is dragged or scrolled with the wheel (app.js). The edge that has
    more occasions behind it fades out, so it's clear there is more to see. */
