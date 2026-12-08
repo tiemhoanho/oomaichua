@@ -178,6 +178,7 @@ function toProduct(r,i){
     status:manual==="hidden"?"hidden":stock===null?manual:stock>0?"ok":"soldout",
     featured:/^(co|yes|x|1|true)$/.test(plain(pick(r,"noi_bat","featured"))),
     size:pick(r,"kich_thuoc","size").split(/[\s×x*,]+/i).filter(Boolean),
+    material:pick(r,"chat_lieu","material")||"Hoa lụa / hoa khô",   // Chat_Lieu column; blank → the shop's usual wording
     order:i
   };
 }
@@ -640,7 +641,7 @@ function openDetail(id){
   S.cur=p; S.idx=0; S.qty=1;
   $("dName").innerHTML=nameHTML(p);
   $("dDesc").textContent=p.desc;
-  $("dSpecs").innerHTML=(p.size.length?`<div class="spec">${icon("ruler")}<div><small>Kích thước</small>${esc(p.size.join(" × "))} cm</div></div>`:"")+`<div class="spec">${icon("leaf")}<div><small>Chất liệu</small>Hoa lụa / hoa khô</div></div>`;
+  $("dSpecs").innerHTML=(p.size.length?`<div class="spec">${icon("ruler")}<div><small>Kích thước</small>${esc(p.size.join(" × "))} cm</div></div>`:"")+`<div class="spec">${icon("leaf")}<div><small>Chất liệu</small>${esc(p.material)}</div></div>`;
   $("dMsg").value="";
   syncDetailStatus(p);
   syncDetailFav();
