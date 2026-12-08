@@ -412,10 +412,12 @@ html.overlay-open :is(.noel-snow,.noel-bnsnow,.tet-canvas,.ny-canvas){visibility
 .info .en{font-style:italic;color:var(--color-muted-fg);margin-top:calc(var(--space-2) * -1)}
 .info .price{font-size:1.5rem}
 .info .desc{color:var(--color-muted-fg)}
-.specs{display:grid;grid-template-columns:1fr;gap:var(--space-2)}   /* size on top, material underneath: the material text can be long */
-.spec{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-s);padding:var(--space-3);display:flex;gap:var(--space-2);align-items:center;font-size:.88rem}
-.spec .icon{flex:none;color:var(--color-olive);width:20px;height:20px}
-.spec small{display:block;color:var(--color-muted-fg);font-size:.75rem}
+/* size and material as two short lines in one box ("Kích thước: …", "Chất liệu: …") */
+.specs{display:grid;gap:6px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-s);padding:var(--space-2) var(--space-3)}
+.specs:empty{display:none}
+.spec{margin:0;display:flex;gap:var(--space-2);align-items:flex-start;font-size:.88rem;line-height:1.45}
+.spec .icon{flex:none;color:var(--color-olive);width:18px;height:18px;margin-top:2px}
+.spec b{font-weight:600;color:var(--color-muted-fg)}
 .qty-row{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3)}
 .qty{display:inline-flex;align-items:center;border:1.5px solid var(--color-border);border-radius:999px;background:var(--color-surface)}
 .qty button{width:44px;height:44px;border:none;background:none;display:grid;place-items:center;color:var(--color-primary);border-radius:50%}

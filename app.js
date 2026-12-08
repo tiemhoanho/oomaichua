@@ -641,7 +641,8 @@ function openDetail(id){
   S.cur=p; S.idx=0; S.qty=1;
   $("dName").innerHTML=nameHTML(p);
   $("dDesc").textContent=p.desc;
-  $("dSpecs").innerHTML=(p.size.length?`<div class="spec">${icon("ruler")}<div><small>Kích thước</small>${esc(p.size.join(" × "))} cm</div></div>`:"")+`<div class="spec">${icon("leaf")}<div><small>Chất liệu</small>${esc(p.material)}</div></div>`;
+  // one compact box: "Kích thước: …" then "Chất liệu: …", each on its own line
+  $("dSpecs").innerHTML=(p.size.length?`<p class="spec">${icon("ruler")}<span><b>Kích thước:</b> ${esc(p.size.join(" × "))} cm</span></p>`:"")+`<p class="spec">${icon("leaf")}<span><b>Chất liệu:</b> ${esc(p.material)}</span></p>`;
   $("dMsg").value="";
   syncDetailStatus(p);
   syncDetailFav();
