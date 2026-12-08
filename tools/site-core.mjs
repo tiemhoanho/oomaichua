@@ -10,6 +10,8 @@ export const slugify = s => plain(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/
 const pick = (r, ...k) => { for (const x of k) if (r[x] != null && String(r[x]).trim() !== "") return String(r[x]).trim(); return ""; };
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const vnd = n => n > 0 ? n.toLocaleString("vi-VN") + " ₫" : "Liên hệ";
+/* Sale column, same rule as app.js: blank = normal price, 30 = 30% off, rounded to the nearest 1.000 ₫ */
+const saleOf = s => { const n = parseInt(String(s || "").replace(/[^\d]/g, ""), 10); return n > 0 && n < 100 ? n : 0; };
 
 /* every Google Drive file id in a cell (same patterns as parseMedia in app.js) */
 export function driveIds(cell) {
@@ -43,7 +45,9 @@ export function products(data) {
     return {
       id: slugify(pick(r, "ma", "id") || name) || String(i + 1),
       name, en: mm ? mm[2] : "", full: full || name,
-      price: parseInt(pick(r, "gia", "price").replace(/\D/g, ""), 10) || 0,
+      ...(() => { const old = parseInt(pick(r, "gia", "price").replace(/\D/g, ""), 10) || 0, sale = saleOf(pick(r, "sale", "giam_gia"));
+        const price = sale && old ? Math.round(old * (100 - sale) / 100 / 1000) * 1000 : old;
+        return { price, sale: price !== old ? sale : 0 }; })(),
       desc: pick(r, "mo_ta", "description"),
       images: driveIds(pick(r, "hinh_anh", "image_url")),
       status: manual === "hidden" ? "hidden" : stock === null ? manual : stock > 0 ? "ok" : "soldout"
@@ -57,7 +61,7 @@ export function products(data) {
 /* index.html → the page for one bouquet: same app, but its own title, description, preview image and Product data */
 export function productPage(indexHtml, p, site, ogImage) {
   const url = `${site}hoa/${p.id}/`;
-  const title = `${p.name}${p.en ? ` (${p.en})` : ""} · ${vnd(p.price)} · oomaichua`;
+  const title = `${p.name}${p.en ? ` (${p.en})` : ""} · ${vnd(p.price)}${p.sale ? ` (giảm ${p.sale}%)` : ""} · oomaichua`;
   const desc = `${p.full} – ${vnd(p.price)}. ${p.desc || "Hoa lụa & hoa khô gói tay, bền đẹp theo năm tháng."} Đặt hoa qua Zalo, Facebook, Instagram.`.slice(0, 200);
   const ld = { "@context": "https://schema.org", "@type": "Product", name: p.full, description: p.desc || undefined, image: [ogImage], url,
     brand: { "@type": "Brand", name: "oomaichua" },

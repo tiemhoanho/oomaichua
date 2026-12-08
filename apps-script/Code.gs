@@ -10,9 +10,10 @@
  * (KHÔNG chọn "Bản triển khai mới" – cách đó đổi link /exec và web sẽ không đọc được dữ liệu).
  */
 var TABS = {
+  // Sale: để trống = giá thường, ghi 30 = giảm 30% (web và tổng tiền đơn hàng đều tính theo giá đã giảm)
   // Chat_Lieu: chữ hiện ở ô "Chất liệu" khi xem mẫu (để trống → "Hoa lụa / hoa khô")
   // Tab hoa: nếu không có tab tên này (vd đang là "Trang tính1"), script tự tìm tab đầu tiên có cột Ten_Mau
-  products: { name: 'San_Pham',  key: 'ten_mau', columns: ['ma', 'ten_mau', 'gia', 'danh_muc', 'hinh_anh', 'mo_ta', 'trang_thai', 'noi_bat', 'kich_thuoc', 'so_luong', 'chat_lieu'] },
+  products: { name: 'San_Pham',  key: 'ten_mau', columns: ['ma', 'ten_mau', 'gia', 'danh_muc', 'hinh_anh', 'mo_ta', 'trang_thai', 'noi_bat', 'kich_thuoc', 'so_luong', 'chat_lieu', 'sale'] },
   // Danh_Gia: Hinh_Anh = ảnh khách gửi · Tin_Nhan = lời nhắn in trên ảnh · Da_Mua = mã hoa khách mua (vd H2, H5)
   // Hien_Thi: Có = treo ảnh của khách · trống/Không = treo ảnh bó hoa đã mua · Ẩn = không đưa lên web
   feedback: { name: 'Danh_Gia',  columns: ['hinh_anh', 'hien_thi', 'ten_khach', 'mau_hoa', 'nhan_xet', 'tin_nhan', 'da_mua'] },
@@ -131,7 +132,11 @@ function saveOrder(o) {
 
   // giá tính lại theo Sheet (không tin số tiền trình duyệt gửi lên)
   var prices = {};
-  readTab(TABS.products).forEach(function (p) { prices[slugify(p.ma || plainName(p.ten_mau))] = { name: p.ten_mau, price: parseInt(String(p.gia).replace(/\D/g, ''), 10) || 0 }; });
+  readTab(TABS.products).forEach(function (p) {
+    var old = parseInt(String(p.gia).replace(/\D/g, ''), 10) || 0, sale = parseInt(String(p.sale || '').replace(/[^\d]/g, ''), 10) || 0;
+    var price = sale > 0 && sale < 100 && old ? Math.round(old * (100 - sale) / 100 / 1000) * 1000 : old;   // same sale rule as the web
+    prices[slugify(p.ma || plainName(p.ten_mau))] = { name: p.ten_mau, price: price };
+  });
   var total = 0, lines = items.map(function (x) {
     var qty = Math.max(1, Math.min(99, parseInt(x.qty, 10) || 1)), p = prices[String(x.id)];
     if (p) total += p.price * qty;

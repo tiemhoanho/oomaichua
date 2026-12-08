@@ -146,6 +146,13 @@ const $=id=>document.getElementById(id);
 const plain=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[đĐ]/g,"d").toLowerCase();
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const vnd=n=>n>0?n.toLocaleString("vi-VN")+" ₫":"Liên hệ";
+/* Sale column: blank = normal price, 30 (or "30%") = 30% off. The new price is rounded to the nearest 1.000 ₫.
+   Same rule in tools/site-core.mjs (shared pages) and apps-script/Code.gs (order totals). */
+const saleOf=s=>{ const n=parseInt(String(s||"").replace(/[^\d]/g,""),10); return n>0&&n<100?n:0; };
+const salePrice=(price,sale)=>sale&&price?Math.round(price*(100-sale)/100/1000)*1000:price;
+/* the price as shown: new price, the old one crossed out underneath when on sale */
+const priceHTML=p=>`${vnd(p.price)}${p.sale&&p.oldPrice?`<s class="was">${vnd(p.oldPrice)}</s>`:""}`;
+const saleTag=p=>p.sale?`<span class="sale-tag" aria-label="Giảm ${p.sale}%">−${p.sale}%</span>`:"";
 const pick=(r,...k)=>{ for(const x of k) if(r[x]!=null && String(r[x]).trim()!=="") return String(r[x]).trim(); return ""; };
 const num=s=>parseInt(String(s||"").replace(/\D/g,""),10)||0;
 const slugify=s=>plain(s).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
@@ -170,7 +177,8 @@ function toProduct(r,i){
     id: slugify(pick(r,"ma","id") || name) || String(i+1),
     alias: slugify(name) || String(i+1),
     name, en:mm?mm[2]:"", full:full||name,
-    price:parseInt(pick(r,"gia","price").replace(/\D/g,""),10)||0,
+    oldPrice:parseInt(pick(r,"gia","price").replace(/\D/g,""),10)||0,
+    sale:saleOf(pick(r,"sale","giam_gia")),
     cats:pick(r,"danh_muc","category").split(/\s+-\s+|[,;|]/).map(s=>s.trim()).filter(Boolean),
     media, images:media.filter(m=>!m.video),
     art:r._art?art(r._art):null,
@@ -182,6 +190,8 @@ function toProduct(r,i){
     order:i
   };
 }
+/* price after the sale (toProduct keeps the sheet price in oldPrice) */
+const withSale=p=>{ p.price=salePrice(p.oldPrice,p.sale); if(!p.oldPrice||p.price===p.oldPrice) p.sale=0; return p; };
 const nameHTML=p=>`${esc(p.name)}${p.en?` <span class="en-in"><span class="par">(</span>${esc(p.en)}<span class="par">)</span></span>`:""}`;
 /* the photo width a box of `css` pixels needs on this screen (a phone with a sharp screen gets more pixels) */
 const fitW=css=>Math.min(2000,Math.ceil(css*Math.min(3,devicePixelRatio||1)));
@@ -207,13 +217,14 @@ function renderFeatured(){
       <div class="feat-pic">
         <a href="#hoa/${esc(p.id)}" tabindex="-1" aria-hidden="true"><img alt="" data-f="${i}"></a>
         <span class="tag-hot">${icon("star")}Nổi bật</span>
+        ${saleTag(p)}
       </div>
       <div class="feat-text">
         <h3 class="feat-name">${esc(p.name)}</h3>
         ${p.en?`<span class="feat-en">${esc(p.en)}</span>`:""}
         <svg class="ornament" aria-hidden="true"><use href="#i-ornament"/></svg>
         ${p.desc?`<p class="feat-desc">${esc(p.desc)}</p>`:""}
-        <div class="feat-price">${vnd(p.price)}</div>
+        <div class="feat-price">${priceHTML(p)}</div>
         <div class="feat-actions">
           <a class="btn btn-primary" href="#hoa/${esc(p.id)}">Xem chi tiết</a>
           ${p.status==="soldout"?`<button type="button" class="btn btn-outline" data-custom="${esc(p.id)}">${icon("chat")}Liên hệ đặt làm</button>`:`<button type="button" class="btn btn-outline" data-add="${esc(p.id)}">${icon("bag")}Thêm vào giỏ</button>`}
@@ -484,12 +495,13 @@ function renderGrid(){
           <img alt="${esc(p.full)}" loading="lazy" data-main="${esc(p.id)}">
           ${p.images.length>1?`<img class="second" alt="" loading="lazy" data-second="${esc(p.id)}">`:""}
           ${off?`<span class="pill dark">Hết hàng</span>`:p.featured?`<span class="pill hot">Nổi bật</span>`:""}
+          ${off?"":saleTag(p)}
           ${p.media.length>1?`<span class="count">${icon(p.media.some(m=>m.video)?"play":"image")}${p.media.length}</span>`:""}
         </div>
       </a>
       <h3>${nameHTML(p)}</h3>
       <div class="row">
-        <span class="price">${vnd(p.price)}</span>
+        <span class="price">${priceHTML(p)}</span>
         <button type="button" class="fav" data-fav="${esc(p.id)}" aria-pressed="${fav}" aria-label="${fav?"Bỏ yêu thích":"Yêu thích"} ${esc(p.name)}">${icon("heart")}</button>
         ${off?`<button type="button" class="add" data-custom="${esc(p.id)}" aria-label="Liên hệ đặt làm ${esc(p.name)}">${icon("chat")}</button>`:`<button type="button" class="add" data-add="${esc(p.id)}" aria-label="Thêm ${esc(p.name)} vào giỏ">${icon("bag")}</button>`}
       </div>
@@ -629,7 +641,7 @@ function closeOverlay(el){ el.classList.remove("on"); el.setAttribute("aria-hidd
 /* price, stock tag, quantity and main button of the open bouquet */
 function syncDetailStatus(p){
   const off=p.status==="soldout";
-  $("dPrice").textContent=vnd(p.price);
+  $("dPrice").innerHTML=priceHTML(p)+saleTag(p);
   $("dTags").innerHTML=p.cats.map(c=>`<span class="tag">${esc(c)}</span>`).join("")+`<span class="tag ${off?"no":"ok"}">${off?"Hết hàng":"Còn hàng"}</span>`;
   S.qty=Math.max(1,Math.min(S.qty,off?1:maxQty(p))); $("dQty").textContent=S.qty;
   $("dQtyRow").hidden=off;
@@ -1462,7 +1474,7 @@ function showData(d,src){
   if(changed("faq")) setChatData(d.faq||[]);
   if(src!=="mock"&&src!=="error") applyTheme(themeFrom(d.settings));
   if(products){
-    S.all=d.products.map(toProduct).filter(p=>p.status!=="hidden");
+    S.all=d.products.map((r,i)=>withSale(toProduct(r,i))).filter(p=>p.status!=="hidden");
     const dedupe=k=>{ const seen={}; S.all.forEach(p=>{ if(seen[p[k]]) p[k]+=`-${++seen[p[k]]}`; else seen[p[k]]=1; }); };
     dedupe("id"); dedupe("alias");
     if(src==="sheet"){               // never empty the cart because of sample data shown after an error

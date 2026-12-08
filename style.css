@@ -251,6 +251,19 @@ section[id],main[id]{scroll-margin-top:96px}
 .ph .pill.dark{background:var(--color-fg);color:var(--color-bg)}
 .ph .count{position:absolute;left:var(--space-2);bottom:var(--space-2);display:inline-flex;align-items:center;gap:4px;background:rgba(59,47,40,.66);color:var(--color-white);font-size:.75rem;padding:3px 9px;border-radius:999px}
 .ph .count .icon{width:14px;height:14px}
+/* ---------- Sale (Sale column in the sheet): "−30%" tag with a soft light passing over it, old price crossed out ---------- */
+.sale-tag{position:relative;overflow:hidden;display:inline-flex;align-items:center;background:linear-gradient(135deg,#c2453f,#a8343c);color:#fff;font-weight:800;font-size:.78rem;letter-spacing:.02em;padding:4px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(168,52,60,.35);font-variant-numeric:tabular-nums}
+.sale-tag::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:saleShine 3.2s ease-in-out infinite}
+@keyframes saleShine{0%,55%{left:-60%}85%,100%{left:130%}}
+.ph .sale-tag{position:absolute;z-index:1;right:var(--space-2);top:var(--space-2)}
+.feat-pic .sale-tag{position:absolute;z-index:1;bottom:6%;left:-4%;font-size:.95rem;padding:6px 14px}
+#dPrice{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:var(--space-2)}
+#dPrice .sale-tag{align-self:center;font-size:.8rem}
+.was{display:block;font-size:.72em;font-weight:500;color:var(--color-muted-fg);text-decoration:line-through;text-decoration-thickness:1.5px}
+#dPrice .was,.feat-price .was{display:inline;margin-left:var(--space-2)}
+.card .row .price .was{line-height:1.1}
+html.overlay-open .sale-tag::after{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){ .sale-tag::after{animation:none;display:none} }
 .fav{position:relative;flex:none;width:40px;height:40px;border-radius:50%;border:none;background:transparent;display:grid;place-items:center;color:var(--color-fg);transition:transform var(--dur-fast),background var(--dur-fast),color var(--dur-fast)}
 .fav:hover{background:var(--color-sand-soft)}
 .fav:active{transform:scale(.88)}
