@@ -239,6 +239,9 @@ section[id],main[id]{scroll-margin-top:96px}
 /* each bouquet sits on its own light card (product-list style): photo, name, a line, then price · heart · bag */
 .card{position:relative;display:flex;flex-direction:column;background:var(--color-surface);border-radius:var(--radius-m);padding:var(--space-3);box-shadow:0 0 0 1px rgba(91,62,40,.07),0 1px 2px rgba(91,62,40,.05),0 12px 28px -16px rgba(91,62,40,.24);transition:transform .35s var(--ease-out),box-shadow .35s var(--ease-out)}
 @media (hover:hover){ .grid>.card:has(h3):hover{transform:translateY(-4px);box-shadow:0 0 0 1px rgba(91,62,40,.08),0 2px 4px rgba(91,62,40,.05),0 22px 40px -18px rgba(91,62,40,.34)} }
+/* the card lifts 4px on hover: this invisible strip fills the gap it leaves underneath, so a mouse resting
+   on the card's bottom edge stays "on" the card instead of making it jump up and down */
+@media (hover:hover){ .grid>.card:has(h3):hover::after{content:"";position:absolute;left:0;right:0;top:100%;height:8px} }
 .card-link{display:block;text-decoration:none;border-radius:var(--radius-s)}
 .ph{position:relative;aspect-ratio:4/5;background:var(--color-sand-soft);border-radius:var(--radius-s);overflow:hidden}
 .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity var(--dur-slow) var(--ease-out),transform 700ms var(--ease-out)}
