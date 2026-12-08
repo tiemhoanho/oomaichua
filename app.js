@@ -648,7 +648,7 @@ function openDetail(id){
   $("thumbs").innerHTML=p.media.length>1?p.media.map((m,i)=>`<button type="button" data-i="${i}" aria-label="${m.video?"Video":"Ảnh"} ${i+1} trên ${p.media.length}"><img alt="">${m.video?`<span class="play">${icon("play")}</span>`:""}</button>`).join(""):"";
   $("thumbs").querySelectorAll("button").forEach(b=>setImg(b.querySelector("img"),p.media[+b.dataset.i],160,p.art));
   showSlide(0);
-  $("sheet").scrollTop=0;
+  $("sheetBody").scrollTop=0;
   openOverlay($("sheet"));
   document.title=`${p.name} · ${SHOP_NAME}`;
 }
