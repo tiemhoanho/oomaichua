@@ -992,6 +992,8 @@ document.addEventListener("click",e=>{
   const cu=e.target.closest("[data-custom]"); if(cu){ e.preventDefault(); return customOrder(cu.dataset.custom); }
   const od=e.target.closest("[data-open-drawer]"); if(od) return openDrawer(od.dataset.openDrawer);
   const link=e.target.closest('a[href^="#hoa/"]'); if(link){ e.preventDefault(); return goDetail(link.getAttribute("href")); }
+  // the rest of a collection card (name, price, empty space) opens the bouquet too, not just the photo
+  const card=e.target.closest(".grid .card"); if(card&&!e.target.closest("button,a")){ const l=card.querySelector(".card-link"); if(l) return goDetail(l.getAttribute("href")); }
   if(e.target.closest("[data-close]")){ if(e.target.closest("#sheet")) return requestCloseDetail(); return requestCloseDrawer(); }
 });
 $("scrim").addEventListener("click",()=>{ if($("drawer").classList.contains("on")) requestCloseDrawer(); else if(S.cur) requestCloseDetail(); });

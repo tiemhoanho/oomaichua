@@ -234,7 +234,7 @@ section[id],main[id]{scroll-margin-top:96px}
 /* ---------- Product grid ---------- */
 /* rows wrap and an unfinished last row is centred, so a single bouquet never sits alone at the left */
 .grid{--cols:2;--gx:var(--space-3);display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-5) var(--gx)}
-.grid>.card{width:calc((100% - (var(--cols) - 1) * var(--gx)) / var(--cols));min-width:0}
+.grid>.card{cursor:pointer;width:calc((100% - (var(--cols) - 1) * var(--gx)) / var(--cols));min-width:0}
 .grid>.empty{width:100%}
 /* each bouquet sits on its own light card (product-list style): photo, name, a line, then price · heart · bag */
 .card{position:relative;display:flex;flex-direction:column;background:var(--color-surface);border-radius:var(--radius-m);padding:var(--space-3);box-shadow:0 0 0 1px rgba(91,62,40,.07),0 1px 2px rgba(91,62,40,.05),0 12px 28px -16px rgba(91,62,40,.24);transition:transform .35s var(--ease-out),box-shadow .35s var(--ease-out)}
