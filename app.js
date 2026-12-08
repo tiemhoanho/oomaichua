@@ -157,8 +157,8 @@ function saleCalc(old,raw){
 /* the price as shown: new price, the old one crossed out underneath when on sale */
 const priceHTML=p=>`${vnd(p.price)}${p.sale&&p.oldPrice?`<s class="was">${vnd(p.oldPrice)}</s>`:""}`;
 const saleTag=p=>p.sale?`<span class="sale-tag" aria-label="Giảm ${p.sale}%">−${p.sale}%</span>`:"";
-/* featured slider: new price · old price crossed out · "Tiết kiệm 20%" */
-const featPriceHTML=p=>p.sale?`${vnd(p.price)}<s class="was">${vnd(p.oldPrice)}</s><span class="save">Tiết kiệm ${p.sale}%</span>`:vnd(p.price);
+/* featured slider: new price · old price crossed out · pink pill with a price-tag icon and "−20%" */
+const featPriceHTML=p=>p.sale?`${vnd(p.price)}<s class="was">${vnd(p.oldPrice)}</s><span class="save" aria-label="Tiết kiệm ${p.sale}%">${icon("tag")}−${p.sale}%</span>`:vnd(p.price);
 const pick=(r,...k)=>{ for(const x of k) if(r[x]!=null && String(r[x]).trim()!=="") return String(r[x]).trim(); return ""; };
 const num=s=>parseInt(String(s||"").replace(/\D/g,""),10)||0;
 const slugify=s=>plain(s).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
