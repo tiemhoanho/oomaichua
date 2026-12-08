@@ -1001,7 +1001,12 @@ document.addEventListener("click",e=>{
 /* the occasion row scrolls sideways. Phones swipe it; with a mouse it can be dragged, or moved with the wheel.
    A drag doesn't count as a click on the chip it started on. */
 { const row=$("chips"); let drag=null, moved=false;
-  const edges=()=>{ const max=row.scrollWidth-row.clientWidth; row.classList.toggle("more-l",row.scrollLeft>2); row.classList.toggle("more-r",row.scrollLeft<max-2); };
+  const wrap=$("chipsWrap");
+  const edges=()=>{ const max=row.scrollWidth-row.clientWidth, l=row.scrollLeft>2, r=row.scrollLeft<max-2;
+    [row,wrap].forEach(el=>{ el.classList.toggle("more-l",l); el.classList.toggle("more-r",r); }); };
+  // arrows: move about two thirds of the visible row each tap
+  wrap.addEventListener("click",e=>{ const b=e.target.closest("[data-chips-go]"); if(!b) return;
+    row.scrollBy({ left:+b.dataset.chipsGo*row.clientWidth*.66, behavior:reduceMotion?"auto":"smooth" }); });
   row.addEventListener("scroll",edges,{passive:true}); addEventListener("resize",edges); new MutationObserver(edges).observe(row,{childList:true});
   row.addEventListener("wheel",e=>{ if(row.scrollWidth<=row.clientWidth||Math.abs(e.deltaX)>Math.abs(e.deltaY)) return;
     const max=row.scrollWidth-row.clientWidth; if((e.deltaY<0&&row.scrollLeft<=0)||(e.deltaY>0&&row.scrollLeft>=max)) return;   // at the end: let the page scroll

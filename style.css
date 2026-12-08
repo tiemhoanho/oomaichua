@@ -204,7 +204,14 @@ section[id],main[id]{scroll-margin-top:96px}
 .clear-q{position:absolute;right:2px;top:2px;width:44px;height:44px;border:none;background:none;border-radius:50%;display:none;place-items:center;color:var(--color-muted-fg)}
 .clear-q.show{display:grid}
 .filters{display:flex;gap:var(--space-2);align-items:center}
-.chips{display:flex;gap:var(--space-2);overflow-x:auto;scrollbar-width:none;flex:1;min-width:0;padding:2px}
+.chips-wrap{position:relative;flex:1;min-width:0}
+.chips{display:flex;gap:var(--space-2);overflow-x:auto;scrollbar-width:none;min-width:0;padding:2px}
+/* arrow buttons at the ends of the occasion row, shown only on a side that has more occasions */
+.chips-arrow{position:absolute;z-index:1;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:1.5px solid var(--color-border);background:var(--color-surface);color:var(--color-fg);display:grid;place-items:center;box-shadow:var(--shadow-soft);opacity:0;visibility:hidden;transition:opacity var(--dur-fast),visibility var(--dur-fast),border-color var(--dur-fast)}
+.chips-arrow .icon{width:18px;height:18px}
+.chips-arrow:hover{border-color:var(--color-terracotta)}
+.chips-arrow.prev{left:0}.chips-arrow.next{right:0}
+.chips-wrap.more-l .chips-arrow.prev,.chips-wrap.more-r .chips-arrow.next{opacity:1;visibility:visible}
 .chips::-webkit-scrollbar{display:none}
 /* one sideways row everywhere; with a mouse it is dragged or scrolled with the wheel (app.js). The edge that has
    more occasions behind it fades out, so it's clear there is more to see. */
@@ -588,7 +595,7 @@ html.overlay-open :is(.noel-snow,.noel-bnsnow,.tet-canvas,.ny-canvas){visibility
   .field-search .icon{left:13px}
   .sort{grid-column:2;grid-row:1}
   .sort select{width:112px;height:48px;padding:0 32px 0 14px}
-  .chips{grid-column:1/-1;grid-row:2}
+  .chips-wrap{grid-column:1/-1;grid-row:2}
   /* "+" button: same size as the heart button (touch area stays about 44px) */
   .card .row .price{font-size:1.04rem}
   .ph .pill.hot{font-size:.6rem;padding:2px 6px;border-radius:6px}
