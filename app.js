@@ -156,6 +156,11 @@ function saleCalc(old,raw){
 }
 /* the price as shown: new price, the old one crossed out underneath when on sale */
 const priceHTML=p=>`${vnd(p.price)}${p.sale&&p.oldPrice?`<s class="was">${vnd(p.oldPrice)}</s>`:""}`;
+/* collection card price, Shopee-style: old price crossed out + pink "−30%" pill on top, new price under it with a small underlined đ */
+const cardPriceHTML=p=>{
+  const now=p.price>0?`<span class="now">${p.price.toLocaleString("vi-VN")}<u>đ</u></span>`:`<span class="now">${vnd(0)}</span>`;
+  return p.sale&&p.oldPrice?`<span class="was-row"><s class="was">${p.oldPrice.toLocaleString("vi-VN")}đ</s><span class="save" aria-label="Giảm ${p.sale}%">${icon("tag")}−${p.sale}%</span></span>${now}`:now;
+};
 const saleTag=p=>p.sale?`<span class="sale-tag save" aria-label="Giảm ${p.sale}%">${icon("tag")}−${p.sale}%</span>`:"";   // same pink pill as the featured slider
 /* featured slider: new price · old price crossed out · pink pill with a price-tag icon and "−20%" */
 const featPriceHTML=p=>p.sale?`${vnd(p.price)}<s class="was">${vnd(p.oldPrice)}</s><span class="save" aria-label="Tiết kiệm ${p.sale}%">${icon("tag")}−${p.sale}%</span>`:vnd(p.price);
@@ -490,7 +495,7 @@ function renderGrid(){
     $("resetFilters").onclick=()=>{ S.cat="Tất cả"; S.q=""; $("q").value=""; $("clearQ").classList.remove("show"); renderChips(); renderGrid(); };
     return;
   }
-  const shown=l.slice((S.page-1)*PRODUCTS_PER_PAGE,S.page*PRODUCTS_PER_PAGE); g.dataset.n=shown.length;   // 5 → one row of 5 on wide screens
+  const shown=l.slice((S.page-1)*PRODUCTS_PER_PAGE,S.page*PRODUCTS_PER_PAGE); g.dataset.n=shown.length; g.classList.toggle("has-sale",shown.some(p=>p.sale&&p.oldPrice));   // 5 → one row of 5 on wide screens
   g.innerHTML=shown.map(p=>{
     const fav=S.fav.includes(p.id), off=p.status==="soldout";
     // card in the "product list" style: photo, name, a line, then price · heart · bag
@@ -500,13 +505,12 @@ function renderGrid(){
           <img alt="${esc(p.full)}" loading="lazy" data-main="${esc(p.id)}">
           ${p.images.length>1?`<img class="second" alt="" loading="lazy" data-second="${esc(p.id)}">`:""}
           ${off?`<span class="pill dark">Hết hàng</span>`:p.featured?`<span class="mark-hot" role="img" aria-label="Nổi bật">${icon("star")}</span>`:""}
-          ${off?"":saleTag(p)}
           ${p.media.length>1?`<span class="count">${icon(p.media.some(m=>m.video)?"play":"image")}${p.media.length}</span>`:""}
         </div>
       </a>
       <h3>${nameHTML(p)}</h3>
       <div class="row">
-        <span class="price">${priceHTML(p)}</span>
+        <span class="price">${cardPriceHTML(p)}</span>
         <button type="button" class="fav" data-fav="${esc(p.id)}" aria-pressed="${fav}" aria-label="${fav?"Bỏ yêu thích":"Yêu thích"} ${esc(p.name)}">${icon("heart")}</button>
         ${off?`<button type="button" class="add" data-custom="${esc(p.id)}" aria-label="Liên hệ đặt làm ${esc(p.name)}">${icon("chat")}</button>`:`<button type="button" class="add" data-add="${esc(p.id)}" aria-label="Thêm ${esc(p.name)} vào giỏ">${icon("bag")}</button>`}
       </div>

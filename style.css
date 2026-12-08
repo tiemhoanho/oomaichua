@@ -256,8 +256,6 @@ section[id],main[id]{scroll-margin-top:96px}
 .ph .count .icon{width:14px;height:14px}
 /* ---------- Sale (Sale column in the sheet): "−30%" tag with a soft light passing over it, old price crossed out ---------- */
 /* the sale tag uses the pink .save pill (tag icon + "−9%"); on a photo it gets a light shadow to stand out */
-.ph .sale-tag{position:absolute;z-index:1;right:var(--space-2);top:var(--space-2);font-size:.74rem;padding:4px 9px;gap:4px;box-shadow:0 2px 8px rgba(91,62,40,.22)}
-.ph .sale-tag .icon{width:13px;height:13px}
 /* "Nổi bật" in the collection: a bookmark ribbon hanging from the top of the photo, star only */
 .ph .mark-hot{position:absolute;z-index:1;left:12px;top:0;width:28px;padding:6px 0 12px;display:grid;place-items:center;background:var(--color-terracotta);color:#fff;clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%);filter:drop-shadow(0 2px 3px rgba(59,47,40,.25))}
 .ph .mark-hot .icon{width:14px;height:14px;fill:currentColor}
@@ -270,7 +268,16 @@ section[id],main[id]{scroll-margin-top:96px}
 .feat-price .was{margin-left:0;font-size:.62em}
 .save{display:inline-flex;align-items:center;gap:5px;font-size:.8rem;font-weight:600;color:#b4485f;background:#fbe4e8;padding:5px 12px;border-radius:999px;font-variant-numeric:tabular-nums}
 .save .icon{width:15px;height:15px}
-.card .row .price .was{line-height:1.1}
+/* collection card price (Shopee-style): old price + small pink pill on top, new price under with a small underlined đ */
+.card .row .price{display:flex;flex-direction:column;gap:2px;min-width:0}
+.card .row .was-row{display:flex;align-items:center;gap:6px}
+.card .row .price .was{display:inline;font-size:.6em;line-height:1.2}
+.card .row .save{font-size:.54em;padding:1px 6px 1px 5px;gap:2px;line-height:1.5}
+.card .row .save .icon{width:1.05em;height:1.05em}
+.card .row .now{line-height:1.15}
+.card .row .now u{font-size:.62em;font-weight:600;margin-left:2px;vertical-align:.45em;text-decoration-thickness:1.5px;text-underline-offset:2px}
+/* when any card on the page is on sale every price row keeps room for two lines, so the rows still line up */
+.grid.has-sale .card .row{align-items:flex-end;min-height:calc(var(--space-3) + 3.05rem)}
 .fav{position:relative;flex:none;width:40px;height:40px;border-radius:50%;border:none;background:transparent;display:grid;place-items:center;color:var(--color-fg);transition:transform var(--dur-fast),background var(--dur-fast),color var(--dur-fast)}
 .fav:hover{background:var(--color-sand-soft)}
 .fav:active{transform:scale(.88)}
