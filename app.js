@@ -156,7 +156,7 @@ function saleCalc(old,raw){
 }
 /* the price as shown: new price, the old one crossed out underneath when on sale */
 const priceHTML=p=>`${vnd(p.price)}${p.sale&&p.oldPrice?`<s class="was">${vnd(p.oldPrice)}</s>`:""}`;
-const saleTag=p=>p.sale?`<span class="sale-tag" aria-label="Giảm ${p.sale}%">−${p.sale}%</span>`:"";
+const saleTag=p=>p.sale?`<span class="sale-tag save" aria-label="Giảm ${p.sale}%">${icon("tag")}−${p.sale}%</span>`:"";   // same pink pill as the featured slider
 /* featured slider: new price · old price crossed out · pink pill with a price-tag icon and "−20%" */
 const featPriceHTML=p=>p.sale?`${vnd(p.price)}<s class="was">${vnd(p.oldPrice)}</s><span class="save" aria-label="Tiết kiệm ${p.sale}%">${icon("tag")}−${p.sale}%</span>`:vnd(p.price);
 const pick=(r,...k)=>{ for(const x of k) if(r[x]!=null && String(r[x]).trim()!=="") return String(r[x]).trim(); return ""; };
@@ -499,7 +499,7 @@ function renderGrid(){
         <div class="ph">
           <img alt="${esc(p.full)}" loading="lazy" data-main="${esc(p.id)}">
           ${p.images.length>1?`<img class="second" alt="" loading="lazy" data-second="${esc(p.id)}">`:""}
-          ${off?`<span class="pill dark">Hết hàng</span>`:p.featured?`<span class="pill hot">Nổi bật</span>`:""}
+          ${off?`<span class="pill dark">Hết hàng</span>`:p.featured?`<span class="mark-hot" role="img" aria-label="Nổi bật">${icon("star")}</span>`:""}
           ${off?"":saleTag(p)}
           ${p.media.length>1?`<span class="count">${icon(p.media.some(m=>m.video)?"play":"image")}${p.media.length}</span>`:""}
         </div>
