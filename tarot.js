@@ -892,7 +892,19 @@ async function readingImage(L,story){
   return new Promise(r=>cv.toBlob(r,"image/png"));
 }
 const siteName=()=>/^https?:$/.test(location.protocol)?new URL(".",document.baseURI).href.replace(/^https?:\/\//,"").replace(/\/$/,""):"tiemhoanho.github.io/oomaichua";
-function download(blob,name,msg){ const a=Object.assign(document.createElement("a"),{ href:URL.createObjectURL(blob), download:name }); document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000); toast(msg); }
+/* Computers with Chrome / Edge: our own "Save as" box, so `done` shows only after the file is really written
+   (Cancel → no message). Elsewhere a plain download: the browser may still be asking where to save, so the
+   message only says it has started. */
+async function download(blob,name,done,started="Đang tải ảnh về máy"){
+  if(window.showSaveFilePicker&&!isPhone()){
+    try{
+      const h=await showSaveFilePicker({ suggestedName:name, types:[{ description:"Ảnh PNG", accept:{ "image/png":[".png"] } }] });
+      const w=await h.createWritable(); await w.write(blob); await w.close(); toast(done); return;
+    }catch(e){ if(e.name==="AbortError") return; console.warn(e); }   // blocked (e.g. took too long after the tap): plain download below
+  }
+  const a=Object.assign(document.createElement("a"),{ href:URL.createObjectURL(blob), download:name });
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000); toast(started);
+}
 
 /* ---------- phones: a preview sheet – pick "Bài đăng 4:5" or "Story 9:16", look at the picture, then download it.
    (The old share-sheet route often saved to a place customers couldn't find, or just opened the share menu.)
@@ -964,7 +976,7 @@ function pvClose(){ if(!PV.el||PV.el.hidden) return; if(hasNav()&&topLayer()==="
 function pvHide(){ if(!PV.el||PV.el.hidden) return; PV.el.hidden=true; PV.el.querySelector(".tr-pv-pic").innerHTML=""; PV.cache={};
   if(!document.querySelector(".sheet.on,.drawer.on,.send.on")) document.body.style.overflow=""; PV.back?.focus?.(); }
 async function pvDownload(){
-  const fmt=PV.fmt; try{ download(await pvBlob(fmt),PV.name(fmt==="story"),isIOS?"Đang tải ảnh – xem trong ứng dụng Tệp":"Đang tải ảnh về máy"); }
+  const fmt=PV.fmt; const msg=isIOS?"Đang tải ảnh – xem trong ứng dụng Tệp":"Đang tải ảnh về máy"; try{ await download(await pvBlob(fmt),PV.name(fmt==="story"),msg,msg); }
   catch(e){ console.warn(e); toast("Chưa tải được ảnh, bạn thử lại nhé"); }
 }
 const isPhone=()=>matchMedia("(pointer:coarse)").matches;
@@ -973,7 +985,7 @@ async function saveImage(){
   const d=new Date(), name=story=>`tarot-hoa-oomaichua-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}${story?"-story":""}.png`;
   if(isPhone()) return pvOpen(story=>readingImage(L,story),name,btn);   // phones: preview + choose the size first
   const label=btn.textContent; btn.disabled=true; btn.textContent="Đang tạo ảnh…";
-  try{ download(await readingImage(L),name(false),"Đã tải ảnh ván bài về máy"); }   // computers: a normal download, as before
+  try{ await download(await readingImage(L),name(false),"Đã lưu ảnh ván bài về máy"); }   // computers: a normal download, as before
   catch(e){ console.warn(e); toast("Chưa tạo được ảnh, bạn thử lại nhé"); }
   finally{ btn.disabled=false; btn.textContent=label; }
 }
@@ -1289,7 +1301,7 @@ async function saveFate(){
   const name=story=>`hoa-bai-van-menh-${slugify(f.S)}-${ddmm(WEEK).replace("/","")}${story?"-story":""}.png`;
   if(isPhone()) return pvOpen(story=>fateImage(f,story),name,btn);   // phones: preview + choose the size first
   const label=btn.textContent; btn.disabled=true; btn.textContent="Đang tạo ảnh…";
-  try{ download(await fateImage(f),name(false),"Đã tải ảnh về máy"); }
+  try{ await download(await fateImage(f),name(false),"Đã lưu ảnh về máy"); }
   catch(e){ console.warn(e); toast("Chưa tạo được ảnh, bạn thử lại nhé"); }
   finally{ btn.disabled=false; btn.textContent=label; }
 }
