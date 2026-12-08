@@ -998,6 +998,20 @@ document.addEventListener("click",e=>{
   smoothScrollTo(el);
 });
 
+/* the occasion row scrolls sideways. Phones swipe it; with a mouse it can be dragged, or moved with the wheel.
+   A drag doesn't count as a click on the chip it started on. */
+{ const row=$("chips"); let drag=null, moved=false;
+  const edges=()=>{ const max=row.scrollWidth-row.clientWidth; row.classList.toggle("more-l",row.scrollLeft>2); row.classList.toggle("more-r",row.scrollLeft<max-2); };
+  row.addEventListener("scroll",edges,{passive:true}); addEventListener("resize",edges); new MutationObserver(edges).observe(row,{childList:true});
+  row.addEventListener("wheel",e=>{ if(row.scrollWidth<=row.clientWidth||Math.abs(e.deltaX)>Math.abs(e.deltaY)) return;
+    const max=row.scrollWidth-row.clientWidth; if((e.deltaY<0&&row.scrollLeft<=0)||(e.deltaY>0&&row.scrollLeft>=max)) return;   // at the end: let the page scroll
+    e.preventDefault(); row.scrollLeft+=e.deltaY; },{passive:false});
+  row.addEventListener("pointerdown",e=>{ if(e.pointerType!=="mouse"||e.button!==0||row.scrollWidth<=row.clientWidth) return; drag={x:e.clientX,left:row.scrollLeft}; moved=false; });
+  addEventListener("pointermove",e=>{ if(!drag) return; const dx=e.clientX-drag.x; if(!moved&&Math.abs(dx)<5) return;
+    moved=true; row.classList.add("dragging"); row.scrollLeft=drag.left-dx; });
+  addEventListener("pointerup",()=>{ if(!drag) return; drag=null; setTimeout(()=>row.classList.remove("dragging")); });
+  row.addEventListener("click",e=>{ if(moved){ e.stopImmediatePropagation(); moved=false; } },true);
+  edges(); }
 $("chips").addEventListener("click",e=>{ const b=e.target.closest(".chip"); if(!b) return; S.cat=b.dataset.cat; $("chips").querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b)); renderGrid(); });
 let deb; $("q").addEventListener("input",e=>{ $("clearQ").classList.toggle("show",!!e.target.value); clearTimeout(deb); deb=setTimeout(()=>{ S.q=e.target.value; renderGrid(); },180); });
 $("clearQ").addEventListener("click",()=>{ $("q").value=""; S.q=""; $("clearQ").classList.remove("show"); renderGrid(); $("q").focus(); });
