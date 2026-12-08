@@ -1258,11 +1258,23 @@ $("drawerBody").addEventListener("input",e=>{
   if(k==="self"){ delete CO.err.name; delete CO.err.phone; rerenderShip('[data-ship="self"]'); return; }   // show / hide the recipient fields
   if(CO.err[k]){ delete CO.err[k]; e.target.setAttribute("aria-invalid","false"); $(`coErr-${k}`)?.classList.remove("show"); }
 });
-$("drawerBody").addEventListener("change",e=>{                      // the date box: act once a whole date is chosen
-  if(e.target.dataset.ship!=="day") return;
-  const v=e.target.value; if(!v||v<isoDay(0)) return;
-  CO.ship.day=v; delete CO.err.day; const sl=DELIVERY_SLOTS.find(x=>slotText(x)===CO.ship.slot); if(sl&&!slotOpen(sl,v)) CO.ship.slot="";
-  saveShip(); rerenderShip('[data-ship="day"]');
+/* The date box: update the form around it in place, never rebuild it. Phones (iPhone above all) fire "change"
+   again and again while the wheel turns; rebuilding the form removed the open box and focusing the new one
+   opened the picker again, so it kept flashing open and shut. */
+$("drawerBody").addEventListener("change",e=>{
+  const inp=e.target; if(inp.dataset.ship!=="day") return;
+  const v=inp.value; if(!v||v<isoDay(0)) return;
+  const s=CO.ship; s.day=v; delete CO.err.day;
+  const sl=DELIVERY_SLOTS.find(x=>slotText(x)===s.slot); if(sl&&!slotOpen(sl,v)) s.slot="";
+  saveShip();
+  const set=inp.closest(".co-set"), custom=v!==isoDay(0)&&v!==isoDay(1);
+  set.querySelectorAll("[data-ship-day]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.shipDay===v)));
+  inp.closest(".co-date").classList.toggle("on",custom);
+  set.querySelector(".co-hint")?.remove();
+  if(custom) set.querySelector(".co-chips").insertAdjacentHTML("afterend",`<p class="co-hint">${esc(dayText(v))}</p>`);
+  inp.setAttribute("aria-invalid","false"); $("coErr-day")?.classList.remove("show");
+  $("drawerBody").querySelectorAll("[data-ship-slot]").forEach(b=>{ const x=DELIVERY_SLOTS.find(y=>slotText(y)===b.dataset.shipSlot), open=!x||slotOpen(x,v);
+    b.disabled=!open; open?b.removeAttribute("title"):b.title="Đã qua giờ"; b.setAttribute("aria-pressed",String(s.slot===b.dataset.shipSlot)); });
 });
 
 /* ---------- Seasonal effects: Christmas ----------
