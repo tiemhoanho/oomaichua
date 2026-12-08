@@ -146,13 +146,19 @@ const $=id=>document.getElementById(id);
 const plain=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[đĐ]/g,"d").toLowerCase();
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const vnd=n=>n>0?n.toLocaleString("vi-VN")+" ₫":"Liên hệ";
-/* Sale column: blank = normal price, 30 (or "30%") = 30% off. The new price is rounded to the nearest 1.000 ₫.
+/* Sale column: blank = normal price · 1–99 (or "30%") = that percent off, rounded to the nearest 1.000 ₫ ·
+   100 and up (or "20k") = that many đồng off. Returns the new price and the percent saved.
    Same rule in tools/site-core.mjs (shared pages) and apps-script/Code.gs (order totals). */
-const saleOf=s=>{ const n=parseInt(String(s||"").replace(/[^\d]/g,""),10); return n>0&&n<100?n:0; };
-const salePrice=(price,sale)=>sale&&price?Math.round(price*(100-sale)/100/1000)*1000:price;
+function saleCalc(old,raw){
+  const s=String(raw||"").trim().toLowerCase(); let n=parseInt(s.replace(/[^\d]/g,""),10)||0; if(/k\s*$/.test(s)) n*=1000;
+  const price=!old||!n?old:n<100?Math.round(old*(100-n)/100/1000)*1000:n<old?old-n:old;
+  return { price, pct:price<old?Math.max(1,Math.round((old-price)/old*100)):0 };
+}
 /* the price as shown: new price, the old one crossed out underneath when on sale */
 const priceHTML=p=>`${vnd(p.price)}${p.sale&&p.oldPrice?`<s class="was">${vnd(p.oldPrice)}</s>`:""}`;
 const saleTag=p=>p.sale?`<span class="sale-tag" aria-label="Giảm ${p.sale}%">−${p.sale}%</span>`:"";
+/* featured slider: new price · old price crossed out · "Tiết kiệm 20%" */
+const featPriceHTML=p=>p.sale?`${vnd(p.price)}<s class="was">${vnd(p.oldPrice)}</s><span class="save">Tiết kiệm ${p.sale}%</span>`:vnd(p.price);
 const pick=(r,...k)=>{ for(const x of k) if(r[x]!=null && String(r[x]).trim()!=="") return String(r[x]).trim(); return ""; };
 const num=s=>parseInt(String(s||"").replace(/\D/g,""),10)||0;
 const slugify=s=>plain(s).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
@@ -178,7 +184,7 @@ function toProduct(r,i){
     alias: slugify(name) || String(i+1),
     name, en:mm?mm[2]:"", full:full||name,
     oldPrice:parseInt(pick(r,"gia","price").replace(/\D/g,""),10)||0,
-    sale:saleOf(pick(r,"sale","giam_gia")),
+    sale:pick(r,"sale","giam_gia"),   // raw cell; withSale() turns it into the new price + percent saved
     cats:pick(r,"danh_muc","category").split(/\s+-\s+|[,;|]/).map(s=>s.trim()).filter(Boolean),
     media, images:media.filter(m=>!m.video),
     art:r._art?art(r._art):null,
@@ -191,7 +197,7 @@ function toProduct(r,i){
   };
 }
 /* price after the sale (toProduct keeps the sheet price in oldPrice) */
-const withSale=p=>{ p.price=salePrice(p.oldPrice,p.sale); if(!p.oldPrice||p.price===p.oldPrice) p.sale=0; return p; };
+const withSale=p=>{ const c=saleCalc(p.oldPrice,p.sale); p.price=c.price; p.sale=c.pct; return p; };
 const nameHTML=p=>`${esc(p.name)}${p.en?` <span class="en-in"><span class="par">(</span>${esc(p.en)}<span class="par">)</span></span>`:""}`;
 /* the photo width a box of `css` pixels needs on this screen (a phone with a sharp screen gets more pixels) */
 const fitW=css=>Math.min(2000,Math.ceil(css*Math.min(3,devicePixelRatio||1)));
@@ -217,14 +223,13 @@ function renderFeatured(){
       <div class="feat-pic">
         <a href="#hoa/${esc(p.id)}" tabindex="-1" aria-hidden="true"><img alt="" data-f="${i}"></a>
         <span class="tag-hot">${icon("star")}Nổi bật</span>
-        ${saleTag(p)}
       </div>
       <div class="feat-text">
         <h3 class="feat-name">${esc(p.name)}</h3>
         ${p.en?`<span class="feat-en">${esc(p.en)}</span>`:""}
         <svg class="ornament" aria-hidden="true"><use href="#i-ornament"/></svg>
         ${p.desc?`<p class="feat-desc">${esc(p.desc)}</p>`:""}
-        <div class="feat-price">${priceHTML(p)}</div>
+        <div class="feat-price">${featPriceHTML(p)}</div>
         <div class="feat-actions">
           <a class="btn btn-primary" href="#hoa/${esc(p.id)}">Xem chi tiết</a>
           ${p.status==="soldout"?`<button type="button" class="btn btn-outline" data-custom="${esc(p.id)}">${icon("chat")}Liên hệ đặt làm</button>`:`<button type="button" class="btn btn-outline" data-add="${esc(p.id)}">${icon("bag")}Thêm vào giỏ</button>`}

@@ -10,7 +10,7 @@
  * (KHÔNG chọn "Bản triển khai mới" – cách đó đổi link /exec và web sẽ không đọc được dữ liệu).
  */
 var TABS = {
-  // Sale: để trống = giá thường, ghi 30 = giảm 30% (web và tổng tiền đơn hàng đều tính theo giá đã giảm)
+  // Sale: để trống = giá thường · 30 = giảm 30% · từ 100 trở lên (vd 20000 hoặc 20k) = giảm 20.000 ₫ (web tự tính % tiết kiệm)
   // Chat_Lieu: chữ hiện ở ô "Chất liệu" khi xem mẫu (để trống → "Hoa lụa / hoa khô")
   // Tab hoa: nếu không có tab tên này (vd đang là "Trang tính1"), script tự tìm tab đầu tiên có cột Ten_Mau
   products: { name: 'San_Pham',  key: 'ten_mau', columns: ['ma', 'ten_mau', 'gia', 'danh_muc', 'hinh_anh', 'mo_ta', 'trang_thai', 'noi_bat', 'kich_thuoc', 'so_luong', 'chat_lieu', 'sale'] },
@@ -133,8 +133,10 @@ function saveOrder(o) {
   // giá tính lại theo Sheet (không tin số tiền trình duyệt gửi lên)
   var prices = {};
   readTab(TABS.products).forEach(function (p) {
-    var old = parseInt(String(p.gia).replace(/\D/g, ''), 10) || 0, sale = parseInt(String(p.sale || '').replace(/[^\d]/g, ''), 10) || 0;
-    var price = sale > 0 && sale < 100 && old ? Math.round(old * (100 - sale) / 100 / 1000) * 1000 : old;   // same sale rule as the web
+    // same sale rule as the web: 1–99 = percent off (rounded to 1.000 ₫), 100 and up (or "20k") = that many đồng off
+    var old = parseInt(String(p.gia).replace(/\D/g, ''), 10) || 0, s = String(p.sale || '').trim().toLowerCase();
+    var n = parseInt(s.replace(/[^\d]/g, ''), 10) || 0; if (/k\s*$/.test(s)) n *= 1000;
+    var price = !old || !n ? old : n < 100 ? Math.round(old * (100 - n) / 100 / 1000) * 1000 : n < old ? old - n : old;
     prices[slugify(p.ma || plainName(p.ten_mau))] = { name: p.ten_mau, price: price };
   });
   var total = 0, lines = items.map(function (x) {

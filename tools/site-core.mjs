@@ -10,8 +10,13 @@ export const slugify = s => plain(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/
 const pick = (r, ...k) => { for (const x of k) if (r[x] != null && String(r[x]).trim() !== "") return String(r[x]).trim(); return ""; };
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const vnd = n => n > 0 ? n.toLocaleString("vi-VN") + " ₫" : "Liên hệ";
-/* Sale column, same rule as app.js: blank = normal price, 30 = 30% off, rounded to the nearest 1.000 ₫ */
-const saleOf = s => { const n = parseInt(String(s || "").replace(/[^\d]/g, ""), 10); return n > 0 && n < 100 ? n : 0; };
+/* Sale column, same rule as saleCalc() in app.js: blank = normal price · 1–99 = percent off (rounded to 1.000 ₫) ·
+   100 and up (or "20k") = that many đồng off */
+function saleCalc(old, raw) {
+  const s = String(raw || "").trim().toLowerCase(); let n = parseInt(s.replace(/[^\d]/g, ""), 10) || 0; if (/k\s*$/.test(s)) n *= 1000;
+  const price = !old || !n ? old : n < 100 ? Math.round(old * (100 - n) / 100 / 1000) * 1000 : n < old ? old - n : old;
+  return { price, sale: price < old ? Math.max(1, Math.round((old - price) / old * 100)) : 0 };
+}
 
 /* every Google Drive file id in a cell (same patterns as parseMedia in app.js) */
 export function driveIds(cell) {
@@ -45,9 +50,7 @@ export function products(data) {
     return {
       id: slugify(pick(r, "ma", "id") || name) || String(i + 1),
       name, en: mm ? mm[2] : "", full: full || name,
-      ...(() => { const old = parseInt(pick(r, "gia", "price").replace(/\D/g, ""), 10) || 0, sale = saleOf(pick(r, "sale", "giam_gia"));
-        const price = sale && old ? Math.round(old * (100 - sale) / 100 / 1000) * 1000 : old;
-        return { price, sale: price !== old ? sale : 0 }; })(),
+      ...saleCalc(parseInt(pick(r, "gia", "price").replace(/\D/g, ""), 10) || 0, pick(r, "sale", "giam_gia")),
       desc: pick(r, "mo_ta", "description"),
       images: driveIds(pick(r, "hinh_anh", "image_url")),
       status: manual === "hidden" ? "hidden" : stock === null ? manual : stock > 0 ? "ok" : "soldout"
