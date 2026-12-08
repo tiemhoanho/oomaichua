@@ -619,7 +619,9 @@ function trap(container,e){
   if(e.shiftKey&&document.activeElement===first){ e.preventDefault(); last.focus(); }
   else if(!e.shiftKey&&document.activeElement===last){ e.preventDefault(); first.focus(); }
 }
-function lockScroll(on){ document.body.style.overflow=on?"hidden":""; }
+/* html.overlay-open: a sheet or the cart covers the page – style.css pauses the snow and the swaying polaroids
+   behind it (repainting them every frame made the sheet's rounded corners flicker on Android phones) */
+function lockScroll(on){ document.body.style.overflow=on?"hidden":""; document.documentElement.classList.toggle("overlay-open",on); }
 function openOverlay(el){ S.lastFocus=S.lastFocus||document.activeElement; $("scrim").classList.add("on"); el.classList.add("on"); el.setAttribute("aria-hidden","false"); lockScroll(true); setTimeout(()=>el.querySelector("[data-close]")?.focus(),reduceMotion?0:60); }
 function closeOverlay(el){ el.classList.remove("on"); el.setAttribute("aria-hidden","true"); if(!document.querySelector(".sheet.on,.drawer.on")){ $("scrim").classList.remove("on"); lockScroll(false); S.lastFocus?.focus?.(); S.lastFocus=null; } }
 
