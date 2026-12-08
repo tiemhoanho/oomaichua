@@ -271,13 +271,14 @@ section[id],main[id]{scroll-margin-top:96px}
 /* collection card price (Shopee-style): old price + small pink pill on top, new price under with a small underlined đ */
 .card .row .price{display:flex;flex-direction:column;gap:2px;min-width:0}
 .card .row .was-row{display:flex;align-items:center;gap:6px}
-.card .row .price .was{display:inline;font-size:.6em;line-height:1.2}
-.card .row .save{font-size:.54em;padding:1px 6px 1px 5px;gap:2px;line-height:1.5}
+.card .row .price .was{display:inline;font-size:12px;line-height:1.2}
+.card .row .save{font-size:12px;padding:1px 7px 1px 6px;gap:3px;line-height:1.5}
 .card .row .save .icon{width:1.05em;height:1.05em}
 .card .row .now{line-height:1.15}
 .card .row .now u{font-size:.62em;font-weight:600;margin-left:2px;vertical-align:.45em;text-decoration-thickness:1.5px;text-underline-offset:2px}
 /* when any card on the page is on sale every price row keeps room for two lines, so the rows still line up */
-.grid.has-sale .card .row{align-items:flex-end;min-height:calc(var(--space-3) + 3.05rem)}
+.grid.has-sale .card .row{align-items:flex-end}
+.grid.has-sale .card .row .price{min-height:calc(2.15em + 4px);justify-content:flex-end}
 .fav{position:relative;flex:none;width:40px;height:40px;border-radius:50%;border:none;background:transparent;display:grid;place-items:center;color:var(--color-fg);transition:transform var(--dur-fast),background var(--dur-fast),color var(--dur-fast)}
 .fav:hover{background:var(--color-sand-soft)}
 .fav:active{transform:scale(.88)}
@@ -632,6 +633,8 @@ html.overlay-open :is(.noel-snow,.noel-bnsnow,.tet-canvas,.ny-canvas){visibility
   .chips-wrap{grid-column:1/-1;grid-row:2}
   /* "+" button: same size as the heart button (touch area stays about 44px) */
   .card .row .price{font-size:1.04rem}
+  .card .row .price .was{font-size:.66em}
+  .card .row .save{font-size:.6em;padding:1px 6px 1px 5px;gap:2px}
   .ph .pill.hot{font-size:.6rem;padding:2px 6px;border-radius:6px}
   .card .row .add{width:32px;height:32px}
   .card .row .add .icon{width:17px;height:17px}
