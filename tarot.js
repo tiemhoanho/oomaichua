@@ -701,9 +701,10 @@ const WEEK=weekStart(), WEEK_N=Math.round(WEEK.getTime()/6048e5), NEXT=new Date(
 const ddmm=d=>`${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")}`;
 const enc=c=>c.major?[1,c.i,0,c.rev?1:0]:[0,c.s,c.r,c.rev?1:0];
 const dec=([m,a,b,r])=>m?{ major:true, i:a, rev:!!r }:{ major:false, s:a, r:b, rev:!!r };
-/* Giới hạn mỗi chủ đề 1 lần / tuần (4 lượt). Đang TẠM TẮT: khách bốc bao nhiêu lần cũng được. Bật lại: đổi thành true */
-const WEEK_LIMIT=false;
-function plays(){ if(!WEEK_LIMIT) return {}; const d=store.get("oomai_tarot",null); return d&&d.week===WEEK_N&&d.plays?d.plays:{}; }
+/* Giới hạn mỗi chủ đề 1 lần / tuần (4 lượt): bật / tắt trong Sheet, tab Cai_Dat, cột Tarot_Hoa (xem gameLimit trong app.js).
+   Tắt: khách bốc bao nhiêu lần cũng được */
+const weekLimit=()=>typeof gameLimit==="function"?gameLimit("tarot"):false;
+function plays(){ if(!weekLimit()) return {}; const d=store.get("oomai_tarot",null); return d&&d.week===WEEK_N&&d.plays?d.plays:{}; }
 function savePlay(t,rec){ const p=plays(); p[t]=rec; store.set("oomai_tarot",{ week:WEEK_N, plays:p }); }
 
 /* ---------- game ---------- */
@@ -725,6 +726,7 @@ function mount(el){
     <div class="tr-stage" id="trStage" aria-live="polite"></div>
   </div>`;
   root.addEventListener("click",onClick);
+  document.addEventListener("oomai:settings",()=>{ if(root?.isConnected) renderTopics(); });   // the sheet switched the limit on / off
   root.addEventListener("keydown",e=>{ const z=e.target.closest?.(".tr-slots.zoomable [data-tr-zoom]");
     if(z&&(e.key==="Enter"||e.key===" ")){ e.preventDefault(); zmOpen(+z.dataset.trZoom,z); } });
   renderTopics();

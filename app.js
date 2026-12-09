@@ -1460,6 +1460,20 @@ function themeFrom(rows){
   const row=(rows||[]).find(r=>plain(r.cai_dat).replace(/[^a-z]/g,"")==="giaodienxanhreu");
   return row&&/^(bat|co|on|true|1|x)$/.test(plain(row.gia_tri).trim())?"moss":"";
 }
+/* ---------- Mini games' weekly limit, switched from the sheet: tab Cai_Dat, one column per game
+   (Tarot_Hoa, Thong_Diep_Tuan), the cell below = Bật (có giới hạn) / Tắt (không giới hạn).
+   A row "Tarot_Hoa | Bật" in the Cai_Dat / Gia_Tri columns works too. Empty or missing → the default below. ---------- */
+let SETTINGS=[];
+const GAME_LIMIT_DEFAULT={ tarot:false, thongdiep:true };
+function gameLimit(game){
+  const on=v=>/^(bat|co|on|true|1|x|gioi)/.test(plain(v).trim()), off=v=>/^(tat|khong|off|false|0)/.test(plain(v).trim());
+  for(const r of SETTINGS){
+    const vals=Object.keys(r).filter(k=>k!=="cai_dat"&&k!=="gia_tri"&&k.replace(/[^a-z]/g,"").startsWith(game)).map(k=>r[k]);
+    if(plain(r.cai_dat).replace(/[^a-z]/g,"").startsWith(game)) vals.push(r.gia_tri);
+    for(const v of vals){ if(on(v)) return true; if(off(v)) return false; }
+  }
+  return GAME_LIMIT_DEFAULT[game];
+}
 function applyTheme(t){
   const root=document.documentElement;
   if(t) root.dataset.theme=t; else delete root.dataset.theme;
@@ -1483,7 +1497,8 @@ function showData(d,src){
   // the cart is checked against the sheet only with real sheet data, even when it equals the snapshot on screen
   const products=changed("products")||(src==="sheet"&&shownSrc!=="sheet"), banners=changed("banners"), feedback=changed("feedback"), first=!shown;
   if(changed("faq")) setChatData(d.faq||[]);
-  if(src!=="mock"&&src!=="error") applyTheme(themeFrom(d.settings));
+  if(src!=="mock"&&src!=="error"){ applyTheme(themeFrom(d.settings));
+    if(JSON.stringify(SETTINGS)!==JSON.stringify(d.settings||[])){ SETTINGS=d.settings||[]; document.dispatchEvent(new Event("oomai:settings")); } }
   if(products){
     S.all=d.products.map((r,i)=>withSale(toProduct(r,i))).filter(p=>p.status!=="hidden");
     const dedupe=k=>{ const seen={}; S.all.forEach(p=>{ if(seen[p[k]]) p[k]+=`-${++seen[p[k]]}`; else seen[p[k]]=1; }); };

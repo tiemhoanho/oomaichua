@@ -22,7 +22,8 @@ var TABS = {
   faq:      { name: 'Hoi_Dap',   columns: ['cau_hoi', 'tra_loi', 'tu_khoa', 'thu_tu', 'hien_thi'],
               publish: function (item) { return Boolean(item.cau_hoi && item.tra_loi) && plain(item.hien_thi) === 'co'; } },
   // Cài đặt: dòng Giao_Dien_Xanh_Reu = Bật / Tắt đổi giao diện web (thêm cột khác để ghi chú riêng, không gửi ra web)
-  settings: { name: 'Cai_Dat',   columns: ['cai_dat', 'gia_tri'] }
+  // Mini game: cột Tarot_Hoa, Thong_Diep_Tuan – ô ngay bên dưới tên cột: Bật = có giới hạn mỗi tuần · Tắt = không giới hạn
+  settings: { name: 'Cai_Dat',   columns: ['cai_dat', 'gia_tri', 'tarot_hoa', 'thong_diep_tuan'] }
 };
 var CACHE_SECONDS = 60; // sửa Sheet xong, web cập nhật sau tối đa khoảng 1 phút
 

@@ -507,7 +507,7 @@ function result(sign,card){
     ${p?`<div class="zd-bouquet"><a href="#hoa/${esc(p.id)}" class="zd-bq-pic" aria-label="Xem ${esc(p.name)}"><img alt="" data-zd></a>
       <div><small>Bó hoa may mắn tuần này</small><b>${esc(p.name)}</b><span class="price">${vnd(p.price)}</span></div>
         <div class="zd-bq-act"><a class="btn btn-outline" href="#hoa/${esc(p.id)}">Xem chi tiết</a><button type="button" class="btn btn-primary" data-add="${esc(p.id)}">${icon("bag")}Thêm vào giỏ</button></div></div>`:""}
-    <div class="zd-more"><button type="button" class="btn btn-outline" id="zdPeek">Lật hai lá còn lại</button><button type="button" class="btn btn-outline" id="zdShare">${icon("share")}Chia sẻ</button></div>`;
+    <div class="zd-more">${gameLimit("thongdiep")?`<button type="button" class="btn btn-outline" id="zdPeek">Lật hai lá còn lại</button>`:`<button type="button" class="btn btn-outline" id="zdAgain">Chọn lại lá khác</button>`}<button type="button" class="btn btn-outline" id="zdShare">${icon("share")}Chia sẻ</button></div>`;
 }
 
 $("zdForm").addEventListener("submit",e=>{
@@ -524,11 +524,13 @@ $("zdPlay").addEventListener("click",e=>{
   const c=e.target.closest("[data-card]");
   if(c){
     const i=+c.dataset.card;
-    if(Z.week!==WEEK_N||Z.card==null){ Z.week=WEEK_N; Z.card=i; Z.peek=[]; store.set("oomai_zodiac",Z);
+    // limit off (sheet, Thong_Diep_Tuan = Tắt): any other card can be picked again
+    if(Z.week!==WEEK_N||Z.card==null||(!gameLimit("thongdiep")&&Z.card!==i)){ Z.week=WEEK_N; Z.card=i; Z.peek=[]; store.set("oomai_zodiac",Z);
       c.classList.add("open","chosen");                           // flip first, then fill in the reading
       setTimeout(()=>show("zdResultTitle"),reduceMotion?0:650); }
     return;
   }
+  if(e.target.closest("#zdAgain")){ Z.card=null; Z.peek=[]; store.set("oomai_zodiac",Z); show(); $("zdAsk").scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"center"}); return; }
   if(e.target.closest("#zdChange")){ $("zdPlay").hidden=true; $("zdDay").focus(); return; }
   if(e.target.closest("#zdPeek")){ Z.peek=[0,1,2]; store.set("oomai_zodiac",Z); $("zdPlay").querySelectorAll(".zd-card").forEach(x=>x.classList.add("open")); e.target.closest("#zdPeek").remove(); return; }
   if(e.target.closest("#zdShare")){
@@ -538,6 +540,8 @@ $("zdPlay").addEventListener("click",e=>{
     else copy(`${text}\n${url}`).then(ok=>toast(ok?"Đã sao chép thông điệp – dán vào đâu cũng được":"Chưa sao chép được"));
   }
 });
+// the sheet switched "Thong_Diep_Tuan" on / off: redraw the buttons under the reading
+document.addEventListener("oomai:settings",()=>{ if(!$("zdPlay").hidden&&Z.d&&Z.m) show(); });
 // a card already drawn this week shows again at once; its lucky bouquet appears when the bouquets have loaded
 if(Z.d&&Z.m&&Z.week===WEEK_N){ show(); const t=setInterval(()=>{ if(S.all&&S.all.length){ clearInterval(t); show(); } },400); setTimeout(()=>clearInterval(t),20000); }
 })();
