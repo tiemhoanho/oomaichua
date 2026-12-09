@@ -54,16 +54,16 @@ SUITS = [
   "each cup is one pink tulip bloom (shaped like a cup)", "tulip", "tulips",
   "calm aqua water with gentle ripples at the bottom, soft teal sky",
   "a small golden chalice holding a pink tulip",
-  ["a single large pink tulip rising from the water with droplets falling like a fountain — new love",
-   "two pink tulips leaning toward each other, stems crossing — a loving connection",
-   "three pink tulips clustered together as if dancing — friendship and celebration",
-   "four pink tulips: three standing in a row, one offered from a small cloud — overlooking what is offered",
-   "five pink tulips: three fallen over and spilling water, two still standing — sadness and what remains",
-   "six small young pink tulips in a little garden — sweet memories",
-   "seven pink tulips floating on separate small clouds — dreams and many choices",
-   "eight pink tulips neatly stacked and left behind, a path leading toward moonlit mountains — moving on",
-   "nine pink tulips standing in a neat arched row — a wish come true",
-   "ten pink tulips arranged in a rainbow-shaped arc over the water — family happiness"]),
+  ["one large pink tulip is the hero of the card, standing tall in the center of a calm aqua pond; its open bloom is shaped like a chalice and overflows with five thin, sparkling streams of water that pour gently down into the pond, making soft ripples; a small white dove glides down toward the tulip from above, a soft heart-shaped glow of light surrounds the bloom, tiny water lilies float on the pond — new love, an open heart, emotions overflowing. The tulip is clearly the main subject (about two-thirds of the picture)",
+   "two pink tulips facing each other in the center, their stems gently intertwined below and tied with a thin golden ribbon, the two blooms leaning close so a soft heart-shaped glow appears between them, calm water below — a loving connection and partnership",
+   "three pink tulips standing close together in the middle, their blooms raised and touching like three friends making a toast, light ribbons swirling around their stems, a few fallen petals and small fruits on the shore — friendship and celebration",
+   "three pink tulips standing in a row on the shore, their heads slightly drooping and turned away, while a fourth fresh tulip is offered from a small soft cloud on the right side, unnoticed — overlooking what is offered",
+   "five pink tulips: in front, three tulips have fallen over and spill their water and petals into the pond; behind them, two tulips still stand upright and fresh; muted grey-blue sky, a small stone bridge in the distance — sadness, and what still remains",
+   "six small young pink tulips in six little terracotta pots, arranged in two neat rows of three on a sunny garden step beside an old stone wall, warm golden nostalgic light — sweet childhood memories",
+   "seven pink tulips, each one resting on its own small separate cloud above the water, arranged in two rows (four clouds on top, three clouds below), each tulip with a slightly different tint, dreamy misty light — dreams and many choices",
+   "eight pink tulips neatly stacked and left behind on the shore in two rows (five on the bottom row, three on the top row), a winding path leading away from them toward moonlit mountains under a crescent moon — walking away, moving on",
+   "nine pink tulips standing in one neat arched row on a curved wooden shelf, evenly spaced, warm content golden glow behind them — a wish come true",
+   "ten pink tulips arranged in one rainbow-shaped arc across the top of the arch, a soft rainbow behind them; below, a small cozy cottage and two little trees beside a calm stream — family happiness and harmony"]),
  ("Kiếm", "Swords", "Hoa hồng gai",
   "each sword is one long-stemmed red rose whose stem is a slim silver sword blade with a small hilt", "rose-sword", "rose-swords",
   "pale grey-blue sky with soft wind swirls, thorny rose branches along the bottom",
@@ -71,7 +71,7 @@ SUITS = [
   ["a single upright rose-sword piercing through soft clouds, a thin crown of light above — clarity and truth",
    "two rose-swords crossed in balance, a calm sea behind — a difficult decision",
    "three rose-swords crossing through one large red rose bloom, light rain — heartache",
-   "four rose-swords: three hanging above, one lying horizontally below, quiet and still — rest and recovery",
+   "one large red rose is the hero of the card, resting on a quiet stone bench inside a peaceful chapel, its bloom gently bowed as if asleep, soft candle-like light falling on it through a small stained-glass window; three slim rose-swords hang point-down on the wall above it, small and neatly lined up, and one more rose-sword lies flat along the side of the bench — rest, recovery and quiet healing. The resting rose is clearly the main subject (about two-thirds of the picture); the four rose-swords are small and calm",
    "five rose-swords: three gathered on one side, two dropped on the ground, windy sky — conflict",
    "six rose-swords standing upright in a small wooden boat on calm water — moving to calmer waters",
    "seven rose-swords: five being carried away to one side, two left planted in the ground — strategy",
@@ -100,6 +100,31 @@ COURTS = [
  ("Hoàng Hậu", "Queen", "a graceful {flower} in full bloom wearing a delicate small tiara, seated on a throne-like curve of leaves, {emblem} beside it — nurturing and gentle mastery"),
  ("Vua", "King", "the strongest, most majestic {flower} wearing a large golden crown, rising from a carved throne, {emblem} beside it — leadership and mastery"),
 ]
+COURT_SCENE = {
+ ("Cốc", "Thị Đồng"): (
+  "one young, half-open pink tulip bud standing at the water's edge, curious and fresh, a small golden cup beside it with a tiny playful fish peeking out of the cup, gentle ripples "
+  "— a sweet message, curiosity, a tender new feeling. The tulip bud is clearly the main subject, the cup and fish are small"),
+ ("Cốc", "Hiệp Sĩ"): (
+  "one tall, graceful pink tulip leaning gently forward as if riding on, one of its leaves held out offering a small golden chalice; "
+  "far behind, small and faint, the silhouette of a white horse walking slowly across a shallow stream "
+  "— romance, an invitation, following the heart. The tulip is clearly the main subject (about two-thirds of the picture)"),
+ ("Cốc", "Hoàng Hậu"): (
+  "one lush, elegant pink tulip in full bloom wearing a delicate small tiara, rising from a throne-like curve of leaves at the seashore, "
+  "an ornate closed golden chalice beside it, small seashells and pebbles at its base, a calm sea behind "
+  "— compassion, intuition and gentle care. The tulip is clearly the main subject (about two-thirds of the picture)"),
+ ("Cốc", "Vua"): (
+  "the most majestic deep pink tulip wearing a golden crown, rising from a small carved stone throne that stands on a softly waving sea, "
+  "a golden cup beside it, a fish leaping from the waves and a tiny sailing ship in the distance "
+  "— emotional balance and calm, wise leadership. The tulip is clearly the main subject (about two-thirds of the picture)"),
+ ("Gậy", "Hiệp Sĩ"): (
+  "one large, tall orange gladiolus stalk is the hero of the card, filling the center of the arch and drawn as if it were a knight: "
+  "it stands proud and leans forward as if charging, its long sword-shaped leaves sweeping back like a flowing cape in the wind; "
+  "a small round bronze shield painted with a tiny gladiolus hangs on the stalk at leaf height, "
+  "and a slim silver sword crosses in front of the stem at a dynamic angle; "
+  "far behind, small and faint on the desert hills, the silhouette of a galloping horse; orange petals swirl in the wind "
+  "— courage, passion and charging forward. The gladiolus must be clearly the main subject (about two-thirds of the picture), "
+  "the shield and sword are smaller accessories, no person anywhere"),
+}
 FLOWER_EN = {"Gậy": "orange gladiolus", "Cốc": "pink tulip", "Kiếm": "red rose", "Tiền": "yellow chrysanthemum"}
 
 out = []
@@ -116,8 +141,8 @@ Mỗi prompt đã **có sẵn câu yêu cầu dùng ảnh mẫu** ở đầu, b�
    `I count only 7 stalks. Redraw the same card with exactly 8 separate stalks in one straight row, evenly spaced, none overlapping.`
    (đổi "stalks" thành "tulips" / "rose-swords" / "coin-flowers" theo bộ, đổi số cho đúng lá).
 
-Đã xong: **cả 22 lá Ẩn chính** (la-00 → la-21), Át → 7 Gậy (la-22 → la-28).
-Nên làm tiếp: 8 Gậy → Vua Gậy (la-29 → la-35), rồi bộ Cốc, Kiếm (nhớ **la-58** 9 Kiếm), Tiền.
+Đã xong: 22 lá Ẩn chính, **cả bộ Gậy** (la-22 → la-35), Át → 8 Cốc (la-36 → la-43), Át → 4 Kiếm (la-50 → la-53).
+Nên làm tiếp: 9 Cốc → Vua Cốc (la-44 → la-49), 5 Kiếm → Vua Kiếm (la-54 → la-63, nhớ **la-58** 9 Kiếm), rồi bộ Tiền.
 
 ## Kiểm tra từng ảnh trước khi lưu
 - **Không có chữ hay số** trên lá. Ô tên ở dưới và ô tròn ở trên phải để trống, vì web sẽ tự viết tên lá và số La Mã đúng.
@@ -148,9 +173,12 @@ for (svn, sen, sflower, rule, one, many, bg, emblem, numbers) in SUITS:
         out.append(f"### la-{n:02d}.png — {name} {svn} ({['Ace', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'][r]} of {sen})\n```\n{p}\n```\n")
         n += 1
     for (cvn, cen, desc) in COURTS:
-        scene = desc.format(flower=FLOWER_EN[svn], emblem=emblem)
+        special = COURT_SCENE.get((svn, cvn))
+        scene = special or desc.format(flower=FLOWER_EN[svn], emblem=emblem)
         p = (f"{STYLE} This is the \"{cen} of {sen}\" court card of a flower tarot deck. Main picture: {scene}. "
-             f"Only one main flower on this card. Background: {bg}. {PLAQUE} {LABEL} {NOTEXT}")
+             + "Only one main flower on this card. "
+             + f"Background: {bg}. {PLAQUE} {LABEL} "
+             + NOTEXT)
         out.append(f"### la-{n:02d}.png — {cvn} {svn} ({cen} of {sen})\n```\n{p}\n```\n")
         n += 1
 

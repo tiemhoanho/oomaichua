@@ -25,7 +25,7 @@ MAJOR_VN = ["ke kho", "nha ao thuat", "nu tu te", "hoang hau", "hoang de", "giao
             "mat trang", "mat troi", "phan xet", "the gioi"]
 ALIAS = {"banh xe van menh": 10, "banh xe": 10, "wheel": 10, "the gian": 21, "chuyen hoa": 13, "temperance": 14}
 SUITS = ["gay", "coc", "kiem", "tien"]
-RANKS = {"at": 0, "1": 0, **{str(n): n - 1 for n in range(2, 11)}, "thi dong": 10, "tieu dong": 10, "hiep si": 11, "hoang hau": 12, "vua": 13}
+RANKS = {"at": 0, "1": 0, **{str(n): n - 1 for n in range(2, 11)}, "thi dong": 10, "tieu dong": 10, "hiep si": 11, "hoang hau": 12, "vua": 13, "hoang de": 13}
 
 
 def plain(s):
@@ -79,6 +79,24 @@ def remove_sparkles(im):
     return im, spots
 
 
+def to_3x5(im):
+    """Gemini sometimes ignores 3:5 and gives 2:3 (832×1248). Stretching that straight to 3:5 makes flowers 11% taller,
+    so: stretch the picture only half way, and make up the rest by widening the plain paper margin above and below."""
+    w, h = im.size
+    target = round(w * 5 / 3)
+    if h >= target - 4: return im
+    body = h + (target - h) // 2                                 # picture stretched half way
+    pad = target - body; top = pad // 2; bot = pad - top
+    im = im.resize((w, body), Image.LANCZOS)
+    k = max(4, round(body * .012))                               # a thin strip of paper at the very edge, surely blank
+    out = Image.new("RGB", (w, target))
+    out.paste(im.crop((0, 0, w, k)).resize((w, k + top), Image.LANCZOS), (0, 0))
+    out.paste(im, (0, top))
+    out.paste(im.crop((0, body - k, w, body)).resize((w, k + bot), Image.LANCZOS), (0, top + body - k))
+    out.paste(im.crop((0, k, w, body - k)), (0, top + k))         # keep the picture itself on top of the seams
+    return out
+
+
 def name_box(im):
     """The empty name box near the bottom: two gold lines above/below a plain paper band."""
     a = np.asarray(im.resize((W, H))).astype(int); lum = a.mean(2)
@@ -105,15 +123,16 @@ def plaque(im):
     """Majors: an empty oval/rounded plaque at the top centre → its centre (x, y) and width, in the 120×200 frame."""
     a = np.asarray(im.resize((W, H))).astype(int); lum = a.mean(2)
     best = None
-    for y in range(int(H * .02), int(H * .12)):
+    for y in range(int(H * .02), int(H * .14)):
         row = lum[y]; c = row[W // 2]
         if c < np.median(row) - 5 or a[y, W // 2].min() < 200: continue
         xl = W // 2
         while xl > W * .25 and abs(row[xl] - c) < 25: xl -= 1
         xr = W // 2
         while xr < W * .75 and abs(row[xr] - c) < 25: xr += 1
+        if xr - xl > W * .3: continue                             # a wide plain band is the frame's paper, not a plaque
         if W * .25 < xl and xr < W * .75 and (not best or xr - xl > best[2] - best[1]): best = (y, xl, xr)
-    if not best or best[2] - best[1] > W * .3: return None     # a wide plain band is the frame's paper, not a plaque
+    if not best: return None
     y, xl, xr = best
     col = lum[:, W // 2]; c = col[y]
     yt = y
@@ -131,6 +150,7 @@ def main():
         if i is None: print(f"  ? bỏ qua {p.name}: không nhận ra là lá nào (đặt tên kiểu la-05.png)"); continue
         im = Image.open(p).convert("RGB")
         im, spot = remove_sparkles(im)
+        im = to_3x5(im)
         box = name_box(im)
         entry = {"n": box}
         pl = plaque(im)                                          # majors always; minors only if Gemini drew one
