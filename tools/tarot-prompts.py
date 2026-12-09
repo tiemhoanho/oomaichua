@@ -114,8 +114,8 @@ Mỗi prompt đã **có sẵn câu yêu cầu dùng ảnh mẫu** ở đầu, b�
 3. Lưu ảnh vào **`D:\\oomaichua\\tarot-gemini\\`**, đặt tên tự nhiên là được (ví dụ `4 gậy.png`, `hoàng hậu cốc.png`, `the sun.png`) hoặc theo tên ghi ở mỗi mục (`la-05.png`).
 4. Mẹo: trong cùng một cuộc trò chuyện Gemini, ảnh mẫu đã gửi một lần thì những lá sau chỉ cần dán prompt, không cần đính kèm lại.
 
-Đã xong: la-00 Kẻ Khờ, la-01 Nhà Ảo Thuật, la-02 Nữ Tư Tế, la-23 2 Gậy, la-24 3 Gậy.
-Nên làm tiếp: **la-58** (9 Kiếm), rồi những lá lệch tên hoa **la-04, la-08, la-14, la-16, la-18**.
+Đã xong: **cả 22 lá Ẩn chính** (la-00 → la-21), la-23 2 Gậy, la-24 3 Gậy.
+Nên làm tiếp: **la-58** (9 Kiếm), rồi lần lượt từng bộ Gậy → Cốc → Kiếm → Tiền.
 
 ## Kiểm tra từng ảnh trước khi lưu
 - **Không có chữ hay số** trên lá. Ô tên ở dưới và ô tròn ở trên phải để trống, vì web sẽ tự viết tên lá và số La Mã đúng.
