@@ -224,7 +224,7 @@ function renderFeatured(){
   H.list=S.all.filter(x=>x.featured&&x.status==="ok"); if(!H.list.length) H.list=S.all.slice(0,3);
   $("featured").hidden=!H.list.length; if(!H.list.length) return;
   $("featTrack").innerHTML=H.list.map((p,i)=>`
-    <article class="feat-slide${i===0?" on":""}" role="group" aria-roledescription="slide" aria-label="${i+1} / ${H.list.length}: ${esc(p.name)}">
+    <div class="feat-slide${i===0?" on":""}" role="group" aria-roledescription="slide" aria-label="${i+1} / ${H.list.length}: ${esc(p.name)}">
       <div class="feat-pic">
         <a href="#hoa/${esc(p.id)}" tabindex="-1" aria-hidden="true"><img alt="" data-f="${i}"></a>
         <span class="tag-hot">${icon("star")}Nổi bật</span>
@@ -240,7 +240,7 @@ function renderFeatured(){
           ${p.status==="soldout"?`<button type="button" class="btn btn-outline" data-custom="${esc(p.id)}">${icon("chat")}Liên hệ đặt làm</button>`:`<button type="button" class="btn btn-outline" data-add="${esc(p.id)}">${icon("bag")}Thêm vào giỏ</button>`}
         </div>
       </div>
-    </article>`).join("");
+    </div>`).join("");
   $("featTrack").querySelectorAll("img[data-f]").forEach(img=>cover(img,H.list[+img.dataset.f],0,fitW(smallScreen.matches?300:460)));
   const multi=H.list.length>1;
   $("featCtrl").hidden=!multi;
@@ -376,7 +376,7 @@ function renderBanners(){
   $("bnView").querySelectorAll(".bn-slide").forEach(s=>s.remove());
   const html=B.list.map((b,i)=>{ const L=resolveLink(b.link); return `
     <a class="bn-slide tone-${b.tone}${b.product?" is-product":""}${i===0?" on":""}" href="${esc(L.href)}" ${L.ext?'target="_blank" rel="noopener"':""} ${L.cat?`data-banner-cat="${esc(L.cat)}"`:""}
-       role="group" aria-roledescription="slide" aria-label="${i+1} / ${B.list.length}${b.title?": "+esc(b.title):""}" ${i?'aria-hidden="true" tabindex="-1"':""}>
+       aria-label="${i+1} / ${B.list.length}${b.title?": "+esc(b.title):""}" ${i?'aria-hidden="true" tabindex="-1"':""}>
       <img alt="${esc(b.title||b.eyebrow||"Banner oomaichua")}" data-bn="${i}" ${i===0?'fetchpriority="high"':""}>
       ${b.tone==="none"?"":`<div class="bn-text">
         ${b.eyebrow?`<span class="bn-eyebrow">${esc(b.eyebrow)}</span>`:""}
@@ -827,7 +827,7 @@ function renderMoments(){
     if(x.own) setImg(img,x.m,w); else cover(img,x.p,0,w); });
   if(!PL.ready){ PL.ready=true; PL.pos=PL.to=Math.min(1,M.list.length-1); }   // first view: photos 1 2 3, the 2nd in the middle
   PL.pos=PL.to=Math.min(Math.round(PL.to),M.list.length-1); PL.cur=-1; PL.ang=M.list.map(()=>0); PL.angV=M.list.map(()=>0);
-  plMeasure(); plLayout(); loadNoteFont();
+  requestAnimationFrame(()=>{ plMeasure(); plLayout(); }); loadNoteFont();   // measure once per frame, not in the middle of building the page
 }
 /* ---- one line tied at both ends of the content column, sagging in the middle; three polaroids hang on it ----
    - the pegs are clipped ON the line, the photo hangs just under it and leans a little with its slope
@@ -1027,8 +1027,10 @@ document.addEventListener("click",e=>{
    A drag doesn't count as a click on the chip it started on. */
 { const row=$("chips"); let drag=null, moved=false;
   const wrap=$("chipsWrap");
-  const edges=()=>{ const max=row.scrollWidth-row.clientWidth, l=row.scrollLeft>2, r=row.scrollLeft<max-2;
-    [row,wrap].forEach(el=>{ el.classList.toggle("more-l",l); el.classList.toggle("more-r",r); }); };
+  let edgesQ=0;   // read the sizes once per frame (scroll, resize and new chips all ask)
+  const edges=()=>{ if(edgesQ) return; edgesQ=requestAnimationFrame(()=>{ edgesQ=0;
+    const max=row.scrollWidth-row.clientWidth, l=row.scrollLeft>2, r=row.scrollLeft<max-2;
+    [row,wrap].forEach(el=>{ el.classList.toggle("more-l",l); el.classList.toggle("more-r",r); }); }); };
   // arrows: move about two thirds of the visible row each tap
   wrap.addEventListener("click",e=>{ const b=e.target.closest("[data-chips-go]"); if(!b) return;
     row.scrollBy({ left:+b.dataset.chipsGo*row.clientWidth*.66, behavior:reduceMotion?"auto":"smooth" }); });

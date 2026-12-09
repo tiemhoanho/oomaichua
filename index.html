@@ -29,9 +29,11 @@
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- fonts load without holding up the first paint: media="print" is fetched quietly, then switched on -->
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <!-- the brand font only ever writes "oomaichua": text= downloads just those letters (a few KB instead of the whole font) -->
-<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&text=oomaichua&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&text=oomaichua&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Dancing+Script:wght@700&display=swap" rel="stylesheet"></noscript>
 <!-- list of photos already converted to WebP (filled in by tools/build-site.mjs in the GitHub Action) -->
 <script>window.IMG_MANIFEST={};window.IMG_EXT={};</script>
 <link rel="stylesheet" href="style.css?v=59">
@@ -85,7 +87,7 @@
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#" aria-label="oomaichua – tiệm hoa nhỏ, về đầu trang">
-      <span class="mark" aria-hidden="true"><img src="logo-hoa.png?v=3" alt="" width="44" height="44" decoding="async"></span>
+      <span class="mark" aria-hidden="true"><img src="logo-hoa.webp?v=1" alt="" width="44" height="44" decoding="async"></span>
       <span class="bname"><b>oomaichua</b><small>Tiệm hoa nhỏ</small></span>
     </a>
     <div class="top-actions">
@@ -336,7 +338,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- after editing style.css / app.js / seasons.*, raise the v= number by one (v=2 → v=3) in BOTH lines (style.css above, app.js here) so visitors get the new files -->
-<script src="app.js?v=52"></script>
+<script src="app.js?v=53"></script>
 <script src="zodiac.js?v=54"></script>
 </body>
 </html>
