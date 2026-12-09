@@ -567,7 +567,9 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .fa-box{background:radial-gradient(circle at 85% 0%,rgba(255,255,255,.65),transparent 55%),var(--panel-fate)}
 .fa-card{border:0;padding:0;background:none;cursor:pointer;display:block;border-radius:10px}
 .fa-card:not(.open):hover .tr-flip{transform:translateY(-6px)}
-.fa-card.open{cursor:default}
+.fa-card.open{cursor:zoom-in}
+.fa-card.open:focus-visible{outline:2px solid var(--color-primary);outline-offset:4px}
+.tr-tap[hidden]{display:none}
 .fa-read{display:grid;gap:var(--space-3);width:100%;max-width:720px}
 .fa-read:empty{display:none}
 .fa-sec{background:var(--color-surface);border:1.5px solid var(--color-blush);border-radius:var(--radius-m);padding:var(--space-4);display:grid;gap:6px;animation:faIn .5s var(--ease-out) both}
@@ -649,7 +651,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .tr-zm-box h3 em{font-style:normal;color:var(--color-error);font-size:.85rem;font-family:var(--font-body)}
 .tr-zm-sub{font-size:.82rem;color:var(--color-muted-fg);margin-top:-8px}
 .tr-zm-kw{font-size:.84rem;color:var(--color-primary);font-weight:500}
-.tr-zm-box p.tr-zm-txt{font-size:.97rem;line-height:1.65;text-align:left;background:var(--color-surface);border:1.5px solid var(--color-blush);border-radius:var(--radius-m);padding:var(--space-3) var(--space-4)}
+.tr-zm-txt{display:grid;gap:6px;width:100%;box-sizing:border-box;font-size:.97rem;line-height:1.65;text-align:left;background:var(--color-surface);border:1.5px solid var(--color-blush);border-radius:var(--radius-m);padding:var(--space-3) var(--space-4)}
 .tr-zm-nav{display:flex;gap:var(--space-2);width:100%}
 .tr-zm-nav .btn{flex:1;min-height:44px;font-size:.88rem}
 @media (prefers-reduced-motion:reduce){.tr-zm-box{animation:none}}
@@ -1001,32 +1003,37 @@ function zmEl(){
   el.setAttribute("role","dialog"); el.setAttribute("aria-modal","true"); el.setAttribute("aria-labelledby","trZmT");
   el.addEventListener("click",e=>{
     if(e.target===el||e.target.closest("[data-zm-close]")) return zmClose();
-    const g=e.target.closest("[data-zm-go]"); if(g) zmShow(ZM.n+ +g.dataset.zmGo);
+    const g=e.target.closest("[data-zm-go]"); if(g) zmShow(ZM.n+ +g.dataset.zmGo,+g.dataset.zmGo);
   });
   el.addEventListener("keydown",e=>{
     if(e.key==="Escape") zmClose();
-    else if(e.key==="ArrowRight") zmShow(ZM.n+1); else if(e.key==="ArrowLeft") zmShow(ZM.n-1);
+    else if(e.key==="ArrowRight") zmShow(ZM.n+1,1); else if(e.key==="ArrowLeft") zmShow(ZM.n-1,-1);
     else if(e.key==="Tab"){ const f=[...el.querySelectorAll("button:not([disabled])")], a=f[0], z=f[f.length-1];
       if(e.shiftKey&&document.activeElement===a){ e.preventDefault(); z.focus(); } else if(!e.shiftKey&&document.activeElement===z){ e.preventDefault(); a.focus(); } }
   });
   document.body.appendChild(el); return ZM.el=el;
 }
-function zmShow(n){
-  const L=T.last; if(!L) return; n=(n+3)%3; ZM.n=n;
-  const c=L.cards[n], el=zmEl();
+/* what is zoomed: the Tarot Hoa reading, or this week's "Hoa, bài và vận mệnh" (only the cards already turned) */
+const zmTarot=()=>{ const L=T.last; return L&&{ cards:L.cards, label:n=>POS[n][0], ok:()=>true, text:n=>`<p>${esc(meaning(L.cards[n],n,L.topic))}</p>` }; };
+const zmFate=()=>{ const f=F.cur; return f&&{ cards:f.cards, label:n=>FATE_AREAS[n], ok:n=>F.open[n], text:n=>fateText(f.parts[n]) }; };
+function zmShow(n,dir=1){
+  const Z=ZM.src?.(); if(!Z) return;
+  for(let k=0;k<3;k++){ n=(n+3)%3; if(Z.ok(n)) break; n+=dir; }
+  ZM.n=n; const c=Z.cards[n], el=zmEl(), open=[0,1,2].filter(Z.ok);
+  const nxt=d=>{ let m=n; do m=(m+d+3)%3; while(!Z.ok(m)); return m; };
   el.innerHTML=`<div class="tr-zm-box">
     <button class="close" type="button" data-zm-close aria-label="Đóng">${icon("x")}</button>
     <div class="tr-zm-card${c.rev?" rev":""}">${cardSVG(c)}</div>
-    <small>${POS[n][0]}</small>
+    <small>${Z.label(n)}</small>
     <h3 id="trZmT">${esc(cardName(c))}${c.rev?" <em>(ngược)</em>":""}</h3>
     <p class="tr-zm-sub">${esc(cardSub(c))} · ${esc(/^hoa /i.test(cardFlower(c))?cardFlower(c):"hoa "+cardFlower(c))}</p>
     <p class="tr-zm-kw">✦ ${esc(cardKw(c))}</p>
-    <p class="tr-zm-txt">${esc(meaning(c,n,L.topic))}</p>
-    <div class="tr-zm-nav"><button type="button" class="btn btn-outline" data-zm-go="-1">‹ ${POS[(n+2)%3][0]}</button><button type="button" class="btn btn-outline" data-zm-go="1">${POS[(n+1)%3][0]} ›</button></div></div>`;
+    <div class="tr-zm-txt">${Z.text(n)}</div>
+    ${open.length>1?`<div class="tr-zm-nav">${open.length>2?`<button type="button" class="btn btn-outline" data-zm-go="-1">‹ ${Z.label(nxt(-1))}</button>`:""}<button type="button" class="btn btn-outline" data-zm-go="1">${Z.label(nxt(1))} ›</button></div>`:""}</div>`;
   if(!el.hidden) el.querySelector("[data-zm-close]").focus();
 }
-function zmOpen(n,back){
-  const el=zmEl(); ZM.back=back; zmShow(n);
+function zmOpen(n,back,src=zmTarot){
+  const el=zmEl(); ZM.back=back; ZM.src=src; zmShow(n);
   el.hidden=false; document.body.style.overflow="hidden"; if(hasNav()&&topLayer()!=="tarot-zoom") pushLayer("tarot-zoom",zmHide);
   setTimeout(()=>el.querySelector("[data-zm-close]")?.focus(),reduceMotion?0:60);
 }
@@ -1291,13 +1298,14 @@ function showFate(sign){
     <div class="tr-slots">${f.cards.map((c,n)=>`<div class="tr-slot"><b>${FATE_AREAS[n]}</b>
       <button type="button" class="tr-card fa-card${c.rev?" rev":""}" data-fa="${n}" aria-label="Lật lá ${FATE_AREAS[n]}"><span class="tr-flip">${back()}<span class="tr-face">${cardSVG(c)}</span></span></button>
       <div class="tr-name" id="faName${n}"><small>Chạm để lật</small></div></div>`).join("")}</div>
+    <p class="tr-tap" id="faTap" hidden>Chạm vào lá đã lật để phóng to và xem ý nghĩa</p>
     <div class="fa-read" id="faRead"></div>`;
   $("faStage").scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"nearest"});
 }
 function flipFate(n){
   const f=F.cur; if(!f||F.open[n]) return; F.open[n]=true;
-  const btn=$("faStage").querySelector(`[data-fa="${n}"]`); btn.classList.add("open"); btn.setAttribute("aria-label",`${FATE_AREAS[n]}: ${cardName(f.cards[n])}${f.cards[n].rev?" (ngược)":""}`);
-  $(`faName${n}`).innerHTML=cardLabel(f.cards[n]);
+  const btn=$("faStage").querySelector(`[data-fa="${n}"]`); btn.classList.add("open"); btn.setAttribute("aria-label",`${FATE_AREAS[n]}: ${cardName(f.cards[n])}${f.cards[n].rev?" (ngược)":""} – xem ý nghĩa`);
+  $(`faName${n}`).innerHTML=cardTitle(f.cards[n]); $("faTap").hidden=false;
   const done=F.open.every(Boolean);
   setTimeout(()=>{
     $("faRead").innerHTML=f.parts.map((t,i)=>F.open[i]?`<div class="fa-sec"><b>☾ ${FATE_AREAS[i]}</b>${fateText(t)}</div>`:"").join("")+(done?fateEnd(f):"");
@@ -1353,7 +1361,7 @@ async function saveFate(){
 /* a section's text, with "Lời nhắn cho …" (and whatever closes the week) set on its own line */
 function fateText(t){ const m=t.match(/^(.*?)\s(Lời nhắn cho .*)$/); return m?`<p>${esc(m[1])}</p><p class="fa-tip">${esc(m[2])}</p>`:`<p>${esc(t)}</p>`; }
 function onFateClick(e){
-  const c=e.target.closest("[data-fa]"); if(c){ flipFate(+c.dataset.fa); return; }
+  const c=e.target.closest("[data-fa]"); if(c){ const n=+c.dataset.fa; if(F.open[n]) zmOpen(n,c,zmFate); else flipFate(n); return; }
   if(e.target.closest("#faSave")){ saveFate(); return; }
   if(e.target.closest("#faChange")){ $("faStage").innerHTML=""; F.cur=null; $("faDay").focus(); return; }
   if(e.target.closest("#faShare")&&F.cur){
