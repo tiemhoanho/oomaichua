@@ -37,7 +37,7 @@ MAJOR = [
 
 SUITS = [
  ("Gậy", "Wands", "Hoa lay ơn",
-  "each wand is one tall stalk of orange gladiolus", "stalk", "stalks",
+  "each wand is one tall, slender stalk of orange gladiolus with only 3 or 4 blooms near its top, so every stalk is easy to tell apart", "stalk", "stalks",
   "warm peach and orange sunset sky, soft desert hills at the bottom",
   "a slender wooden wand with gladiolus buds",
   ["a single tall gladiolus stalk rising upward, glowing with warm light — a new spark of passion",
@@ -46,10 +46,10 @@ SUITS = [
    "four gladiolus stalks forming an arch decorated with ribbons and a small garland — celebration",
    "five gladiolus stalks crossing each other in a lively, chaotic way — competition",
    "six gladiolus stalks, the tallest one crowned with a small laurel wreath — victory",
-   "seven gladiolus stalks: one standing firmly in front, six rising from below — standing your ground",
-   "eight gladiolus stalks flying diagonally across the sky in parallel — speed and news",
-   "nine gladiolus stalks: eight in a row like a fence, one in front, slightly bent but strong — resilience",
-   "ten gladiolus stalks tied together in one heavy bundle, leaning — carrying a burden"]),
+   "seven slender gladiolus stalks: six standing in one straight row along the back, evenly spaced and not touching, plus one taller stalk standing alone in front at the center — standing your ground",
+   "eight slender gladiolus stalks standing in ONE straight row across the whole width of the card, evenly spaced like fence posts, a clear gap of sky between every two stalks, none overlapping or hidden behind another; a soft breeze makes them all lean the same way — speed and news",
+   "nine slender gladiolus stalks: eight standing in one straight row along the back, evenly spaced like a fence with clear gaps between them, plus one stalk in front at the center, slightly bent but strong — resilience",
+   "ten slender gladiolus stalks in two neat rows of five, the back row and the front row offset so every stalk is visible, all leaning heavily to one side as if carrying weight — carrying a burden"]),
  ("Cốc", "Cups", "Hoa tulip",
   "each cup is one pink tulip bloom (shaped like a cup)", "tulip", "tulips",
   "calm aqua water with gentle ripples at the bottom, soft teal sky",
@@ -108,14 +108,16 @@ out.append("""# 78 prompt cho Gemini – bộ Tarot Hoa oomaichua
 ## Cách dùng
 Mỗi prompt đã **có sẵn câu yêu cầu dùng ảnh mẫu** ở đầu, bạn chỉ cần:
 1. **Đính kèm 1 ảnh mẫu** vào khung chat Gemini:
-   - Lá **Ẩn chính** (la-00 → la-21): đính kèm **`tarot-gemini/the fool.png`** (có ô số tròn trên đầu).
-   - Lá **Ẩn phụ** (la-22 → la-77): đính kèm **`tarot-gemini/2 gậy.png`** (không có ô số).
+   - **Mọi lá** (cả Ẩn chính và Ẩn phụ): đính kèm **`tarot-gemini/the fool.png`** — khung có ô số tròn trên đầu, web tự viết số vào.
 2. **Copy nguyên khối prompt** của lá đó, dán vào rồi bấm vẽ.
 3. Lưu ảnh vào **`D:\\oomaichua\\tarot-gemini\\`**, đặt tên tự nhiên là được (ví dụ `4 gậy.png`, `hoàng hậu cốc.png`, `the sun.png`) hoặc theo tên ghi ở mỗi mục (`la-05.png`).
 4. Mẹo: trong cùng một cuộc trò chuyện Gemini, ảnh mẫu đã gửi một lần thì những lá sau chỉ cần dán prompt, không cần đính kèm lại.
+5. **Nếu Gemini vẽ thiếu hoặc thừa** (hay gặp ở lá 7–10), đừng vẽ lại từ đầu, mà trả lời ngay trong cuộc trò chuyện đó:
+   `I count only 7 stalks. Redraw the same card with exactly 8 separate stalks in one straight row, evenly spaced, none overlapping.`
+   (đổi "stalks" thành "tulips" / "rose-swords" / "coin-flowers" theo bộ, đổi số cho đúng lá).
 
-Đã xong: **cả 22 lá Ẩn chính** (la-00 → la-21), la-23 2 Gậy, la-24 3 Gậy.
-Nên làm tiếp: **la-58** (9 Kiếm), rồi lần lượt từng bộ Gậy → Cốc → Kiếm → Tiền.
+Đã xong: **cả 22 lá Ẩn chính** (la-00 → la-21), Át → 7 Gậy (la-22 → la-28).
+Nên làm tiếp: 8 Gậy → Vua Gậy (la-29 → la-35), rồi bộ Cốc, Kiếm (nhớ **la-58** 9 Kiếm), Tiền.
 
 ## Kiểm tra từng ảnh trước khi lưu
 - **Không có chữ hay số** trên lá. Ô tên ở dưới và ô tròn ở trên phải để trống, vì web sẽ tự viết tên lá và số La Mã đúng.
@@ -137,17 +139,18 @@ for (svn, sen, sflower, rule, one, many, bg, emblem, numbers) in SUITS:
     out.append(f"## Bộ {svn} ({sen}) · {sflower}\n")
     for r in range(10):
         cnt = r + 1
-        count_rule = (f"Count carefully: exactly {cnt} {one if cnt == 1 else many} in total, clearly separated and easy to count, "
-                      f"no extra {many} anywhere.")
+        count_rule = (f"Count carefully: exactly {cnt} {one if cnt == 1 else many} in total — not {cnt - 1}, not {cnt + 1} — "
+                      f"each one clearly separated and easy to count, no extra {many} anywhere." if cnt > 1 else
+                      f"Exactly one {one}, nothing else of its kind.")
         p = (f"{STYLE} This is the \"{['Ace', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'][r]} of {sen}\" "
-             f"card of a flower tarot deck, where {rule}. Main picture: {numbers[r]}. {count_rule} Background: {bg}. {LABEL} {NOTEXT}")
+             f"card of a flower tarot deck, where {rule}. Main picture: {numbers[r]}. {count_rule} Background: {bg}. {PLAQUE} {LABEL} {NOTEXT}")
         name = "Át" if r == 0 else str(cnt)
         out.append(f"### la-{n:02d}.png — {name} {svn} ({['Ace', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'][r]} of {sen})\n```\n{p}\n```\n")
         n += 1
     for (cvn, cen, desc) in COURTS:
         scene = desc.format(flower=FLOWER_EN[svn], emblem=emblem)
         p = (f"{STYLE} This is the \"{cen} of {sen}\" court card of a flower tarot deck. Main picture: {scene}. "
-             f"Only one main flower on this card. Background: {bg}. {LABEL} {NOTEXT}")
+             f"Only one main flower on this card. Background: {bg}. {PLAQUE} {LABEL} {NOTEXT}")
         out.append(f"### la-{n:02d}.png — {cvn} {svn} ({cen} of {sen})\n```\n{p}\n```\n")
         n += 1
 
