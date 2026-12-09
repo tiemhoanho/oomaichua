@@ -770,7 +770,9 @@ const SUIT_KW=[
    ["kiên nhẫn · đầu tư · chờ thu hoạch","sốt ruột · thiếu tầm nhìn · thành quả nhỏ"],["chăm chỉ · rèn nghề · chất lượng","cầu toàn · thiếu tập trung · làm cho xong"],["tự chủ · đủ đầy · tận hưởng","phụ thuộc · chi tiêu quá tay · bấp bênh"],
    ["sung túc · gia đình · bền vững","thất thoát · bất hoà gia đình · cô đơn"],["học hỏi · cơ hội mới · thực tế","trì hoãn · thiếu kế hoạch · ngắn hạn"],["đều đặn · đáng tin · có phương pháp","trì trệ · lười biếng · mắc kẹt"],
    ["chu đáo · thực tế · vun vén","mất cân bằng · lo toan quá mức · bỏ quên mình"],["vững vàng · kỷ luật · phong phú","độc đoán · ham vật chất · cứng nhắc"]]];
-const cardKw=c=>c.major?MAJOR_KW[c.i][c.rev?1:0]:SUIT_KW[c.s][c.r][c.rev?1:0];
+const cardKw=c=>(c.major?MAJOR_KW[c.i][c.rev?1:0]:SUIT_KW[c.s][c.r][c.rev?1:0]).split(" · ").map(k=>k.charAt(0).toUpperCase()+k.slice(1)).join(" · ");   // "Đổ vỡ · Chạm đáy · Kết thúc"
+/* under the 3 cards of a reading: the name only – the rest is in the zoomed card */
+const cardTitle=c=>`${esc(cardName(c))}${c.rev?' <em>(ngược)</em>':""}`;
 const cardLabel=c=>`${esc(cardName(c))}${c.rev?' <em>(ngược)</em>':""}<small>${esc(cardSub(c))} · ${esc(cardFlower(c))}</small><span class="tr-kw">✦ ${cardKw(c).split(" · ").map((k,i)=>i<2?(i?" · ":"")+esc(k):`<span class="kw3"> · ${esc(k)}</span>`).join("")}</span>`;
 function shuffle(){
   T.deck=shuffled(); T.spread=T.deck.slice(0,12); T.picks=[];
@@ -800,14 +802,14 @@ function pick(i){
 function reveal(){
   const cards=T.picks.map(i=>T.spread[i]), gap=reduceMotion?0:650;
   $("trHint").innerHTML="Ba lá bài của bạn";
-  cards.forEach((c,n)=>setTimeout(()=>{ $(`trSlot${n}`).classList.add("open"); $(`trName${n}`).innerHTML=cardLabel(c); },300+n*gap));
+  cards.forEach((c,n)=>setTimeout(()=>{ $(`trSlot${n}`).classList.add("open"); $(`trName${n}`).innerHTML=cardTitle(c); },300+n*gap));
   setTimeout(()=>result(cards),300+3*gap);
 }
 /* this week's reading of a topic that was already drawn */
 function showSaved(t){
   const rec=plays()[t]; if(!rec) return; const cards=rec.cards.map(dec); T.q=rec.q||"";
   $("trStage").innerHTML=`<p class="tr-hint" id="trHint">Ván bài ${TOPICS[t][2].toLowerCase()} tuần này của bạn</p>
-    <div class="tr-slots">${cards.map((c,n)=>`<div class="tr-slot"><b>${POS[n][0]}</b><div class="tr-card open${c.rev?" rev":""}"><div class="tr-flip">${back()}<div class="tr-face">${cardSVG(c)}</div></div></div><div class="tr-name">${cardLabel(c)}</div></div>`).join("")}</div>`;
+    <div class="tr-slots">${cards.map((c,n)=>`<div class="tr-slot"><b>${POS[n][0]}</b><div class="tr-card open${c.rev?" rev":""}"><div class="tr-flip">${back()}<div class="tr-face">${cardSVG(c)}</div></div></div><div class="tr-name">${cardTitle(c)}</div></div>`).join("")}</div>`;
   result(cards,rec);
 }
 function bouquet(cards,topic=T.topic){
