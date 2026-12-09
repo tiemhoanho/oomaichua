@@ -701,7 +701,9 @@ const WEEK=weekStart(), WEEK_N=Math.round(WEEK.getTime()/6048e5), NEXT=new Date(
 const ddmm=d=>`${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")}`;
 const enc=c=>c.major?[1,c.i,0,c.rev?1:0]:[0,c.s,c.r,c.rev?1:0];
 const dec=([m,a,b,r])=>m?{ major:true, i:a, rev:!!r }:{ major:false, s:a, r:b, rev:!!r };
-function plays(){ const d=store.get("oomai_tarot",null); return d&&d.week===WEEK_N&&d.plays?d.plays:{}; }
+/* Giới hạn mỗi chủ đề 1 lần / tuần (4 lượt). Đang TẠM TẮT: khách bốc bao nhiêu lần cũng được. Bật lại: đổi thành true */
+const WEEK_LIMIT=false;
+function plays(){ if(!WEEK_LIMIT) return {}; const d=store.get("oomai_tarot",null); return d&&d.week===WEEK_N&&d.plays?d.plays:{}; }
 function savePlay(t,rec){ const p=plays(); p[t]=rec; store.set("oomai_tarot",{ week:WEEK_N, plays:p }); }
 
 /* ---------- game ---------- */
