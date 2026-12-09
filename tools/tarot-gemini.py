@@ -3,6 +3,8 @@
 Cách dùng:  python tools/tarot-gemini.py
   · đọc mọi ảnh trong tarot-gemini/ (tên file: "la-05.png", "2 gậy.png", "the fool.png", "vua tiền.png"…)
   · xoá dấu ✦ của Gemini ở góc dưới bên phải (vá bằng phần đối xứng bên trái)
+  · thay khung viền bằng khung sạch của lá The Fool (Gemini vẽ càng về sau khung càng mờ / vỡ / lệch cỡ):
+    chỉ giữ tranh bên trong ô vòm của mỗi lá, ghép vào khung của The Fool → 78 lá cùng một khung
   · đo ô tên (và ô số trên đầu nếu có), thu về 600×1000 → tarot-la/la-NN.webp
   · ghi vị trí ô tên / ô số (khung 120×200) vào bảng ART trong tarot.js
   Sau đó: tăng số v= của zodiac.js trong index.html, rồi commit + push.
@@ -11,7 +13,7 @@ Cần: pip install pillow numpy
 import json, re, sys, unicodedata
 from pathlib import Path
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC, OUT = ROOT / "tarot-gemini", ROOT / "tarot-la"
@@ -97,6 +99,67 @@ def to_3x5(im):
     return out
 
 
+FW, FH = 1200, 2000                                             # working size for the frame swap
+
+
+def _lines(lum, axis, a, b):
+    """share of positions along a band where the brightness jumps: ≈1 on a long straight line of the frame"""
+    g = np.abs(np.diff(lum[a:b], axis=1)) if axis == "x" else np.abs(np.diff(lum[:, a:b], axis=0))
+    return (g > 18).mean(0 if axis == "x" else 1)
+
+
+def window(im):
+    """the rounded-arch picture window of a FW×FH card → (left, right, arch top, bottom) of its gold line, and a fit score"""
+    a = np.asarray(im).astype(float); lum = a.mean(2)
+    px = _lines(lum, "x", 800, 1400)
+    L = [x for x in range(130, 200) if px[x] > .55]; R = [x for x in range(FW - 200, FW - 130) if px[x] > .55]   # near where the
+    py = _lines(lum, "y", 450, 750)                                                                                # line always is, so a
+    B = [y for y in range(1570, 1720) if py[y] > .55]                                                              # stem in the picture can't win
+    if not (L and R and B): return None
+    x0, x1, yb = max(L), min(R), min(B)
+    gy, gx = np.gradient(lum); g = np.hypot(gx, gy)               # the arch: best half circle of radius (x1-x0)/2
+    cx, r = (x0 + x1) / 2, (x1 - x0) / 2; th = np.radians(np.linspace(25, 155, 240))
+    best = (0, None)
+    for yt in range(150, 360):
+        xs = (cx + r * np.cos(th)).astype(int); ys = (yt + r - r * np.sin(th)).astype(int)
+        s = (g[ys, xs] > 10).mean()
+        if s > best[0]: best = (s, yt)
+    return (x0, x1, best[1], yb), best[0]
+
+
+def _warp(im, g, G):
+    """move window g onto window G: the arch keeps its round shape, the straight part stretches to fit"""
+    x0, x1, yt, yb = g; X0, X1, Yt, Yb = G
+    r, R = (x1 - x0) / 2, (X1 - X0) / 2; s = R / r; pad = 30
+    out = Image.new("RGB", (FW, FH)); w = round((x1 - x0 + 2 * pad) * s)
+    arch = im.crop((x0 - pad, yt - pad, x1 + pad, round(yt + r)))
+    out.paste(arch.resize((w, round((r + pad) * s)), Image.LANCZOS), (round(X0 - pad * s), round(Yt - pad * s)))
+    body = im.crop((x0 - pad, round(yt + r), x1 + pad, yb + pad))
+    out.paste(body.resize((w, round(Yb + pad * s - (Yt + R))), Image.LANCZOS), (round(X0 - pad * s), round(Yt + R)))
+    return out
+
+
+class Frame:
+    """the clean frame of The Fool; every other card keeps only its own picture and gets this frame"""
+    IN_SRC, IN_DST = 15, 7                                        # px inside the gold line: skip the card's own line / stop at the master's
+
+    def __init__(self, im):
+        self.im = im.resize((FW, FH), Image.LANCZOS)
+        w = window(self.im)
+        if not w: raise SystemExit("! không đo được ô vòm của lá The Fool")
+        self.G = w[0]; X0, X1, Yt, Yb = self.G; d = self.IN_DST; R = (X1 - X0) / 2
+        m = Image.new("L", (FW, FH), 0); dr = ImageDraw.Draw(m)
+        dr.ellipse((X0 + d, Yt + d, X1 - d, Yt + 2 * R - d), fill=255); dr.rectangle((X0 + d, Yt + R, X1 - d, Yb - d), fill=255)
+        self.mask = m.filter(ImageFilter.GaussianBlur(1.5))
+
+    def apply(self, im):
+        im = im.resize((FW, FH), Image.LANCZOS); w = window(im)
+        if not w or w[1] < .5 or abs((w[0][1] - w[0][0]) - (self.G[1] - self.G[0])) > 40: return None, w
+        e, d = self.IN_SRC, self.IN_DST; (x0, x1, yt, yb), (X0, X1, Yt, Yb) = w[0], self.G
+        pic = _warp(im, (x0 + e, x1 - e, yt + e, yb - e), (X0 + d, X1 - d, Yt + d, Yb - d))
+        out = self.im.copy(); out.paste(pic, (0, 0), self.mask); return out, w
+
+
 def name_box(im):
     """The empty name box near the bottom: two gold lines above/below a plain paper band."""
     a = np.asarray(im.resize((W, H))).astype(int); lum = a.mean(2)
@@ -123,7 +186,7 @@ def plaque(im):
     """Majors: an empty oval/rounded plaque at the top centre → its centre (x, y) and width, in the 120×200 frame."""
     a = np.asarray(im.resize((W, H))).astype(int); lum = a.mean(2)
     best = None
-    for y in range(int(H * .02), int(H * .14)):
+    for y in range(int(H * .02), int(H * .12)):
         row = lum[y]; c = row[W // 2]
         if c < np.median(row) - 5 or a[y, W // 2].min() < 200: continue
         xl = W // 2
@@ -145,19 +208,29 @@ def plaque(im):
 def main():
     files = sorted(p for p in SRC.glob("*") if p.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp"))
     art = {}
+    master = next((p for p in files if index_of(p.name) == 0), None)
+    frame = None
+    if master:
+        fim, _ = remove_sparkles(Image.open(master).convert("RGB")); frame = Frame(to_3x5(fim))
+    else: print("! không có ảnh The Fool trong tarot-gemini/ → giữ nguyên khung của từng lá")
     for p in files:
         i = index_of(p.name)
         if i is None: print(f"  ? bỏ qua {p.name}: không nhận ra là lá nào (đặt tên kiểu la-05.png)"); continue
         im = Image.open(p).convert("RGB")
         im, spot = remove_sparkles(im)
         im = to_3x5(im)
+        note = ""
+        if frame and i != 0:
+            new, w = frame.apply(im)
+            if new: im = new; note = "  khung chuẩn"
+            else: note = f"  ! giữ khung cũ (không đo được ô vòm: {w})"
         box = name_box(im)
         entry = {"n": box}
         pl = plaque(im)                                          # majors always; minors only if Gemini drew one
         if pl: entry["p"] = pl
         im.resize((W, H), Image.LANCZOS).save(OUT / f"la-{i:02d}.webp", "WEBP", quality=80, method=6)
         art[i] = entry
-        print(f"  ✓ {p.name} → la-{i:02d}.webp  ô tên {box}  {'ô số ' + str(entry.get('p')) if 'p' in entry else ''}  {'xoá ✦ ' + str(spot) if spot else '(không thấy ✦)'}")
+        print(f"  ✓ {p.name} → la-{i:02d}.webp  ô tên {box}  {'ô số ' + str(entry.get('p')) if 'p' in entry else ''}  {'xoá ✦ ' + str(spot) if spot else '(không thấy ✦)'}{note}")
     js = ROOT / "tarot.js"; code = js.read_text(encoding="utf-8")
     m = re.search(r"^const ART=(\{.*\});$", code, re.M)
     if not m: print("! không tìm thấy dòng 'const ART=' trong tarot.js"); return

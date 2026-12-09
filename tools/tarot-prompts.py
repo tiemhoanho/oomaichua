@@ -101,13 +101,34 @@ COURTS = [
  ("Vua", "King", "the strongest, most majestic {flower} wearing a large golden crown, rising from a carved throne, {emblem} beside it — leadership and mastery"),
 ]
 COURT_SCENE = {
+ ("Kiếm", "Hiệp Sĩ"): (
+  "one large, tall red rose is the hero of the card, filling the center of the arch and drawn as if it were a fearless knight charging into the wind: "
+  "the whole stem leans strongly forward, its thorny leaves streaming back like a cape torn by a gale; "
+  "a slim silver sword is raised high and diagonally in front of the bloom like a lance pointing ahead, "
+  "a small kite-shaped steel shield painted with a tiny rose hangs on the stem at leaf height; "
+  "far behind, small and faint, the silhouette of a galloping grey horse under fast-moving storm clouds, "
+  "a flock of small birds and red petals whipped along by the wind — speed, determination, rushing straight to the point. "
+  "The rose must be clearly the main subject (about two-thirds of the picture), the sword and shield are smaller accessories, no person anywhere"),
+ ("Tiền", "Hiệp Sĩ"): (
+  "one large, sturdy yellow chrysanthemum is the hero of the card, filling the center of the arch and drawn as if it were a patient, steadfast knight: "
+  "it stands perfectly upright and calm, rooted firmly in a freshly ploughed field, its broad leaves folded down like a heavy cloak; "
+  "one leaf is held out in front like an arm, carrying one round golden coin engraved with a small chrysanthemum, "
+  "a small round bronze shield hangs on the stem at leaf height, and a slim silver sword stands upright beside the stem, its tip resting in the soil; "
+  "far behind, small and faint, the silhouette of a sturdy dark horse standing still at the edge of golden furrowed fields "
+  "— patience, hard work, slow and steady progress. The chrysanthemum must be clearly the main subject (about two-thirds of the picture), "
+  "the coin, shield and sword are smaller accessories, exactly one coin, no person anywhere"),
  ("Cốc", "Thị Đồng"): (
   "one young, half-open pink tulip bud standing at the water's edge, curious and fresh, a small golden cup beside it with a tiny playful fish peeking out of the cup, gentle ripples "
   "— a sweet message, curiosity, a tender new feeling. The tulip bud is clearly the main subject, the cup and fish are small"),
  ("Cốc", "Hiệp Sĩ"): (
-  "one tall, graceful pink tulip leaning gently forward as if riding on, one of its leaves held out offering a small golden chalice; "
-  "far behind, small and faint, the silhouette of a white horse walking slowly across a shallow stream "
-  "— romance, an invitation, following the heart. The tulip is clearly the main subject (about two-thirds of the picture)"),
+  "one large, tall pink tulip is the hero of the card, filling the center of the arch and drawn as if it were a gentle knight: "
+  "it stands upright and proud, leaning slightly forward as if riding on, its long leaves sweeping back like a flowing cape; "
+  "one leaf is held out in front like an arm, offering a small golden chalice with a few drops of water spilling over its rim; "
+  "a small round silver shield painted with a tiny tulip hangs on the stem at leaf height, "
+  "and a slim silver sword rests diagonally behind the stem; "
+  "far behind, small and faint, the silhouette of a white horse walking slowly across a shallow stream; a few pink petals drift in the air "
+  "— romance, an invitation, following the heart. The tulip must be clearly the main subject (about two-thirds of the picture), "
+  "the chalice, shield and sword are smaller accessories, no person anywhere"),
  ("Cốc", "Hoàng Hậu"): (
   "one lush, elegant pink tulip in full bloom wearing a delicate small tiara, rising from a throne-like curve of leaves at the seashore, "
   "an ornate closed golden chalice beside it, small seashells and pebbles at its base, a calm sea behind "
