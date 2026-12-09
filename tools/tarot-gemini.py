@@ -23,6 +23,7 @@ MAJOR_EN = ["the fool", "the magician", "the high priestess", "the empress", "th
 MAJOR_VN = ["ke kho", "nha ao thuat", "nu tu te", "hoang hau", "hoang de", "giao hoang", "tinh nhan", "co xe", "suc manh", "an si",
             "banh xe so phan", "cong ly", "nguoi treo nguoc", "su chuyen hoa", "tiet che", "ac quy", "toa thap", "ngoi sao",
             "mat trang", "mat troi", "phan xet", "the gioi"]
+ALIAS = {"banh xe van menh": 10, "banh xe": 10, "wheel": 10, "the gian": 21, "chuyen hoa": 13, "temperance": 14}
 SUITS = ["gay", "coc", "kiem", "tien"]
 RANKS = {"at": 0, "1": 0, **{str(n): n - 1 for n in range(2, 11)}, "thi dong": 10, "tieu dong": 10, "hiep si": 11, "hoang hau": 12, "vua": 13}
 
@@ -41,7 +42,9 @@ def index_of(name):
             if rank in RANKS: return 22 + suit_i * 14 + RANKS[rank]
     if s in MAJOR_EN: return MAJOR_EN.index(s)
     if s in MAJOR_VN: return MAJOR_VN.index(s)
-    hits = [i for i, n in enumerate(MAJOR_VN + MAJOR_EN) if s in n]      # short names: "tư tế", "ảo thuật", "fool"
+    if s in ALIAS: return ALIAS[s]
+    t = s.replace(" ", "")                                              # "tietche", "matroi"…: compare without spaces too
+    hits = [i for i, n in enumerate(MAJOR_VN + MAJOR_EN) if s in n or t in n.replace(" ", "")]   # short names: "tư tế", "fool"
     if len({i % 22 for i in hits}) == 1: return hits[0] % 22
     return None
 
