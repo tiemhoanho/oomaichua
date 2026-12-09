@@ -633,11 +633,26 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .tr-words>b{font-size:.78rem;letter-spacing:1.2px;text-transform:uppercase;color:var(--color-primary)}
 .tr-words p{font-family:var(--font-heading);font-size:1.06rem;line-height:1.75;color:var(--color-fg);text-align:justify}
 .tr-words small{justify-self:end;font-style:italic;color:var(--color-muted-fg)}
-.tr-detail{display:grid;gap:var(--space-3)}
-.tr-detail summary{cursor:pointer;justify-self:center;list-style:none;min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:0 var(--space-4);border-radius:999px;border:1.5px solid var(--color-border);background:var(--color-surface);font-weight:600;font-size:.9rem}
-.tr-detail summary::-webkit-details-marker{display:none}
-.tr-detail summary::after{content:"▾";font-size:.8rem}
-.tr-detail[open] summary::after{content:"▴"}
+.tr-slots.zoomable .tr-card.open{cursor:zoom-in;border-radius:10px;transition:transform var(--dur-base) var(--ease-out)}
+.tr-slots.zoomable .tr-card.open:hover{transform:translateY(-4px)}
+.tr-slots.zoomable .tr-card.open:focus-visible{outline:2px solid var(--color-primary);outline-offset:4px}
+.tr-tap{text-align:center;font-size:.82rem;color:var(--color-muted-fg);margin-top:calc(-1 * var(--space-1))}
+.tr-zm{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:var(--space-3);background:rgba(43,32,26,.72)}
+.tr-zm[hidden]{display:none}
+.tr-zm-box{position:relative;width:100%;max-width:440px;max-height:94vh;max-height:94dvh;overflow:auto;overscroll-behavior:contain;background:var(--color-bg);border-radius:var(--radius-l);padding:var(--space-4) var(--space-4) var(--space-5);display:grid;gap:var(--space-3);justify-items:center;text-align:center;animation:trZm .28s var(--ease-out)}
+@keyframes trZm{from{opacity:0;transform:scale(.92)}}
+.tr-zm-card{width:min(62vw,250px);aspect-ratio:3/5}
+.tr-zm-card svg{width:100%;height:100%;display:block;filter:drop-shadow(0 8px 20px rgba(91,62,40,.28))}
+.tr-zm-card.rev svg{transform:rotate(180deg)}
+.tr-zm-box>small{font-size:.78rem;letter-spacing:.6px;text-transform:uppercase;font-weight:600;color:var(--color-primary)}
+.tr-zm-box h3{font-family:var(--font-heading);font-weight:600;font-size:1.3rem;line-height:1.25;margin-top:-6px}
+.tr-zm-box h3 em{font-style:normal;color:var(--color-error);font-size:.85rem;font-family:var(--font-body)}
+.tr-zm-sub{font-size:.82rem;color:var(--color-muted-fg);margin-top:-8px}
+.tr-zm-kw{font-size:.84rem;color:var(--color-primary);font-weight:500}
+.tr-zm-box p.tr-zm-txt{font-size:.97rem;line-height:1.65;text-align:left;background:var(--color-surface);border:1.5px solid var(--color-blush);border-radius:var(--radius-m);padding:var(--space-3) var(--space-4)}
+.tr-zm-nav{display:flex;gap:var(--space-2);width:100%}
+.tr-zm-nav .btn{flex:1;min-height:44px;font-size:.88rem}
+@media (prefers-reduced-motion:reduce){.tr-zm-box{animation:none}}
 .tr-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2)}
 .tr-actions .btn{min-height:44px;font-size:.9rem}
 @media (min-width:600px){ .tr-box{padding:var(--space-7) var(--space-6)} .tr-spread{grid-template-columns:repeat(6,minmax(0,1fr));max-width:640px} .tr-name{font-size:1.02rem} }
@@ -706,6 +721,8 @@ function mount(el){
     <div class="tr-stage" id="trStage" aria-live="polite"></div>
   </div>`;
   root.addEventListener("click",onClick);
+  root.addEventListener("keydown",e=>{ const z=e.target.closest?.(".tr-slots.zoomable [data-tr-zoom]");
+    if(z&&(e.key==="Enter"||e.key===" ")){ e.preventDefault(); zmOpen(+z.dataset.trZoom,z); } });
   renderTopics();
 }
 function renderTopics(){
@@ -810,15 +827,17 @@ function result(cards,rec){
   box.innerHTML=`<h4 tabindex="-1" id="trTitle">Giải mã 3 lá bài · ${TOPICS[t][1]} ${TOPICS[t][2]}</h4>
     ${T.q?`<p class="tr-q-shown">“${esc(T.q)}”</p>`:""}
     <div class="tr-words"><b>Lời của tiệm</b>${beats(words,"tr-tip")}<small>– oomaichua</small></div>
-    <details class="tr-detail"><summary>Xem ý nghĩa từng lá</summary>
-      ${cards.map((c,n)=>`<div class="tr-part"><b>${POS[n][0]} · ${esc(cardName(c))}${c.rev?" (ngược)":""}</b><span>${esc(meaning(c,n,t))}</span><small>Hoa của lá: ${esc(cardFlower(c))}</small></div>`).join("")}
-    </details>
     <div class="tr-sum"><b class="zd-eyebrow" style="justify-self:start">Ván bài của bạn</b>${sum.map(s=>`<p>${esc(s)}</p>`).join("")}</div>
     ${p?`<div class="zd-bouquet"><a href="#hoa/${esc(p.id)}" class="zd-bq-pic" aria-label="Xem ${esc(p.name)}"><img alt="" data-tr-bq></a>
       <div><small>Bó hoa cho thông điệp của bạn</small><b>${esc(p.name)}</b><span class="price">${vnd(p.price)}</span></div>
         <div class="zd-bq-act"><a class="btn btn-outline" href="#hoa/${esc(p.id)}">Xem chi tiết</a><button type="button" class="btn btn-primary" data-add="${esc(p.id)}">${icon("bag")}Thêm vào giỏ</button></div></div>`:""}
     <div class="tr-actions"><button type="button" class="btn btn-primary" id="trSave">⤓ Lưu ảnh ván bài</button><button type="button" class="btn btn-outline" id="trShare">${icon("share")}Chia sẻ</button><button type="button" class="btn btn-outline" id="trNew">Hỏi chuyện khác</button></div>`;
   $("trStage").appendChild(box);
+  const slots=$("trStage").querySelector(".tr-slots");
+  if(slots){ slots.classList.add("zoomable");
+    slots.querySelectorAll(".tr-card").forEach((el,n)=>{ el.dataset.trZoom=n; el.tabIndex=0; el.setAttribute("role","button");
+      el.setAttribute("aria-label",`Xem ý nghĩa lá ${cardName(cards[n])}${cards[n].rev?" (ngược)":""}`); });
+    slots.insertAdjacentHTML("afterend",`<p class="tr-tap">Chạm vào từng lá để phóng to và xem ý nghĩa</p>`); }
   const img=box.querySelector("img[data-tr-bq]"); if(img) cover(img,p,0,400);
   T.last={ cards, sum, words, q:T.q, topic:t };
   $("trTitle").focus({preventScroll:true}); box.scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"start"});
@@ -972,7 +991,48 @@ async function saveImage(){
   catch(e){ console.warn(e); toast("Chưa tạo được ảnh, bạn thử lại nhé"); }
   finally{ btn.disabled=false; btn.textContent=label; }
 }
+/* tap a revealed card: it opens large, with its place in the spread, keywords and meaning; ‹ › step through the 3 cards */
+const ZM={ el:null, n:0, back:null };
+function zmEl(){
+  if(ZM.el) return ZM.el;
+  const el=document.createElement("div"); el.className="tr-zm"; el.hidden=true;
+  el.setAttribute("role","dialog"); el.setAttribute("aria-modal","true"); el.setAttribute("aria-labelledby","trZmT");
+  el.addEventListener("click",e=>{
+    if(e.target===el||e.target.closest("[data-zm-close]")) return zmClose();
+    const g=e.target.closest("[data-zm-go]"); if(g) zmShow(ZM.n+ +g.dataset.zmGo);
+  });
+  el.addEventListener("keydown",e=>{
+    if(e.key==="Escape") zmClose();
+    else if(e.key==="ArrowRight") zmShow(ZM.n+1); else if(e.key==="ArrowLeft") zmShow(ZM.n-1);
+    else if(e.key==="Tab"){ const f=[...el.querySelectorAll("button:not([disabled])")], a=f[0], z=f[f.length-1];
+      if(e.shiftKey&&document.activeElement===a){ e.preventDefault(); z.focus(); } else if(!e.shiftKey&&document.activeElement===z){ e.preventDefault(); a.focus(); } }
+  });
+  document.body.appendChild(el); return ZM.el=el;
+}
+function zmShow(n){
+  const L=T.last; if(!L) return; n=(n+3)%3; ZM.n=n;
+  const c=L.cards[n], el=zmEl();
+  el.innerHTML=`<div class="tr-zm-box">
+    <button class="close" type="button" data-zm-close aria-label="Đóng">${icon("x")}</button>
+    <div class="tr-zm-card${c.rev?" rev":""}">${cardSVG(c)}</div>
+    <small>${POS[n][0]}</small>
+    <h3 id="trZmT">${esc(cardName(c))}${c.rev?" <em>(ngược)</em>":""}</h3>
+    <p class="tr-zm-sub">${esc(cardSub(c))} · ${esc(/^hoa /i.test(cardFlower(c))?cardFlower(c):"hoa "+cardFlower(c))}</p>
+    <p class="tr-zm-kw">✦ ${esc(cardKw(c))}</p>
+    <p class="tr-zm-txt">${esc(meaning(c,n,L.topic))}</p>
+    <div class="tr-zm-nav"><button type="button" class="btn btn-outline" data-zm-go="-1">‹ ${POS[(n+2)%3][0]}</button><button type="button" class="btn btn-outline" data-zm-go="1">${POS[(n+1)%3][0]} ›</button></div></div>`;
+  if(!el.hidden) el.querySelector("[data-zm-close]").focus();
+}
+function zmOpen(n,back){
+  const el=zmEl(); ZM.back=back; zmShow(n);
+  el.hidden=false; document.body.style.overflow="hidden"; if(hasNav()&&topLayer()!=="tarot-zoom") pushLayer("tarot-zoom",zmHide);
+  setTimeout(()=>el.querySelector("[data-zm-close]")?.focus(),reduceMotion?0:60);
+}
+function zmClose(){ if(!ZM.el||ZM.el.hidden) return; if(hasNav()&&topLayer()==="tarot-zoom") return history.back(); zmHide(); }
+function zmHide(){ if(!ZM.el||ZM.el.hidden) return; ZM.el.hidden=true;
+  if(!document.querySelector(".sheet.on,.drawer.on,.send.on")) document.body.style.overflow=""; ZM.back?.focus?.({preventScroll:true}); }
 function onClick(e){
+  const zc=e.target.closest(".tr-slots.zoomable [data-tr-zoom]"); if(zc){ zmOpen(+zc.dataset.trZoom,zc); return; }
   const tp=e.target.closest("[data-tr-topic]");
   if(tp){ T.topic=+tp.dataset.trTopic; $("trErr").textContent=""; if(!plays()[T.topic]) $("trQ").value=""; renderTopics(); return; }
   if(e.target.closest("#trGo")){
