@@ -720,7 +720,7 @@ html.overlay-open :is(.noel-snow,.noel-bnsnow,.tet-canvas,.ny-canvas){visibility
 .zd-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3);perspective:1000px;width:100%;max-width:540px;margin:0 auto}
 /* the three cards are dealt from one stack in the middle into a small fan (like the Tarot spread);
    the card under the finger lifts and stands up, its neighbours make room */
-.zd-card{--t:0deg;--y:0px;--x:0px;position:relative;aspect-ratio:3/4.3;border:0;padding:0;background:none;border-radius:var(--radius-m);transform:translate(var(--x),var(--y)) rotate(var(--t));transition:transform .55s cubic-bezier(.3,1.45,.55,1)}
+.zd-card{--t:0deg;--y:0px;--x:0px;position:relative;aspect-ratio:3/5;border:0;padding:0;background:none;border-radius:var(--radius-m);transform:translate(var(--x),var(--y)) rotate(var(--t));transition:transform .55s cubic-bezier(.3,1.45,.55,1)}
 .zd-card:nth-child(1){--t:-4deg;--y:8px;--from:calc(100% + var(--space-3))}
 .zd-card:nth-child(3){--t:4deg;--y:8px;--from:calc(-100% - var(--space-3))}
 .zd-cards.deal .zd-card{animation:zdDeal .85s cubic-bezier(.3,1.4,.5,1) backwards}
@@ -735,9 +735,7 @@ html.overlay-open :is(.noel-snow,.noel-bnsnow,.tet-canvas,.ny-canvas){visibility
 .zd-inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform 650ms var(--ease-out)}
 .zd-card.open .zd-inner{transform:rotateY(180deg)}
 .zd-back,.zd-front{position:absolute;inset:0;border-radius:var(--radius-m);backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center;align-content:center;gap:var(--space-2);padding:var(--space-3) var(--space-2);box-shadow:var(--shadow-soft)}
-.zd-back{color:var(--color-card-ink);border:3px solid rgba(255,255,255,.55);background:radial-gradient(circle,rgba(255,255,255,.18) 1.5px,transparent 2px) 0 0/16px 16px,linear-gradient(160deg,var(--color-primary),var(--color-primary-hover))}
-.zd-back .icon{width:74px;height:14px;color:var(--color-card-ink)}
-.zd-back i{font-family:var(--font-brand);font-style:normal;font-size:1.25rem}
+.zd-back{border-radius:9px;background:#1c362b url(tarot-la/lung.webp?v=2) center/100% 100% no-repeat}   /* the same card back as Tarot Hoa */
 .zd-front{transform:rotateY(180deg);background:var(--color-surface);border:1.5px solid var(--color-blush);text-align:center}
 .zd-front em{font-style:normal;font-size:1.6rem;line-height:1}
 .zd-front b{font-family:var(--font-heading);font-size:1rem;color:var(--color-primary)}
