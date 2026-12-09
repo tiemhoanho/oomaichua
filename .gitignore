@@ -27,6 +27,7 @@
 # cong cu tao anh va trang tung mau (chay trong GitHub Action)
 !tools/
 !tools/*.mjs
+!tools/*.py
 # tranh 78 la Tarot Hoa (tarot.js)
 !tarot-la/
 !tarot-la/*.webp

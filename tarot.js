@@ -518,18 +518,32 @@ function summary(cards,t){
 /* ---------- hình lá bài: tranh vẽ sẵn trong tarot-la/la-00.webp … la-77.webp (thứ tự như DECK: 22 Ẩn chính rồi Gậy, Cốc, Kiếm, Tiền),
    đặt trong khung SVG 120×200. Tên lá và số La Mã được vẽ đè lên ô chữ có sẵn trong tranh, để luôn đúng với tên dùng trong game. ---------- */
 const VER=new URL(document.currentScript?.src||location.href).search;   // same ?v= as tarot.js, so a new picture set is fetched again
-const cardSrc=c=>`tarot-la/la-${String(c.major?c.i:22+c.s*14+c.r).padStart(2,"0")}.webp${VER}`;
+const cardIdx=c=>c.major?c.i:22+c.s*14+c.r;
+const cardSrc=c=>`tarot-la/la-${String(cardIdx(c)).padStart(2,"0")}.webp${VER}`;
+/* cards redrawn one by one in Gemini (tools/tarot-gemini.py prints this table): their name box and number plaque are empty,
+   so the name / numeral is simply written into them. n = name box [x, y, width, height], p = plaque [centre x, centre y, width],
+   in the 120×200 frame. Cards not listed come from the first all-in-one picture and get a box drawn over their printed label. */
+const ART={"0":{"n":[16.2,169.6,87.6,14.0],"p":[60.0,13.9,23.8]},"1":{"n":[16.2,169.6,87.6,14.0],"p":[60.0,13.9,23.8]},"2":{"n":[16.2,169.6,87.6,14.0],"p":[60.0,13.9,23.8]},"23":{"n":[14.6,170.6,90.8,14.6]},"24":{"n":[14.6,170.6,90.8,14.6]}};
+const SERIF_SVG="Lora,'Noto Serif','Times New Roman',serif";
 let svgSeq=0;
 function cardSVG(c,href=cardSrc(c)){
-  const id=`tc${++svgSeq}`, name=cardName(c), fs=name.length>16?7.6:name.length>12?8.6:9.6;
+  const id=`tc${++svgSeq}`, name=cardName(c), num=c.major?ROMAN[c.i]:"", art=ART[cardIdx(c)];
+  const head=`<svg viewBox="0 0 120 200" aria-hidden="true"><defs><clipPath id="${id}"><rect width="120" height="200" rx="5"/></clipPath></defs>
+    <image href="${href}" width="120" height="200" preserveAspectRatio="none" clip-path="url(#${id})"/>`;
+  if(art){
+    const [x,y,w,h]=art.n, fs=Math.min(h*.62,name.length>16?7.4:name.length>12?8.4:9.4);
+    let out=head+`<text x="${(x+w/2).toFixed(1)}" y="${(y+h/2+fs*.36).toFixed(1)}" text-anchor="middle" font-size="${fs.toFixed(1)}" font-weight="500" fill="#3b2f28" font-family="${SERIF_SVG}">${esc(name)}</text>`;
+    if(num&&art.p){ const [px,py,pw]=art.p, nf=Math.min(8.4,pw/(num.length*.62+.8));
+      out+=`<text x="${px}" y="${(py+nf*.36).toFixed(1)}" text-anchor="middle" font-size="${nf.toFixed(1)}" font-weight="600" fill="#4a3426" font-family="${SERIF_SVG}">${num}</text>`; }
+    return out+"</svg>";
+  }
+  const fs=name.length>16?7.6:name.length>12?8.6:9.6;
   const ly=c.major?171.2:168.6, lh=c.major?22.6:23.4;                       // the picture's own name box (it sits a little higher on minor cards)
-  const num=c.major?ROMAN[c.i]:"", nw=num.length>3?38:34;
-  return `<svg viewBox="0 0 120 200" aria-hidden="true"><defs><clipPath id="${id}"><rect width="120" height="200" rx="5"/></clipPath></defs>
-    <image href="${href}" width="120" height="200" preserveAspectRatio="none" clip-path="url(#${id})"/>
-    ${num?`<rect x="${60-nw/2}" y="4.4" width="${nw}" height="15.6" rx="7.8" fill="#f8f0de" stroke="#a88a55" stroke-width=".8"/>
-    <text x="60" y="15.7" text-anchor="middle" font-size="9.6" font-weight="600" fill="#4a3426" font-family="Lora,'Noto Serif','Times New Roman',serif">${num}</text>`:""}
+  const nw=num.length>3?38:34;
+  return head+`${num?`<rect x="${60-nw/2}" y="4.4" width="${nw}" height="15.6" rx="7.8" fill="#f8f0de" stroke="#a88a55" stroke-width=".8"/>
+    <text x="60" y="15.7" text-anchor="middle" font-size="9.6" font-weight="600" fill="#4a3426" font-family="${SERIF_SVG}">${num}</text>`:""}
     <rect x="6.8" y="${ly}" width="106.4" height="${lh}" rx="2.4" fill="#f8f0de" stroke="#a88a55" stroke-width=".7"/>
-    <text x="60" y="${(ly+lh/2+fs*.36).toFixed(1)}" text-anchor="middle" font-size="${fs}" font-weight="500" fill="#3b2f28" font-family="Lora,'Noto Serif','Times New Roman',serif">${esc(name)}</text></svg>`;
+    <text x="60" y="${(ly+lh/2+fs*.36).toFixed(1)}" text-anchor="middle" font-size="${fs}" font-weight="500" fill="#3b2f28" font-family="${SERIF_SVG}">${esc(name)}</text></svg>`;
 }
 /* the saved picture draws a card through an SVG <img>, which may not load outside files: put the picture inside it */
 const cardData=c=>fetch(cardSrc(c)).then(r=>{ if(!r.ok) throw new Error(r.status); return r.blob(); })
