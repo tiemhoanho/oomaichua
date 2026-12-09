@@ -674,6 +674,11 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 @media (min-width:600px){ .tr-spread.fan{--cw:100px;--step:7deg;height:calc(var(--ch)*1.32 + 44px)} .tr-spread.fan:hover{--step:8deg} }
 /* Vận mệnh: the three cards lean into a small fan, spring in one by one and straighten when lifted or turned over */
 .fa-box .tr-slot{--t:0deg;--y:0px;--x:0px}
+/* the 3 labels can wrap to different heights ("Tình cảm & các mối quan hệ" takes one more line): share one row for them, so the cards line up */
+.fa-box .tr-slots{grid-template-rows:auto auto auto}
+.fa-box .tr-slot{grid-row:span 3;grid-template-rows:subgrid;row-gap:6px}
+.fa-box .tr-slot>b{align-self:end}
+@supports not (grid-template-rows:subgrid){ .fa-box .tr-slot>b{min-height:3.5em;display:flex;align-items:flex-end;justify-content:center} }
 .fa-box .tr-slot:nth-child(1){--t:-3.5deg;--y:6px}
 .fa-box .tr-slot:nth-child(3){--t:3.5deg;--y:6px}
 .fa-box .tr-slot>.tr-name{margin-top:16px}
