@@ -515,76 +515,26 @@ function summary(cards,t){
   return [one(ARC)(a,b,c), ...keep, one(SUM_REV[revs]), one(SUM_END[t])];
 }
 
-/* ---------- hình lá bài (SVG, khung 120×200) ---------- */
-const STEM="#5c6b34";
-function suitIcon(s,color){   // 24×24
-  if(s===0) return `<path d="M12 23V5" stroke="${STEM}" stroke-width="1.6" fill="none"/><g fill="${color}"><ellipse cx="12" cy="5" rx="2.6" ry="3.4"/><ellipse cx="9" cy="10" rx="2.6" ry="3" transform="rotate(-25 9 10)"/><ellipse cx="15" cy="13" rx="2.6" ry="3" transform="rotate(25 15 13)"/><ellipse cx="9.5" cy="16.5" rx="2.2" ry="2.6" transform="rotate(-25 9.5 16.5)"/></g>`;
-  if(s===1) return `<path d="M12 23v-8" stroke="${STEM}" stroke-width="1.6"/><path d="M12.5 19.5c2-2.2 4-2.4 5.5-4.4-3 0-5 1.2-6.2 4z" fill="#7c8c58"/><path d="M6 5c0 6.5 2.2 10.5 6 10.5S18 11.5 18 5l-3 3-3-5.2L9 8z" fill="${color}"/>`;
-  if(s===2) return `<path d="M12 23V10" stroke="${STEM}" stroke-width="1.6"/><path d="M12 16l-2.6-1.6M12 19.5l2.6-1.6M12 12.6l2.4-1.5" stroke="${STEM}" stroke-width="1.2"/><circle cx="12" cy="6.5" r="5" fill="${color}"/><path d="M12 3.4a3.1 3.1 0 1 0 3.1 3.1M12 5.1a1.4 1.4 0 1 1-1.4 1.4" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1"/>`;
-  let p=""; for(let k=0;k<10;k++) p+=`<ellipse cx="12" cy="5.2" rx="1.9" ry="4" fill="${color}" transform="rotate(${k*36} 12 12)"/>`;
-  return p+`<circle cx="12" cy="12" r="3.6" fill="#b85400"/>`;
-}
-const LAYOUT=[[],[[.5,.5]],[[.5,.25],[.5,.75]],[[.5,.16],[.5,.5],[.5,.84]],[[.28,.25],[.72,.25],[.28,.75],[.72,.75]],
-  [[.28,.2],[.72,.2],[.5,.5],[.28,.8],[.72,.8]],[[.28,.16],[.72,.16],[.28,.5],[.72,.5],[.28,.84],[.72,.84]],
-  [[.28,.14],[.72,.14],[.5,.32],[.28,.5],[.72,.5],[.28,.86],[.72,.86]],[[.28,.12],[.72,.12],[.5,.3],[.28,.48],[.72,.48],[.5,.68],[.28,.88],[.72,.88]],
-  [[.28,.12],[.72,.12],[.28,.36],[.72,.36],[.5,.5],[.28,.64],[.72,.64],[.28,.88],[.72,.88]],
-  [[.28,.1],[.72,.1],[.5,.24],[.28,.38],[.72,.38],[.28,.62],[.72,.62],[.5,.76],[.28,.9],[.72,.9]]];
-const place=(s,color,x,y,size)=>`<g transform="translate(${(x-size/2).toFixed(1)} ${(y-size/2).toFixed(1)}) scale(${(size/24).toFixed(3)})">${suitIcon(s,color)}</g>`;
-function bigFlower(color,petals){
-  const cx=60,cy=96; let p="";
-  for(let k=0;k<petals;k++) p+=`<ellipse cx="${cx}" cy="${cy-24}" rx="${petals>10?8:12}" ry="24" transform="rotate(${(k*360/petals).toFixed(1)} ${cx} ${cy})"/>`;
-  return `<circle cx="${cx}" cy="${cy}" r="44" fill="${color}" opacity=".14"/><g fill="${color}" stroke="rgba(91,62,40,.25)" stroke-width=".8">${p}</g><circle cx="${cx}" cy="${cy}" r="10" fill="#e9a43a"/><circle cx="${cx}" cy="${cy}" r="4.5" fill="#b85400"/>`;
-}
-/* "Vintage botanical" card face: aged paper, dark frame with gold inner line and corner curls,
-   numeral plaque on top, a small scene (sky, ground, sun / moon / stars) behind the flower,
-   and the card name on a ribbon at the bottom. Scenes follow the card's meaning. */
-const MAJOR_SCENE=[   // [sky top, sky bottom, ground, sky object]
-  ["#bfe0f2","#f6e7c8","#a9c38a","sun"],["#e3d3f0","#f8ecd8","#c9b28a","star"],["#2b3a63","#6b5d8f","#3c3357","moon"],
-  ["#f6d6c8","#fbefdc","#b9c98a","sun"],["#e9b77a","#f6e2c2","#b48a5c",""],["#d9d2c3","#f3ece0","#a89a7c",""],
-  ["#f7c9c4","#fbe9dc","#c3cf95","sun"],["#9fb9d9","#e9ecef","#8a9a6a",""],["#f4c27a","#fae6c4","#c2a26a","sun"],
-  ["#3a3f5c","#7a7896","#4b4a5e","star"],["#c6d8f0","#f2efe6","#a7b8c9",""],["#e4dbef","#f6f1e7","#b7aa8f",""],
-  ["#cfe6e0","#f1efe4","#9fb79a",""],["#6b5a54","#d8c3a5","#5b4b3c","sun"],["#cfe3ef","#f7efe0","#a9c3a3","sun"],
-  ["#3a1f24","#7a3a3a","#2c1a1c",""],["#4a3a5a","#e08a4a","#3d3040","star"],["#1f2d55","#4a5f93","#33445f","star"],
-  ["#1d2a4a","#4b5a86","#2f3a55","moon"],["#ffd76a","#fff1c9","#e8c06a","sun"],["#bcd3ef","#f6f0e3","#c9c2ad","sun"],
-  ["#bfe3d4","#f4efe2","#9cc7a4",""]];
-const SUIT_SCENE=[["#f3b98a","#fbe6cc","#c99a6a","sun"],["#a9d3d6","#eaf3ef","#7fb3b0","moon"],["#b8c3d6","#eef0f3","#9aa5b5","wind"],["#f2d27a","#fbf0cf","#c9b06a","sun"]];
+/* ---------- hình lá bài: tranh vẽ sẵn trong tarot-la/la-00.webp … la-77.webp (thứ tự như DECK: 22 Ẩn chính rồi Gậy, Cốc, Kiếm, Tiền),
+   đặt trong khung SVG 120×200. Tên lá và số La Mã được vẽ đè lên ô chữ có sẵn trong tranh, để luôn đúng với tên dùng trong game. ---------- */
+const VER=new URL(document.currentScript?.src||location.href).search;   // same ?v= as tarot.js, so a new picture set is fetched again
+const cardSrc=c=>`tarot-la/la-${String(c.major?c.i:22+c.s*14+c.r).padStart(2,"0")}.webp${VER}`;
 let svgSeq=0;
-function skyObject(kind,dark){
-  if(kind==="sun") return `<circle cx="90" cy="44" r="9" fill="#fff6d6" opacity=".95"/><circle cx="90" cy="44" r="14" fill="#fff6d6" opacity=".25"/>`;
-  if(kind==="moon") return `<circle cx="88" cy="44" r="8" fill="#f4ecd2"/><circle cx="92" cy="41" r="7" fill="${dark}"/>`;
-  if(kind==="star") return [[86,40,2.2],[96,52,1.4],[78,50,1.2],[30,44,1.6],[38,36,1]].map(([x,y,r])=>`<path d="M${x} ${y-r*2}L${x+r*.6} ${y-r*.6}L${x+r*2} ${y}L${x+r*.6} ${y+r*.6}L${x} ${y+r*2}L${x-r*.6} ${y+r*.6}L${x-r*2} ${y}L${x-r*.6} ${y-r*.6}Z" fill="#fff4cf"/>`).join("");
-  if(kind==="wind") return `<g fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.2" stroke-linecap="round"><path d="M20 46q14-6 28 0t26 0"/><path d="M58 58q12-5 24 0t20 0"/></g>`;
-  return "";
+function cardSVG(c,href=cardSrc(c)){
+  const id=`tc${++svgSeq}`, name=cardName(c), fs=name.length>16?7.6:name.length>12?8.6:9.6;
+  const ly=c.major?171.2:168.6, lh=c.major?22.6:23.4;                       // the picture's own name box (it sits a little higher on minor cards)
+  const num=c.major?ROMAN[c.i]:"", nw=num.length>3?38:34;
+  return `<svg viewBox="0 0 120 200" aria-hidden="true"><defs><clipPath id="${id}"><rect width="120" height="200" rx="5"/></clipPath></defs>
+    <image href="${href}" width="120" height="200" preserveAspectRatio="none" clip-path="url(#${id})"/>
+    ${num?`<rect x="${60-nw/2}" y="4.4" width="${nw}" height="15.6" rx="7.8" fill="#f8f0de" stroke="#a88a55" stroke-width=".8"/>
+    <text x="60" y="15.7" text-anchor="middle" font-size="9.6" font-weight="600" fill="#4a3426" font-family="Lora,'Noto Serif','Times New Roman',serif">${num}</text>`:""}
+    <rect x="6.8" y="${ly}" width="106.4" height="${lh}" rx="2.4" fill="#f8f0de" stroke="#a88a55" stroke-width=".7"/>
+    <text x="60" y="${(ly+lh/2+fs*.36).toFixed(1)}" text-anchor="middle" font-size="${fs}" font-weight="500" fill="#3b2f28" font-family="Lora,'Noto Serif','Times New Roman',serif">${esc(name)}</text></svg>`;
 }
-const CORNER=`<path d="M6 22C6 12 12 6 22 6M10 18c0-5 3-8 8-8M14 14l-3-3" fill="none" stroke="#b8894a" stroke-width="1.1" stroke-linecap="round"/>`;
-function cardSVG(c){
-  const id=`tc${++svgSeq}`, [top,bot,ground,obj]=c.major?MAJOR_SCENE[c.i]:SUIT_SCENE[c.s];
-  const name=cardName(c), fs=name.length>15?7.2:name.length>12?8:8.8;
-  let art, label;
-  if(c.major){ const m=MAJOR[c.i]; label=ROMAN[c.i];
-    art=bigFlower(m[4],m[5])+`<circle cx="60" cy="40" r="9" fill="#6b3f2a" stroke="#b8894a"/><text x="60" y="44" text-anchor="middle" font-size="11" fill="#f6ead2" font-family="Segoe UI Symbol,Apple Symbols,Noto Sans Symbols 2,sans-serif">${m[3]}︎</text>`; }
-  else { const st=SUITS[c.s]; label=c.r>=10?["Thị Đồng","Hiệp Sĩ","Hoàng Hậu","Vua"][c.r-10]:RANKS[c.r];
-    if(c.r>=10){ const g=["✿","♞","♛","♚"][c.r-10];
-      art=`<circle cx="60" cy="100" r="40" fill="#fffaf0" opacity=".55"/>`+place(c.s,st.color,60,100,64)+`<circle cx="60" cy="40" r="9" fill="#6b3f2a" stroke="#b8894a"/><text x="60" y="44.5" text-anchor="middle" font-size="11" fill="#f6ead2" font-family="Segoe UI Symbol,Apple Symbols,Noto Sans Symbols 2,sans-serif">${g}︎</text>`; }
-    else { const n=c.r+1, size=n===1?84:n<=3?32:n<=6?26:21;
-      art=LAYOUT[n].map(([x,y])=>place(c.s,st.color,26+x*68,42+y*112,size)).join(""); } }
-  const plaqueW=label.length>7?58:label.length>4?48:28;
-  return `<svg viewBox="0 0 120 200" aria-hidden="true"><defs>
-      <linearGradient id="${id}p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8f0e0"/><stop offset="1" stop-color="#ecdfc4"/></linearGradient>
-      <linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bot}"/></linearGradient>
-      <clipPath id="${id}c"><rect x="12" y="26" width="96" height="142" rx="4"/></clipPath></defs>
-    <rect x="1.5" y="1.5" width="117" height="197" rx="9" fill="url(#${id}p)" stroke="#6b3f2a" stroke-width="2.4"/>
-    <rect x="6" y="6" width="108" height="188" rx="6" fill="none" stroke="#b8894a" stroke-width=".9"/>
-    ${CORNER}<g transform="translate(120 0) scale(-1 1)">${CORNER}</g><g transform="translate(0 200) scale(1 -1)">${CORNER}</g><g transform="translate(120 200) scale(-1 -1)">${CORNER}</g>
-    <g clip-path="url(#${id}c)"><rect x="12" y="26" width="96" height="142" fill="url(#${id}s)"/>${skyObject(obj,top)}
-      <path d="M12 150C34 138 52 146 68 140S98 136 108 142V168H12Z" fill="${ground}" opacity=".85"/>
-      <path d="M12 158C40 150 70 158 108 152V168H12Z" fill="${ground}"/>${art}</g>
-    <rect x="12" y="26" width="96" height="142" rx="4" fill="none" stroke="#6b3f2a" stroke-width="1"/>
-    <rect x="${60-plaqueW/2}" y="10" width="${plaqueW}" height="13" rx="6.5" fill="#6b3f2a"/>
-    <text x="60" y="19.6" text-anchor="middle" font-size="8.4" font-weight="700" fill="#f6ead2" font-family="Lora,Georgia,serif" letter-spacing=".4">${label}</text>
-    <path d="M10 172H110L104 181L110 190H10L16 181Z" fill="#6b3f2a"/><path d="M16 174.5H104" stroke="#b8894a" stroke-width=".6"/><path d="M16 187.5H104" stroke="#b8894a" stroke-width=".6"/>
-    <text x="60" y="184" text-anchor="middle" font-size="${fs}" font-style="italic" fill="#f6ead2" font-family="Lora,Georgia,serif">${esc(name)}</text></svg>`;
-}
+/* the saved picture draws a card through an SVG <img>, which may not load outside files: put the picture inside it */
+const cardData=c=>fetch(cardSrc(c)).then(r=>{ if(!r.ok) throw new Error(r.status); return r.blob(); })
+  .then(b=>new Promise((ok,no)=>{ const f=new FileReader(); f.onload=()=>ok(f.result); f.onerror=no; f.readAsDataURL(b); }));
+const preload=cards=>cards.forEach(c=>{ new Image().src=cardSrc(c); });
 
 /* ---------- styles (only loaded with this file) ---------- */
 document.head.insertAdjacentHTML("beforeend",`<style>
@@ -797,6 +747,7 @@ function shuffle(){
   st.scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"nearest"});
 }
 function spread(){
+  preload(T.spread);                                                       // the 12 faces load while the customer chooses
   $("trStage").innerHTML=`<p class="tr-hint" id="trHint">Hít một hơi thật sâu, nghĩ về điều bạn đang hỏi, rồi chọn 3 lá<small>Đã chọn <span id="trCount">0</span> / 3</small></p>
     <div class="tr-spread fan" role="group" aria-label="12 lá bài úp" style="--n:${T.spread.length}">${T.spread.map((_,i)=>`<button type="button" class="tr-pick" data-tr-pick="${i}" aria-label="Lá bài úp số ${i+1}" style="--i:${i}">${back()}</button>`).join("")}</div>
     <div class="tr-slots">${POS.map(([p,d],i)=>`<div class="tr-slot"><b>${p}</b><div class="tr-card empty" id="trSlot${i}"></div><div class="tr-name" id="trName${i}"><small>${d}</small></div></div>`).join("")}</div>`;
@@ -876,7 +827,7 @@ async function readingImage(L,story){
   if(L.q){ g.font=`italic 500 28px ${SERIF}`; g.fillStyle="#6d5d52"; const ql=textLines(g,`“${L.q}”`,860); ql.forEach((l,i)=>g.fillText(l,W/2,top+50+i*38)); y=top+50+ql.length*38-10; }
   const cw=story?276:230, ch=story?460:383, gap=story?24:36, x0=(W-(cw*3+gap*2))/2, cy=y+(story?40:20);
   for(let n=0;n<3;n++){
-    const c=L.cards[n], im=await svgImage(cardSVG(c)), x=x0+n*(cw+gap);
+    const c=L.cards[n], im=await svgImage(cardSVG(c,await cardData(c))), x=x0+n*(cw+gap);
     g.save(); g.shadowColor="rgba(91,62,40,.28)"; g.shadowBlur=20; g.shadowOffsetY=8;
     if(c.rev){ g.translate(x+cw/2,cy+ch/2); g.rotate(Math.PI); g.drawImage(im,-cw/2,-ch/2,cw,ch); } else g.drawImage(im,x,cy,cw,ch);
     g.restore();
@@ -912,6 +863,9 @@ async function download(blob,name,done,started="Đang tải ảnh về máy"){
    which is also the only way that works inside the Zalo / Facebook / Messenger browsers. ---------- */
 const PV={ el:null, make:null, name:null, cache:{}, fmt:"post", back:null, url:"" };
 const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+/* browsers inside Messenger / Facebook / Instagram / Zalo / TikTok ignore <a download> with a blob: link (nothing happens),
+   so there the button hands the picture to the phone's share sheet ("Lưu hình ảnh"), or explains "chạm giữ ảnh → Lưu ảnh" */
+const inApp=/FBAN|FBAV|FB_IAB|FBIOS|FB4A|Messenger|Orca-Android|Instagram|Zalo|Line\/|musical_ly|Bytedance/i.test(navigator.userAgent);
 function pvEl(){
   if(PV.el) return PV.el;
   document.head.insertAdjacentHTML("beforeend",`<style>
@@ -927,6 +881,9 @@ function pvEl(){
 .tr-pv-pic img{position:absolute;inset:0;margin:auto;max-width:calc(100% - 16px);max-height:calc(100% - 16px);object-fit:contain;border-radius:6px;box-shadow:0 6px 20px rgba(91,62,40,.25);-webkit-touch-callout:default;user-select:auto}
 .tr-pv-pic span{font-size:.9rem;color:var(--color-muted-fg)}
 .tr-pv-box .btn{min-height:48px;flex:none}
+.tr-pv-tip{flex:none;font-size:.86rem;line-height:1.45;text-align:center;color:var(--color-muted-fg)}
+.tr-pv-tip[hidden]{display:none}
+.tr-pv-tip b{color:var(--color-fg,inherit)}
 .tr-pv-box>h3,.tr-pv-seg{flex:none}
 @media (min-width:600px){.tr-pv{align-items:center;padding:var(--space-4)}.tr-pv-box{border-radius:var(--radius-l)}}
 </style>`);
@@ -939,6 +896,7 @@ function pvEl(){
       <button type="button" data-pv-fmt="post" aria-pressed="true">Bài đăng 4:5<small>Facebook · Instagram</small></button>
       <button type="button" data-pv-fmt="story" aria-pressed="false">Story 9:16<small>đăng story điện thoại</small></button></div>
     <div class="tr-pv-pic" aria-live="polite"><span>Đang tạo ảnh…</span></div>
+    <p class="tr-pv-tip" hidden>Đang mở trong ứng dụng nhắn tin: nếu bấm nút chưa lưu được, bạn <b>chạm và giữ vào ảnh</b> → chọn <b>Lưu ảnh</b>, hoặc bấm <b>⋯</b> góc trên → <b>Mở bằng trình duyệt</b>.</p>
     <button type="button" class="btn btn-primary" data-pv-dl>⤓ Tải ảnh về máy</button></div>`;
   el.addEventListener("click",e=>{
     if(e.target===el||e.target.closest("[data-pv-close]")) return pvClose();
@@ -963,6 +921,7 @@ async function pvShow(fmt){
     const src=await new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(blob); });
     if(PV.fmt!==fmt||el.hidden) return;
     pic.innerHTML=""; const im=new Image(); im.src=src; im.alt=`Ảnh xem trước, khổ ${fmt==="story"?"story 9:16":"bài đăng 4:5"}`; pic.appendChild(im); dl.disabled=false;
+    if(inApp) el.querySelector(".tr-pv-tip").hidden=false;
   }catch(e){ console.warn(e); if(PV.fmt===fmt) pic.innerHTML="<span>Chưa tạo được ảnh, bạn thử lại nhé</span>"; }
 }
 function pvOpen(make,name,back){
@@ -976,7 +935,15 @@ function pvClose(){ if(!PV.el||PV.el.hidden) return; if(hasNav()&&topLayer()==="
 function pvHide(){ if(!PV.el||PV.el.hidden) return; PV.el.hidden=true; PV.el.querySelector(".tr-pv-pic").innerHTML=""; PV.cache={};
   if(!document.querySelector(".sheet.on,.drawer.on,.send.on")) document.body.style.overflow=""; PV.back?.focus?.(); }
 async function pvDownload(){
-  const fmt=PV.fmt; const msg=isIOS?"Đang tải ảnh – xem trong ứng dụng Tệp":"Đang tải ảnh về máy"; try{ await download(await pvBlob(fmt),PV.name(fmt==="story"),msg,msg); }
+  const fmt=PV.fmt;
+  if(inApp){
+    const tip=()=>{ PV.el.querySelector(".tr-pv-tip").hidden=false; toast("Chạm và giữ vào ảnh để lưu nhé"); };
+    try{
+      const blob=await pvBlob(fmt), file=new File([blob],PV.name(fmt==="story"),{ type:"image/png" });
+      if(navigator.canShare?.({ files:[file] })){ await navigator.share({ files:[file] }); return; }
+    }catch(e){ if(e.name==="AbortError") return; console.warn(e); }
+    return tip();
+  } const msg=isIOS?"Đang tải ảnh – xem trong ứng dụng Tệp":"Đang tải ảnh về máy"; try{ await download(await pvBlob(fmt),PV.name(fmt==="story"),msg,msg); }
   catch(e){ console.warn(e); toast("Chưa tải được ảnh, bạn thử lại nhé"); }
 }
 const isPhone=()=>matchMedia("(pointer:coarse)").matches;
@@ -1281,7 +1248,7 @@ async function fateImage(f,story){
   g.textAlign="center"; g.fillStyle="#9a4f33"; g.font=`700 22px ${BODY}`; g.fillText(`HOA, BÀI VÀ VẬN MỆNH · TUẦN ${ddmm(WEEK)} – ${ddmm(WEEK_END)}`,W/2,104+oy);
   g.fillStyle="#3b2f28"; g.font=`600 46px ${SERIF}`; g.fillText(`${window.ZodiacInfo.SIGNS[f.sign][1]}︎ ${f.S}`,W/2,162+oy);
   const cw=story?216:176, ch=story?360:293, gap=34, x0=(W-(cw*3+gap*2))/2, cy=190+oy+(story?16:0);
-  for(let n=0;n<3;n++){ const c=f.cards[n], im=await svgImage(cardSVG(c)), x=x0+n*(cw+gap);
+  for(let n=0;n<3;n++){ const c=f.cards[n], im=await svgImage(cardSVG(c,await cardData(c))), x=x0+n*(cw+gap);
     g.save(); g.shadowColor="rgba(91,62,40,.28)"; g.shadowBlur=18; g.shadowOffsetY=7;
     if(c.rev){ g.translate(x+cw/2,cy+ch/2); g.rotate(Math.PI); g.drawImage(im,-cw/2,-ch/2,cw,ch); } else g.drawImage(im,x,cy,cw,ch);
     g.restore(); g.fillStyle="#3b2f28"; g.font=`600 20px ${SERIF}`; g.fillText(cardName(c)+(c.rev?" (ngược)":""),x+cw/2,cy+ch+32); }
