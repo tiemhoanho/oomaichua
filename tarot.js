@@ -642,9 +642,9 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .tr-zm{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:var(--space-3);background:rgba(43,32,26,.72)}
 .tr-zm[hidden]{display:none}
 .tr-zm-box{position:relative;width:100%;max-width:440px;max-height:94vh;max-height:94dvh;overflow:auto;overscroll-behavior:contain;background:var(--color-bg);border-radius:var(--radius-l);padding:var(--space-4) var(--space-4) var(--space-5);display:grid;gap:var(--space-3);justify-items:center;text-align:center;animation:trZm .28s var(--ease-out)}
-@keyframes trZm{from{opacity:0;transform:scale(.92)}}
-.tr-zm-card{width:min(62vw,250px);aspect-ratio:3/5}
-.tr-zm-card svg{width:100%;height:100%;display:block;filter:drop-shadow(0 8px 20px rgba(91,62,40,.28))}
+@keyframes trZm{from{opacity:0}}   /* fade only: a scale-in made some phones draw the card a few px off, then jump */
+.tr-zm-card{width:min(62vw,250px);aspect-ratio:3/5;margin:0 auto;border-radius:9px;box-shadow:0 8px 20px rgba(91,62,40,.28)}
+.tr-zm-card svg{width:100%;height:100%;display:block}
 .tr-zm-card.rev svg{transform:rotate(180deg)}
 .tr-zm-box>small{font-size:.78rem;letter-spacing:.6px;text-transform:uppercase;font-weight:600;color:var(--color-primary)}
 .tr-zm-box h3{font-family:var(--font-heading);font-weight:600;font-size:1.3rem;line-height:1.25;margin-top:-6px}
@@ -1030,12 +1030,13 @@ function zmShow(n,dir=1){
     <p class="tr-zm-kw">✦ ${esc(cardKw(c))}</p>
     <div class="tr-zm-txt">${Z.text(n)}</div>
     ${open.length>1?`<div class="tr-zm-nav">${open.length>2?`<button type="button" class="btn btn-outline" data-zm-go="-1">‹ ${Z.label(nxt(-1))}</button>`:""}<button type="button" class="btn btn-outline" data-zm-go="1">${Z.label(nxt(1))} ›</button></div>`:""}</div>`;
-  if(!el.hidden) el.querySelector("[data-zm-close]").focus();
+  if(!el.hidden) el.querySelector("[data-zm-close]").focus({preventScroll:true});
 }
 function zmOpen(n,back,src=zmTarot){
   const el=zmEl(); ZM.back=back; ZM.src=src; zmShow(n);
   el.hidden=false; document.body.style.overflow="hidden"; if(hasNav()&&topLayer()!=="tarot-zoom") pushLayer("tarot-zoom",zmHide);
-  setTimeout(()=>el.querySelector("[data-zm-close]")?.focus(),reduceMotion?0:60);
+  el.querySelector(".tr-zm-box").scrollTop=0;
+  setTimeout(()=>el.querySelector("[data-zm-close]")?.focus({preventScroll:true}),reduceMotion?0:60);
 }
 function zmClose(){ if(!ZM.el||ZM.el.hidden) return; if(hasNav()&&topLayer()==="tarot-zoom") return history.back(); zmHide(); }
 function zmHide(){ if(!ZM.el||ZM.el.hidden) return; ZM.el.hidden=true;
