@@ -575,8 +575,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .tr-stage:empty{display:none}
 .tr-hint{font-weight:600;text-align:center}
 .tr-hint small{display:block;font-weight:500;color:var(--color-muted-fg);font-size:.82rem}
-.tr-back{position:absolute;inset:0;border-radius:9px;border:2px solid #b8894a;outline:1px solid #6b3f2a;outline-offset:-5px;background:radial-gradient(circle at 50% 50%,rgba(232,196,120,.18) 0 18%,transparent 19%),radial-gradient(circle,rgba(232,196,120,.22) 1.2px,transparent 1.6px) 0 0/11px 11px,var(--card-back);box-shadow:var(--shadow-soft);display:grid;place-items:center}
-.tr-back::after{content:"✿";color:#e8c478;font-size:1.35rem;opacity:.95}
+.tr-back{position:absolute;inset:0;border-radius:9px;background:#1c362b url(tarot-la/lung.webp${VER}) center/100% 100% no-repeat;box-shadow:var(--shadow-soft)}
 .tr-deck{position:relative;width:96px;height:160px}
 .tr-deck span{position:absolute;inset:0}
 .tr-deck.shuffling span:nth-child(odd){animation:trRiffle .45s ease-in-out 3 alternate}
