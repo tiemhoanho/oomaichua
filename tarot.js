@@ -1,6 +1,6 @@
 /* =====================================================================
    TAROT HOA – mini game trong "Góc nhỏ cho bạn" (tải khi khách mở thẻ Tarot, xem zodiac.js)
-   Khách chọn chủ đề → xáo bài → chọn 3 lá trong 12 lá trải ra (rút từ đủ 78 lá)
+   Khách chọn chủ đề → xáo bài → chọn 3 lá trong 6 lá trải ra (rút từ đủ 78 lá)
    → Tình huống · Thử thách · Lời khuyên, mỗi lá xuôi hoặc ngược → tổng kết + bó hoa gợi ý.
    · 22 lá Ẩn chính: nghĩa xuôi / ngược riêng cho từng chủ đề, mỗi lá gắn một loài hoa.
    · 56 lá Ẩn phụ: 4 bộ – Gậy (hoa lay ơn), Cốc (hoa tulip), Kiếm (hoa hồng gai), Tiền (hoa cúc vàng).
@@ -602,7 +602,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 @keyframes trRiffle{to{transform:translateX(-46px) rotate(-8deg)}}
 @keyframes trRiffle2{to{transform:translateX(46px) rotate(8deg)}}
 .tr-spread[hidden]{display:none}
-.tr-spread{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-2);width:100%;max-width:520px}
+.tr-spread{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2);width:100%;max-width:520px}
 .tr-pick{position:relative;aspect-ratio:3/5;border:0;padding:0;background:none;border-radius:10px;transition:transform var(--dur-base) var(--ease-out),opacity var(--dur-base)}
 .tr-pick:not(:disabled):hover{transform:translateY(-6px)}
 .tr-pick:disabled{opacity:.18;transform:scale(.92)}
@@ -658,11 +658,11 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .tr-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2)}
 .tr-actions .btn{min-height:44px;font-size:.9rem}
 @media (min-width:600px){ .tr-box{padding:var(--space-7) var(--space-6)} .tr-spread{grid-template-columns:repeat(6,minmax(0,1fr));max-width:640px} .tr-name{font-size:1.02rem} }
-/* card fan: the 12 face-down cards open as an arc with a springy entrance; hovering lifts one card and its neighbours make room */
-.tr-spread.fan{--cw:min(58px,14.6vw);--step:10.5deg;--per:6;--ch:calc(var(--cw)*5/3);display:block;position:relative;height:calc(var(--ch)*2.55 + 40px);max-width:none}
-.tr-spread.fan .tr-pick{--j:var(--i);--row:0}
-.tr-spread.fan .tr-pick:nth-child(n+7){--j:calc(var(--i) - 6);--row:1}
-.tr-spread.fan .tr-pick{position:absolute;left:50%;top:calc(14px + var(--row)*(var(--ch) + 30px));width:var(--cw);height:var(--ch);aspect-ratio:auto;margin-left:calc(var(--cw)/-2);transform-origin:50% 300%;
+/* card fan: the 6 face-down cards open as an arc with a springy entrance; hovering lifts one card and its neighbours make room */
+/* 6 face-down cards in one arc, phones included: fewer cards, drawn larger */
+.tr-spread.fan{--cw:min(76px,19vw);--step:8deg;--per:6;--ch:calc(var(--cw)*5/3);display:block;position:relative;height:calc(var(--ch)*1.4 + 40px);max-width:none}
+.tr-spread.fan .tr-pick{--j:var(--i)}
+.tr-spread.fan .tr-pick{position:absolute;left:50%;top:22px;width:var(--cw);height:var(--ch);aspect-ratio:auto;margin-left:calc(var(--cw)/-2);transform-origin:50% 300%;
   transform:rotate(calc((var(--j) - (var(--per) - 1)/2)*var(--step) + var(--push,0deg))) translateY(var(--lift,0px)) scale(var(--s,1));
   transition:transform .55s cubic-bezier(.3,1.45,.55,1),opacity var(--dur-base),filter .3s;animation:trFanIn .8s cubic-bezier(.3,1.5,.5,1) backwards;animation-delay:calc(var(--i)*45ms)}
 @keyframes trFanIn{from{transform:rotate(0deg) translateY(40px) scale(.9);opacity:0}}
@@ -670,9 +670,8 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .tr-spread.fan .tr-pick:not(:disabled):hover,.tr-spread.fan .tr-pick:not(:disabled):focus-visible{--lift:-20px;z-index:20;filter:drop-shadow(0 10px 14px rgba(91,62,40,.25))}
 .tr-spread.fan .tr-pick:not(:disabled):hover~.tr-pick{--push:3deg}
 .tr-spread.fan .tr-pick:has(~.tr-pick:not(:disabled):hover){--push:-3deg}
-.tr-spread.fan .tr-pick:nth-child(-n+6):hover~.tr-pick:nth-child(n+7),.tr-spread.fan .tr-pick:nth-child(-n+6):has(~.tr-pick:nth-child(n+7):hover){--push:0deg}
 .tr-spread.fan .tr-pick:disabled{--s:.9;--lift:10px}
-@media (min-width:600px){ .tr-spread.fan{--cw:74px;--step:6deg;--per:12;height:calc(var(--ch) + var(--cw)*1.5 + 24px)} .tr-spread.fan:hover{--step:7.2deg} .tr-spread.fan .tr-pick:nth-child(n){--j:var(--i);--row:0} .tr-spread.fan .tr-pick:nth-child(n):hover~.tr-pick:nth-child(n){--push:3deg} .tr-spread.fan .tr-pick:nth-child(n):has(~.tr-pick:not(:disabled):hover){--push:-3deg} }
+@media (min-width:600px){ .tr-spread.fan{--cw:100px;--step:7deg;height:calc(var(--ch)*1.32 + 44px)} .tr-spread.fan:hover{--step:8deg} }
 /* Vận mệnh: the three cards lean into a small fan, spring in one by one and straighten when lifted or turned over */
 .fa-box .tr-slot{--t:0deg;--y:0px;--x:0px}
 .fa-box .tr-slot:nth-child(1){--t:-3.5deg;--y:6px}
@@ -781,16 +780,16 @@ const cardKw=c=>(c.major?MAJOR_KW[c.i][c.rev?1:0]:SUIT_KW[c.s][c.r][c.rev?1:0]).
 const cardTitle=c=>`${esc(cardName(c))}${c.rev?' <em>(ngược)</em>':""}`;
 const cardLabel=c=>`${esc(cardName(c))}${c.rev?' <em>(ngược)</em>':""}<small>${esc(cardSub(c))} · ${esc(cardFlower(c))}</small><span class="tr-kw">✦ ${cardKw(c).split(" · ").map((k,i)=>i<2?(i?" · ":"")+esc(k):`<span class="kw3"> · ${esc(k)}</span>`).join("")}</span>`;
 function shuffle(){
-  T.deck=shuffled(); T.spread=T.deck.slice(0,12); T.picks=[];
+  T.deck=shuffled(); T.spread=T.deck.slice(0,6); T.picks=[];   // 6 face-down cards (any 6 of a full shuffle: the odds are the same as with 12)
   const st=$("trStage");
   st.innerHTML=`<div class="tr-deck shuffling" aria-hidden="true">${Array.from({length:6},(_,k)=>`<span style="top:${-k*1.5}px;left:${k*1.5}px">${back()}</span>`).join("")}</div><p class="tr-hint">Đang xáo bài…</p>`;
   setTimeout(spread,reduceMotion?0:1400);
   st.scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"nearest"});
 }
 function spread(){
-  preload(T.spread);                                                       // the 12 faces load while the customer chooses
+  preload(T.spread);                                                       // the 6 faces load while the customer chooses
   $("trStage").innerHTML=`<p class="tr-hint" id="trHint">Hít một hơi thật sâu, nghĩ về điều bạn đang hỏi, rồi chọn 3 lá<small>Đã chọn <span id="trCount">0</span> / 3</small></p>
-    <div class="tr-spread fan" role="group" aria-label="12 lá bài úp" style="--n:${T.spread.length}">${T.spread.map((_,i)=>`<button type="button" class="tr-pick" data-tr-pick="${i}" aria-label="Lá bài úp số ${i+1}" style="--i:${i}">${back()}</button>`).join("")}</div>
+    <div class="tr-spread fan" role="group" aria-label="6 lá bài úp" style="--n:${T.spread.length}">${T.spread.map((_,i)=>`<button type="button" class="tr-pick" data-tr-pick="${i}" aria-label="Lá bài úp số ${i+1}" style="--i:${i}">${back()}</button>`).join("")}</div>
     <div class="tr-slots">${POS.map(([p,d],i)=>`<div class="tr-slot"><b>${p}</b><div class="tr-card empty" id="trSlot${i}"></div><div class="tr-name" id="trName${i}"><small>${d}</small></div></div>`).join("")}</div>`;
 }
 function pick(i){
@@ -802,7 +801,7 @@ function pick(i){
   const slot=$(`trSlot${n}`); slot.classList.remove("empty"); slot.classList.toggle("rev",c.rev);
   slot.innerHTML=`<div class="tr-flip">${back()}<div class="tr-face">${cardSVG(c)}</div></div>`;
   if(T.picks.length===3){ $("trStage").querySelectorAll(".tr-pick").forEach(b=>b.disabled=true);
-    setTimeout(()=>{ const sp=$("trStage").querySelector(".tr-spread"); if(sp) sp.hidden=true; },reduceMotion?0:350);   // the 12 face-down cards step aside
+    setTimeout(()=>{ const sp=$("trStage").querySelector(".tr-spread"); if(sp) sp.hidden=true; },reduceMotion?0:350);   // the 6 face-down cards step aside
     reveal(); }
 }
 function reveal(){
