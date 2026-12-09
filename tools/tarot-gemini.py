@@ -113,7 +113,7 @@ def plaque(im):
         xr = W // 2
         while xr < W * .75 and abs(row[xr] - c) < 25: xr += 1
         if W * .25 < xl and xr < W * .75 and (not best or xr - xl > best[2] - best[1]): best = (y, xl, xr)
-    if not best: return None
+    if not best or best[2] - best[1] > W * .3: return None     # a wide plain band is the frame's paper, not a plaque
     y, xl, xr = best
     col = lum[:, W // 2]; c = col[y]
     yt = y
@@ -133,9 +133,8 @@ def main():
         im, spot = remove_sparkles(im)
         box = name_box(im)
         entry = {"n": box}
-        if i < 22:
-            pl = plaque(im)
-            if pl: entry["p"] = pl
+        pl = plaque(im)                                          # majors always; minors only if Gemini drew one
+        if pl: entry["p"] = pl
         im.resize((W, H), Image.LANCZOS).save(OUT / f"la-{i:02d}.webp", "WEBP", quality=80, method=6)
         art[i] = entry
         print(f"  ✓ {p.name} → la-{i:02d}.webp  ô tên {box}  {'ô số ' + str(entry.get('p')) if 'p' in entry else ''}  {'xoá ✦ ' + str(spot) if spot else '(không thấy ✦)'}")
