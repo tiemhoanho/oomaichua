@@ -735,7 +735,7 @@ html.overlay-open :is(.noel-snow,.noel-bnsnow,.tet-canvas,.ny-canvas){visibility
 .zd-inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform 650ms var(--ease-out)}
 .zd-card.open .zd-inner{transform:rotateY(180deg)}
 .zd-back,.zd-front{position:absolute;inset:0;border-radius:var(--radius-m);backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center;align-content:center;gap:var(--space-2);padding:var(--space-3) var(--space-2);box-shadow:var(--shadow-soft)}
-.zd-back{border-radius:9px;background:#1c362b url(tarot-la/lung.webp?v=2) center/100% 100% no-repeat}   /* the same card back as Tarot Hoa */
+.zd-back{border-radius:9px;background:#1c362b url(tarot-la/lung.webp?v=3) center/100% 100% no-repeat}   /* the same card back as Tarot Hoa */
 .zd-front{transform:rotateY(180deg);background:var(--color-surface);border:1.5px solid var(--color-blush);text-align:center}
 .zd-front em{font-style:normal;font-size:1.6rem;line-height:1}
 .zd-front b{font-family:var(--font-heading);font-size:1rem;color:var(--color-primary)}
